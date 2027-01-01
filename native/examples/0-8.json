@@ -1,0 +1,44 @@
+{
+ "id": "0-8 双人",
+ "stage": "main_00-08",
+ "seed": 20261225,
+ "squad": [
+  {
+   "id": "char_124_kroos",
+   "evolve": 0,
+   "level": 40,
+   "potential": 5,
+   "favor_phase": 100,
+   "skill_index": 0
+  },
+  {
+   "id": "char_122_beagle",
+   "evolve": 0,
+   "level": 40,
+   "potential": 5,
+   "favor_phase": 100,
+   "skill_index": 0
+  }
+ ],
+ "actions": [
+  {
+   "op": "deploy",
+   "unit": "char_124_kroos",
+   "row": 1,
+   "col": 5,
+   "direction": "UP"
+  },
+  {
+   "op": "deploy",
+   "unit": "char_122_beagle",
+   "row": 3,
+   "col": 6,
+   "direction": "UP"
+  },
+  {
+   "op": "skill",
+   "unit": "char_122_beagle",
+   "auto": true
+  }
+ ]
+}

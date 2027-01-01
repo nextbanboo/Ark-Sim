@@ -1,0 +1,18 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Torappu;
+
+public enum HalfIdleTrapBuildableType
+{
+    NONE = 0,
+    HIGHLAND = 1,
+    LOWLAND = 2,
+    IGNORE_TILE_HEIGHT = 3,
+    LHHE = 4,
+    LHPLT = 5,
+    LHRUIN = 6,
+    LHBOT = 7,
+}

@@ -1,0 +1,8 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Spine.Unity;
+
+public delegate void UpdateBonesDelegate(ISkeletonAnimation animated);

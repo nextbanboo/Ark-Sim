@@ -1,0 +1,13 @@
+bin/
+obj/
+__pycache__/
+native/run/
+native/cache_info/
+native/logs/
+native/out/
+native/levels/
+native/saved/
+native/tables/
+native/third_party/
+native/unity-*.zip
+*.bin

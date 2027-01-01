@@ -1,0 +1,80 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Torappu;
+
+public partial class PlayerActivity
+{
+    public ListDict<string, PlayerDefaultActivity> defaultActivityList;
+    public ListDict<string, PlayerMissionOnlyTypeActivity> missionOnlyActivityList;
+    public Dictionary<string, PlayerCheckinOnlyTypeActivity> checkinOnlyActivityList;
+    public Dictionary<string, PlayerCheckinAllTypeActivity> checkinAllActivityList;
+    public Dictionary<string, PlayerCheckinVsTypeActivity> checkinVsActivityList;
+    public Dictionary<string, PlayerCollectionTypeActivity> collectionActivityList;
+    public ListDict<string, PlayerAVGOnlyTypeActivity> avgOnlyActivityList;
+    public ListDict<string, PlayerLoginOnlyTypeActivity> loginOnlyActivityList;
+    public Dictionary<string, PlayerMiniStoryActivity> miniStoryActivityList;
+    public ListDict<string, PlayerRoguelikeActivity> roguelikeActivityList;
+    public ListDict<string, PlayerPrayOnlyActivity> prayOnlyActivityList;
+    public ListDict<string, PlayerFlipOnlyActivity> flipOnlyActivityList;
+    public ListDict<string, PlayerMultiplayActivity> multiplayActivityList;
+    public ListDict<string, PlayerMultiplayV2Activity> multiplayV2ActivityList;
+    public Dictionary<string, PlayerMultiV3Activity> multiV3ActivityList;
+    public ListDict<string, PlayerInterlockActivity> interlockActivityList;
+    public ListDict<string, PlayerAct3D0Activity> act3D0ActivityList;
+    public ListDict<string, PlayerAct4D0Activity> act4D0ActivityList;
+    public ListDict<string, PlayerAct5D0Activity> act5D0ActivityList;
+    public ListDict<string, PlayerAct5D1Activity> act5D1ActivityList;
+    public Dictionary<string, PlayerAct9D0Activity> act9D0ActivityList;
+    public ListDict<string, PlayerAct17D7Activity> act17D7ActivityList;
+    public ListDict<string, PlayerAct12sideActivity> act12sideActivityList;
+    public ListDict<string, PlayerAct13sideActivity> act13sideActivityList;
+    public ListDict<string, PlayerGridGachaActivity> gridGachaActivityList;
+    public ListDict<string, Newtonsoft.Json.Linq.JObject> gridGachaV2ActivityList;
+    public ListDict<string, PlayerAprilFoolActivity> actFunActivityList;
+    public ListDict<string, PlayerAct17SideActivity> act17sideActivityList;
+    public ListDict<string, PlayerBossRushActivity> bossRushActivityList;
+    public ListDict<string, PlayerEnemyDuelActivity> enemyDuelActivityList;
+    public ListDict<string, PlayerVecBreakV2> vecBreakV2ActivityList;
+    public ListDict<string, PlayerArcadeActivity> arcadeActivityList;
+    public ListDict<string, PlayerAct20SideActivity> act20sideActivityList;
+    public ListDict<string, PlayerActFloatParadeActivity> floatParadeActivityList;
+    public ListDict<string, PlayerAct21SideActivity> act21sideActivityList;
+    public ListDict<string, PlayerActMainlineBuff> mainlineBuffActivityList;
+    public ListDict<string, PlayerAct24SideActivity> act24sideActivityList;
+    public ListDict<string, PlayerAct25SideActivity> act25sideActivityList;
+    public ListDict<string, PlayerSwitchOnlyActivity> switchOnlyList;
+    public ListDict<string, PlayerAct27SideActivity> act27sideActivityList;
+    public ListDict<string, PlayerUniqueOnlyActivity> uniqueOnlyList;
+    public ListDict<string, Newtonsoft.Json.Linq.JObject> mainlineBpActivityList;
+    public ListDict<string, PlayerAct42D0Activity> act42D0ActivityList;
+    public ListDict<string, PlayerAct29SideActivity> act29sideActivityList;
+    public ListDict<string, PlayerBlessOnlyActivity> blessOnlyList;
+    public ListDict<string, Newtonsoft.Json.Linq.JObject> checkinAccessList;
+    public ListDict<string, PlayerYear5GeneralActivity> year5GeneralList;
+    public ListDict<string, PlayerAct35SideActivity> act35sideActivityList;
+    public ListDict<string, PlayerAct36SideActivity> act36sideActivityList;
+    public ListDict<string, PlayerAct38SideActivity> act38sideActivityList;
+    public ListDict<string, PlayerAutoChessV1Activity> autoChessList;
+    public ListDict<string, Newtonsoft.Json.Linq.JObject> checkinVideoActivityList;
+    public ListDict<string, PlayerActMainSSActivity> actMainSSActivityList;
+    public ListDict<string, PlayerAct42SideActivity> act42sideActivityList;
+    public ListDict<string, PlayerAct44SideActivity> act44sideActivityList;
+    public ListDict<string, PlayerAct1VHalfIdleActivity> act1vHalfIdleActivityList;
+    public ListDict<string, PlayerAct45SideActivity> act45sideActivityList;
+    public Dictionary<string, Newtonsoft.Json.Linq.JObject> teamQuestActivityList;
+    public ListDict<string, PlayerRecruitOnlyAct> recruitOnlyList;
+    public ListDict<string, PlayerAct46SideActivity> act46sideActivityList;
+    public ListDict<string, PlayerActAutoChessActivity> actAutoChessActivityList;
+    public ListDict<string, PlayerActArkhubActivity> actArkhubActivityList;
+    public ListDict<string, PlayerActFootballActivity> actFootballActivityList;
+    public ListDict<string, PlayerAct53SideActivity> act53sideActivityList;
+    public ListDict<string, PlayerAct54SideActivity> act54sideActivityList;
+    public ListDict<string, PlayerActVasebreakerActivity> actVasebreakerActivityList;
+    public ListDict<string, Newtonsoft.Json.Linq.JObject> rewardOnlyList;
+    public ListDict<string, PlayerAct55SideActivity> act55sideActivityList;
+
+    [Rva(0x224f690)] public PlayerActivity() { throw new NoImpl(0x224f690); }
+}

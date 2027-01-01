@@ -1,0 +1,23 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Torappu;
+
+public enum StageDropType
+{
+    NONE = 0,
+    ONCE = 1,
+    NORMAL = 2,
+    SPECIAL = 3,
+    ADDITIONAL = 4,
+    APRETURN = 5,
+    DIAMOND_MATERIAL = 6,
+    FUNITURE_DROP = 7,
+    COMPLETE = 8,
+    CHARM_DROP = 9,
+    OVERRIDE_DROP = 10,
+    ITEM_RETURN = 11,
+    CONDITION_DROP = 12,
+}

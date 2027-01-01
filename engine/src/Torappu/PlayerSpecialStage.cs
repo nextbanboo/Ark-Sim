@@ -1,0 +1,15 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Torappu;
+
+public partial class PlayerSpecialStage
+{
+    public string id;
+    public long unlockTs;
+    public long rewardTs;
+
+    [Rva(0x52acc0)] public PlayerSpecialStage() { }
+}

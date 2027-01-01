@@ -1,0 +1,31 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Torappu;
+
+public enum SandboxV3TaskType
+{
+    DEPLOY_TRAP_BY_GROUP = 0,
+    CONSTRUCT_TRAP_BY_GROUP = 1,
+    OWN_TRAP_BY_GROUP = 2,
+    OWN_TRAP_AND_DELIVER = 3,
+    OWN_TRAP_BY_TYPE = 4,
+    ITEM_DELIVERY = 5,
+    GATHER = 6,
+    KILL_ENEMY = 7,
+    KILL_ENEMY_FILTER_BY_TAG = 8,
+    KILL_ENEMY_FILTER_BY_LEVELTYPE = 9,
+    UNLOCK_ROOM_BY_MASK = 10,
+    UNLOCK_ROOM_CULMULATIVE = 11,
+    CATCH_ANIMAL = 12,
+    PROSPERITY_KEEP = 13,
+    AESTHETICS_REACH = 14,
+    PROSPERITY_REACH = 15,
+    AESTHETICS_INCREASE = 16,
+    PROSPERITY_INCREASE = 17,
+    TRADE_IN_SALE = 18,
+    CHARACTER_CHECK = 19,
+    RAILWAY_CHECK = 20,
+}

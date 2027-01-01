@@ -1,0 +1,14 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Torappu;
+
+public partial class PlayerBuildingManufactureBuff
+{
+    public float speed;
+    public int capacity;
+
+    [Rva(0x52acc0)] public PlayerBuildingManufactureBuff() { }
+}
