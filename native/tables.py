@@ -7,6 +7,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
+from lang import EN
+
 SOURCE = "https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/master/zh_CN/gamedata/excel/"
 FOLDER = Path(__file__).resolve().parent / "tables"
 _read, _failed = {}, False
@@ -15,7 +17,7 @@ _read, _failed = {}, False
 def fetch():
     FOLDER.mkdir(exist_ok=True)
     for name in ("character_table", "char_patch_table", "skill_table"):
-        print(f"下载公开数据表 {name}", file=sys.stderr, flush=True)
+        print((f"Downloading public data table {name}" if EN else f"下载公开数据表 {name}"), file=sys.stderr, flush=True)
         with urllib.request.urlopen(SOURCE + name + ".json", timeout=120) as r:
             data = r.read()
         json.loads(data)
@@ -34,7 +36,7 @@ def table(name):
             _read[name] = {**load("character"), **load("char_patch")["patchChars"]} if name == "character" else load(name)
         except OSError as e:
             _failed = True
-            print(f"公开数据表没下载成（{e}），技力、持续时间和基础属性会缺", file=sys.stderr, flush=True)
+            print((f"The public data table could not be downloaded ({e}); SP, duration and base stats will be missing" if EN else f"公开数据表没下载成（{e}），技力、持续时间和基础属性会缺"), file=sys.stderr, flush=True)
             return {}
     return _read[name]
 
@@ -76,4 +78,4 @@ def complete(request, answer):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     fetch()
-    print("取好了", FOLDER)
+    print(("Downloaded to" if EN else "取好了"), FOLDER)

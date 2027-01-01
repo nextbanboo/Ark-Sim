@@ -17,7 +17,7 @@ static std::string gen(O arr) { // Generic parameter: name:attributes:constraint
 void dumpTypes(const J& q) {
   Y(int, class_get_flags, (K)) Y(K, class_get_interfaces, (K, void**)) Y(const char*, method_get_param_name, (M, uint32_t)) Y(bool, method_is_generic, (M)) Y(bool, class_is_generic, (K)) Y(O, method_get_object, (M, K)) Y(int, type_get_type, (T))
   std::set<std::string> skip; if (q.contains("skip")) for (auto& s : q["skip"]) skip.insert(s.get<std::string>());
-  FILE* f = fopen(q.at("out").get<std::string>().c_str(), "wb"); if (!f) fail("写不了"); size_t n; void** a = domain_get_assemblies(domain_get(), &n); int cnt = 0;
+  FILE* f = fopen(q.at("out").get<std::string>().c_str(), "wb"); if (!f) fail("cannot write the file"); size_t n; void** a = domain_get_assemblies(domain_get(), &n); int cnt = 0;
   for (size_t i = 0; i < n; i++) { void* im = assembly_get_image(a[i]); std::string in = image_get_name(im); size_t c = image_get_class_count(im); fprintf(f, "A\t%s\t%d\n", in.c_str(), (int)c); if (skip.count(in)) continue;
     for (size_t j = 0; j < c; j++) { K k = image_get_class(im, j); if (!k) continue; std::string cn = cname(k); if (cn[0] == '<' && cn.find("PrivateImplementationDetails") != std::string::npos) continue; K p = class_get_parent(k); cnt++;
       fprintf(f, "C\t%s\t%d\t%d\t%s\n", clean(cn).c_str(), class_get_flags(k), class_is_enum(k) ? 2 : class_is_valuetype(k) ? 1 : 0, p ? tn(class_get_type(p)).c_str() : "");
@@ -31,5 +31,5 @@ void dumpTypes(const J& q) {
         if (method_is_generic(m)) { try { g = gen(call(method_get_object(m, k), "GetGenericArguments")); } catch (std::exception& e) { g = std::string("!") + e.what(); } }
         void* ad = addr(m); fprintf(f, "M\t%s\t%x\t%d\t%d\t%s\t%s\t%s\n", clean(mn).c_str(), ad ? (uint32_t)((char*)ad - (char*)GA) : 0, fl, ifl, tn(method_get_return_type(m)).c_str(), ps.c_str(), clean(g).c_str()); }
     } }
-  fclose(f); log("类型清单 %d 个", cnt);
+  fclose(f); log("%d types listed", cnt);
 }

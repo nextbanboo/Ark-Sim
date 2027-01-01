@@ -67,12 +67,12 @@ static J steps(const J& job, std::vector<std::string>& out) {
 static void take(const J& request) { // Accept a batch (a single battle is a batch with one plan)
   J base = request; base.erase("plans"); base.erase("op"); struct Item { std::string load, key; J job; std::vector<std::string> steps; }; std::vector<Item> v; J one = J::array({J::object()});
   for (auto& p : request.contains("plans") ? request["plans"] : one) { Item x; x.job = base; x.job.update(p); if (!x.job.contains("seed") || !x.job["seed"].is_number()) x.job["seed"] = 1; x.load = loadKey(x.job); J rest = x.job; rest.erase("id"); rest["actions"] = steps(x.job, x.steps); x.key = rest.dump(); v.push_back(std::move(x)); }
-  if (v.empty() || v.size() > std::size(Q->plan)) il2::fail("一批要有 1 到 %d 个方案", (int)std::size(Q->plan));
+  if (v.empty() || v.size() > std::size(Q->plan)) il2::fail("a batch holds 1 to %d plans", (int)std::size(Q->plan));
   std::stable_sort(v.begin(), v.end(), [](const Item& a, const Item& b) { return a.load != b.load ? a.load < b.load : a.key != b.key ? a.key < b.key : a.steps < b.steps; }); size_t at = 0;
-  for (size_t i = 0; i < v.size(); i++) { std::string s = v[i].job.dump(); if (at + s.size() + (2 << 20) > BIG) il2::fail("一批方案太大"); stateGrow(Q->text, Q->textCap, at + s.size()); memcpy(Q->text + at, s.data(), s.size()); int same = -2; if (i + 1 < v.size() && v[i].load == v[i + 1].load) { same = -1; if (v[i].key == v[i + 1].key) { same = 0; while (same < (int)v[i].steps.size() && same < (int)v[i + 1].steps.size() && v[i].steps[same] == v[i + 1].steps[same]) same++; } } Q->plan[i] = {at, s.size(), same}; at += s.size(); }
+  for (size_t i = 0; i < v.size(); i++) { std::string s = v[i].job.dump(); if (at + s.size() + (2 << 20) > BIG) il2::fail("the batch is too large"); stateGrow(Q->text, Q->textCap, at + s.size()); memcpy(Q->text + at, s.data(), s.size()); int same = -2; if (i + 1 < v.size() && v[i].load == v[i + 1].load) { same = -1; if (v[i].key == v[i + 1].key) { same = 0; while (same < (int)v[i].steps.size() && same < (int)v[i + 1].steps.size() && v[i].steps[same] == v[i + 1].steps[same]) same++; } } Q->plan[i] = {at, s.size(), same}; at += s.size(); }
   Q->plans = (int)v.size(); Q->cur = 0;
 }
-void loadedWith(int seed, bool drew) { Q->seed = seed; Q->drew = drew; if (drew) log("布置地图时抽过随机数，换种子要重新布置"); }
+void loadedWith(int seed, bool drew) { Q->seed = seed; Q->drew = drew; if (drew) log("random numbers were drawn while the map was set up; another seed needs a new setup"); }
 static bool fits(const J& job) { return !Q->drew || (job.contains("seed") && job["seed"].is_number() && job["seed"].get<int>() == Q->seed); } // Whether this plan can continue from the setup of the current battle
 bool wantFork(int steps) {
   if (!serve || Q->cur < 0 || stateCount() >= 24 || getenv("ARK_NOFORK")) return false; for (int i = 0; i < stateCount(); i++) if (Q->forkStep[i] == steps) return false; bool want = steps < 0; // Always keep a snapshot of the opening: the next batch is probably the same stage
@@ -85,12 +85,12 @@ J forkJob() { return now = planAt(Q->cur); }
 // ---------- fetching the next battle ----------
 static bool begin(const J& job, const std::string& name, const std::string& to) { troubles(); extra = prepareBattle(job); if (recording) sessionStart(name, to); else { static bool hooked; if (!hooked) playHooks(); hooked = true; playStart(job); } Q->loaded = std::hash<std::string>()(loadKey(job)); return true; }
 static bool receive() { // Accept requests until there is something to play; queries are answered right away
-  std::string l; while (readLine(l)) { if (l.empty()) continue; J q; try { q = J::parse(l); std::string op = q.value("op", "run"); if (op == "quit") return false; if (op == "run" || op == "batch") { take(q); return true; } J r = query(q); r["id"] = idOf(q); say(r); } catch (std::exception& e) { log("请求出错 %s", e.what()); say({{"id", idOf(q)}, {"error", e.what()}}); } }
+  std::string l; while (readLine(l)) { if (l.empty()) continue; J q; try { q = J::parse(l); std::string op = q.value("op", "run"); if (op == "quit") return false; if (op == "run" || op == "batch") { take(q); return true; } J r = query(q); r["id"] = idOf(q); say(r); } catch (std::exception& e) { log("bad request %s", e.what()); say({{"id", idOf(q)}, {"error", e.what()}}); } }
   return false;
 }
 bool nextJob() {
-  while (!serve) { if (files.empty()) return false; auto [f, o] = files.front(); files.pop_front(); try { std::ifstream in(f); if (!in) il2::fail("打不开任务文件 %s", f.c_str()); now = J::parse(in); now["id"] = f; return begin(shape(now), f, o); } catch (std::exception& e) { log("跳过 %s：%s", f.c_str(), e.what()); say({{"id", f}, {"error", e.what()}}); } }
-  for (;;) { if (Q->waiting) Q->waiting = false; else if (Q->cur < 0 || ++Q->cur >= Q->plans) { if (!receive()) return false; } try { now = planAt(Q->cur); return begin(now, "", ""); } catch (std::exception& e) { log("方案出错 %s", e.what()); say({{"id", idOf(now)}, {"error", e.what()}}); } }
+  while (!serve) { if (files.empty()) return false; auto [f, o] = files.front(); files.pop_front(); try { std::ifstream in(f); if (!in) il2::fail("cannot open job file %s", f.c_str()); now = J::parse(in); now["id"] = f; return begin(shape(now), f, o); } catch (std::exception& e) { log("skipped %s: %s", f.c_str(), e.what()); say({{"id", f}, {"error", e.what()}}); } }
+  for (;;) { if (Q->waiting) Q->waiting = false; else if (Q->cur < 0 || ++Q->cur >= Q->plans) { if (!receive()) return false; } try { now = planAt(Q->cur); return begin(now, "", ""); } catch (std::exception& e) { log("bad plan %s", e.what()); say({{"id", idOf(now)}, {"error", e.what()}}); } }
 }
 void report(const std::string& error) {
   if (recording) return; J r = error.empty() ? playResult() : J{{"error", error}}; r["id"] = idOf(now); r.update(extra); J t = troubles(); if (!t.empty()) r["engine_errors"] = t; if (serve) r["mb"] = memoryMB(); say(r); if (!serve) return;

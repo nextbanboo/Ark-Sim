@@ -9,6 +9,7 @@ from pathlib import Path
 ENG = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ENG.parent / "native"))
 from arksim import Engine, path, read_jobs  # noqa: E402
+from lang import EN  # noqa: E402
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 ap.add_argument("plan"); ap.add_argument("out"); ap.add_argument("--lane"); ap.add_argument("--batch"); ap.add_argument("--only")
@@ -23,5 +24,5 @@ e = Engine("sample", fork=False)
 r = e.ask(job)
 e.p.kill()
 if not r or "error" in r:
-    sys.exit(f"没录成：{r and r['error']}")
-print(f"{r['result']}，{r['ticks']} 帧；挑了 {len(funcs)} 个函数，走到 {r['grab']['hit']} 个，录了 {r['grab']['samples']} 份")
+    sys.exit((f"Recording failed: {r and r['error']}" if EN else f"没录成：{r and r['error']}"))
+print((f"{r['result']}, {r['ticks']} ticks; picked {len(funcs)} functions, reached {r['grab']['hit']}, recorded {r['grab']['samples']} samples" if EN else f"{r['result']}，{r['ticks']} 帧；挑了 {len(funcs)} 个函数，走到 {r['grab']['hit']} 个，录了 {r['grab']['samples']} 份"))

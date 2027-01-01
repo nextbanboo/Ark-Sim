@@ -12,6 +12,7 @@ import urllib.request
 
 import mcp_server as M
 from arksim import HERE, Stop
+from lang import COLON, EN
 
 SOURCE = "https://raw.githubusercontent.com/Kengxxiao/ArknightsGameData/master/zh_CN/gamedata/levels/"
 FOLDER = HERE / "levels"
@@ -21,17 +22,17 @@ def fetch(level):
     """level: map name, such as Activities/A001/level_a001_06. Returns "fetched" / "already there" / "not found" (in Chinese)"""
     file = FOLDER / (level.lower() + ".json")
     if file.exists():
-        return "已经有"
+        return ("already there" if EN else "已经有")
     try:
         with urllib.request.urlopen(SOURCE + level.lower() + ".json", timeout=60) as r:
             data = r.read()
     except urllib.error.HTTPError as e:
         if e.code == 404:
-            return "没有"
+            return ("not found" if EN else "没有")
         raise
     file.parent.mkdir(parents=True, exist_ok=True)
     file.write_bytes(data)
-    return "取到了"
+    return ("downloaded" if EN else "取到了")
 
 
 def main():
@@ -41,11 +42,11 @@ def main():
     for want in sys.argv[1:]:
         levels = {want: want} if "/" in want else {s["id"]: s["level"] for s in M.all_stages() if s["level"] and s["id"].startswith(want)}
         if not levels:
-            print(want, "关卡表里没有这个开头的编号")
+            print(want, ("no stage id in the stage table starts with this" if EN else "关卡表里没有这个开头的编号"))
         done = {}
         for i, level in levels.items():
             done[level] = done.get(level) or fetch(level)
-            print(f"{i}：{done[level]}", flush=True)
+            print(f"{i}{COLON}{done[level]}", flush=True)
     M.rest()
 
 

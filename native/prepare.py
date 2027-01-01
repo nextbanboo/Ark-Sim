@@ -13,6 +13,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
+from lang import EN  # noqa: E402
 import gamefiles  # noqa: E402  import it first, so UnityPy understands the game's compression format
 import UnityPy  # noqa: E402
 from UnityPy.helpers.Tpk import get_typetree_node  # noqa: E402
@@ -46,7 +47,7 @@ def main():
             base = name.rsplit("/", 1)[-1]
             if base == "UnityPlayer.dll":
                 blob = z.read(name)
-                assert hashlib.sha256(blob).hexdigest() == UNITY_SHA256, "Unity 运行文件不对"
+                assert hashlib.sha256(blob).hexdigest() == UNITY_SHA256, ("the Unity runtime file is not the expected one" if EN else "Unity 运行文件不对")
                 (RUN / base).write_bytes(blob)
             elif base in ("globalgamemanagers", "level0"):
                 template[base] = z.read(name)
@@ -103,7 +104,7 @@ def main():
     (RUN / "game.txt").write_text(str(GAME).replace("\\", "/"), encoding="utf-8")
     info = {"game": sha256(RUN / "GameAssembly.dll"), "unity": sha256(RUN / "UnityPlayer.dll"), "arksim": sha256(RUN / "arksim.exe")}
     (RUN / "build.json").write_text(json.dumps(info, indent=1))
-    print("准备好了", RUN)
+    print(("Ready:" if EN else "准备好了"), RUN)
     print(json.dumps(info, indent=1))
 
 

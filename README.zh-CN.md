@@ -16,6 +16,8 @@ A simulation tool for Arknights that was designed for running multiple threads i
 
 这里没有游戏文件、资源包、录像和样本。运行目录要用你自己装的客户端生成。
 
+脚本输出、命令行帮助、日志和 MCP 回复默认英文。要中文，给任何脚本加 `--lang zh`，或者设环境变量 `ARKSIM_LANG=zh`（C# 核对程序只认环境变量）。干员写中文名、英文名、编号都行。
+
 ## 快速开始（Windows）
 
 1. 备好 `unity-2021.3.39f1.zip`（标准 Unity 2021.3.39f1 的 Windows 运行文件，里面要有 `UnityPlayer.dll`、`globalgamemanagers`、`level0`），放到 `native/`。

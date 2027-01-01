@@ -6,7 +6,7 @@
   python arksim.py bench 200 -j 8                              measure speed (200 battles, 8 processes)
   python arksim.py check [id…] [-j 2]                          compare byte for byte with real client recordings
 
-Without -j the process count follows CPU and free memory. In Python:
+Add --lang zh (or set ARKSIM_LANG=zh) for Chinese output. Without -j the process count follows CPU and free memory. In Python:
   from arksim import Pool
   with Pool() as p:
       results = p.run(jobs)          # tens of thousands of jobs are fine; shared openings are played only once
@@ -22,6 +22,7 @@ import time
 from pathlib import Path
 
 import tables
+from lang import EN, SEMI
 
 HERE = Path(__file__).resolve().parent
 RUN, LOGS = HERE / "run", HERE / "logs"
@@ -48,7 +49,7 @@ def how_many(want=None):
     room = max(1, int((free_gb() - 1) / ENGINE_GB))
     count = want or max(1, (os.cpu_count() or 2) // 2)
     if want and count > room:
-        print(f"空闲内存只够开 {room} 个，不开 {want} 个", file=sys.stderr)
+        print((f"Free memory is only enough for {room} processes, not {want}" if EN else f"空闲内存只够开 {room} 个，不开 {want} 个"), file=sys.stderr)
     return min(count, room)
 
 
@@ -76,11 +77,11 @@ def game_is_open():
 def launch(name, env, **pipes):
     """Start an engine process. No window, no network, never writes to the game folder."""
     if not (RUN / "arksim.exe").exists():
-        raise Stop("还没有准备运行目录，先跑 prepare.py")
+        raise Stop(("The run folder is not ready. Run prepare.py first" if EN else "还没有准备运行目录，先跑 prepare.py"))
     if game_is_open():
-        raise Stop("游戏开着。先关掉游戏，离线引擎不和它同时跑")
+        raise Stop(("The game is running. Close it first: the offline engine never runs alongside it" if EN else "游戏开着。先关掉游戏，离线引擎不和它同时跑"))
     LOGS.mkdir(exist_ok=True)
-    env = {**(dict(HOME=os.environ["HOME"], PATH=os.environ["PATH"], DISPLAY=os.environ["DISPLAY"], WINEPREFIX=os.environ["WINEPREFIX"], WINEDEBUG="-all", **{k: v for k, v in os.environ.items() if k.startswith("ARK_")}) if WINE else os.environ),
+    env = {**(dict(HOME=os.environ["HOME"], PATH=os.environ["PATH"], DISPLAY=os.environ["DISPLAY"], WINEPREFIX=os.environ["WINEPREFIX"], WINEDEBUG="-all", **{k: v for k, v in os.environ.items() if k.startswith(("ARK_", "ARKSIM_LANG"))}) if WINE else os.environ),
            **({"ARK_NOFORK": "1"} if NOFORK.exists() else {}), "ARK_LOG": path(LOGS / f"{name}.log"), "ARK_ENGINELOG": path(LOGS / f"{name}.unity.log"), "ARK_MISSING": path(LOGS / "missing.txt"), "ARK_LEVELS": path(HERE / "levels"), **env}
     return subprocess.Popen([*WINE, str(RUN / "arksim.exe"), "-batchmode", "-nographics", "-job-worker-count", "0", "-logFile", path(LOGS / f"{name}.unity.log")],
                             cwd=RUN, env=env, stderr=subprocess.DEVNULL, creationflags=FLAGS, **pipes)
@@ -128,15 +129,15 @@ class Engine:
         self.crash = LOGS / f"crash-{int(time.time())}-{self.name}.log"
         text = log.read_text(encoding="utf-8", errors="replace") if log.exists() else ""
         self.crash.write_text(text, encoding="utf-8")
-        if "步骤 布阵" not in text:
-            raise Stop(f"引擎起不来（退出码 {self.p.returncode}），日志 {self.crash}")
-        print(f"引擎进程没了（退出码 {self.p.returncode}），日志 {self.crash}。换新进程接着跑", file=sys.stderr)
+        if not any(k in text for k in ("step set up squad", "步骤 布阵")):
+            raise Stop((f"The engine does not start (exit code {self.p.returncode}), log: {self.crash}" if EN else f"引擎起不来（退出码 {self.p.returncode}），日志 {self.crash}"))
+        print((f"An engine process is gone (exit code {self.p.returncode}), log: {self.crash}. Continuing with a new one" if EN else f"引擎进程没了（退出码 {self.p.returncode}），日志 {self.crash}。换新进程接着跑"), file=sys.stderr)
         self.fork, self.good = self.fork and (self.p.returncode < 0 or self.good >= 50), 0
         self.start()
 
     def ask(self, request):
         self.send(located(request))
-        return tables.complete(request, self.receive() or {"id": request.get("id"), "error": f"引擎进程崩溃，日志 {self.crash}"})
+        return tables.complete(request, self.receive() or {"id": request.get("id"), "error": (f"The engine process crashed, log: {self.crash}" if EN else f"引擎进程崩溃，日志 {self.crash}")})
 
     def batch(self, jobs):
         """jobs: id to plan. Yields (id, result) one by one. After a crash, continue in a new process; after another one, run the rest one at a time."""
@@ -262,9 +263,9 @@ def read_jobs(file):
 
 def brief(r):
     if "error" in r:
-        return f"{r.get('id')}：出错 {r['error']}"
-    units = "；".join(f"{u['id']} 伤害{u['damage']:g} 治疗{u['heal']:g} 承伤{u['taken']:g} 击倒{u['kills']} 技能{u['skills']}次" + ("" if u["end"] == "ALIVE" else f" {u['end']}@{u['to']}") for u in r["units"])
-    return f"{r.get('id')}：{r['result']} 剩余生命 {r['life']}/{r['life_max']} 漏怪 {r['leaks']} 击倒 {r['kills']}/{r['spawned']} 帧 {r['ticks']} 用时 {r['ms']} 毫秒｜{units}" + ("｜引擎有异常，结果可能不准" if r.get("engine_errors") else "")
+        return (f"{r.get('id')}: error {r['error']}" if EN else f"{r.get('id')}：出错 {r['error']}")
+    units = SEMI.join((f"{u['id']} damage {u['damage']:g} healing {u['heal']:g} taken {u['taken']:g} kills {u['kills']} skill uses {u['skills']}" if EN else f"{u['id']} 伤害{u['damage']:g} 治疗{u['heal']:g} 承伤{u['taken']:g} 击倒{u['kills']} 技能{u['skills']}次") + ("" if u["end"] == "ALIVE" else f" {u['end']}@{u['to']}") for u in r["units"])
+    return (f"{r.get('id')}: {r['result']} life {r['life']}/{r['life_max']} leaks {r['leaks']} kills {r['kills']}/{r['spawned']} ticks {r['ticks']} took {r['ms']} ms | {units}" if EN else f"{r.get('id')}：{r['result']} 剩余生命 {r['life']}/{r['life_max']} 漏怪 {r['leaks']} 击倒 {r['kills']}/{r['spawned']} 帧 {r['ticks']} 用时 {r['ms']} 毫秒｜{units}") + ((" | the engine reported errors, the result may be wrong" if EN else "｜引擎有异常，结果可能不准") if r.get("engine_errors") else "")
 
 
 # ---------- comparing with real client recordings ----------
@@ -315,16 +316,16 @@ def check(names, count):
                         break
                     n += 1
                 if bad is None and (a.readline() or b.readline()):
-                    bad = f"{n}（长度不同）"
+                    bad = (f"{n} (lengths differ)" if EN else f"{n}（长度不同）")
         else:
-            bad = "没有输出"
+            bad = ("no output" if EN else "没有输出")
         if bad is None:
             same += 1
             frames += n
             mine.unlink()
         else:
-            print(f"hold{k}：第 {bad} 帧起不同")
-    print(f"{same}/{len(names)} 局逐字节一致，共 {frames} 帧，{time.time() - started:.0f} 秒")
+            print((f"hold{k}: differs from tick {bad}" if EN else f"hold{k}：第 {bad} 帧起不同"))
+    print((f"{same}/{len(names)} battles identical byte for byte, {frames} ticks in total, {time.time() - started:.0f} s" if EN else f"{same}/{len(names)} 局逐字节一致，共 {frames} 帧，{time.time() - started:.0f} 秒"))
     return same == len(names)
 
 
@@ -344,7 +345,7 @@ def selftest():
     jobs, know = read_jobs(HERE / "examples" / "selftest.jsonl"), {r["id"]: r for r in read_jobs(HERE / "examples" / "selftest_expect.jsonl")}
     NOFORK.unlink(missing_ok=True)
     good = {}
-    for name, fork in (("不用快照", False), ("用快照", True)):
+    for name, fork in ((("without snapshots" if EN else "不用快照"), False), (("with snapshots" if EN else "用快照"), True)):
         t = time.time()
         with Pool(1, fork) as p:
             p.run(jobs[:1])
@@ -357,13 +358,13 @@ def selftest():
             if diff:
                 bad[r["id"]] = r.get("error") or diff
         good[fork] = not bad and not crashes
-        print(f"{name}：{len(jobs) - len(bad)}/{len(jobs)} 局结果一致，崩溃 {crashes} 次；启动加第一局 {boot:.1f} 秒，之后 {t:.1f} 秒，每秒 {len(jobs) / t:.1f} 局", flush=True)
+        print((f"{name}: {len(jobs) - len(bad)}/{len(jobs)} battles match, {crashes} crashes; startup plus first battle {boot:.1f} s, then {t:.1f} s, {len(jobs) / t:.1f} battles per second" if EN else f"{name}：{len(jobs) - len(bad)}/{len(jobs)} 局结果一致，崩溃 {crashes} 次；启动加第一局 {boot:.1f} 秒，之后 {t:.1f} 秒，每秒 {len(jobs) / t:.1f} 局"), flush=True)
         for i, d in list(bad.items())[:5]:
-            print(f"   {i}：{d if isinstance(d, str) else '、'.join(d) + ' 不同'}")
+            print((f"   {i}: {d if isinstance(d, str) else ', '.join(d) + ' differ'}" if EN else f"   {i}：{d if isinstance(d, str) else '、'.join(d) + ' 不同'}"))
     if good[False] and not good[True]:
-        NOFORK.write_text("快照在这台机器上不能用，关掉了")
-        print("快照在这台机器上不能用，已经关掉：以后结果照样对，只是慢一些。把 logs 文件夹交给写引擎的人")
-    print("自检通过" if all(good.values()) else "自检没有全过")
+        NOFORK.write_text(("Snapshots do not work on this machine and are turned off" if EN else "快照在这台机器上不能用，关掉了"))
+        print(("Snapshots do not work on this machine and are now off: results stay correct, only slower. Send the logs folder to the engine author" if EN else "快照在这台机器上不能用，已经关掉：以后结果照样对，只是慢一些。把 logs 文件夹交给写引擎的人"))
+    print(("Self-test passed" if EN else "自检通过") if all(good.values()) else ("Self-test failed" if EN else "自检没有全过"))
     return all(good.values())
 
 
@@ -379,13 +380,13 @@ def bench(n, count):
     with Pool(count) as p:
         size = len(p.engines)
         p.run([one] * size * 12)
-        print(f"{size} 个进程，启动和热身 {time.time() - t:.1f} 秒", flush=True)
-        for name, jobs in (("每局都不同", [dict(one, id=i, seed=i + 1) for i in range(n)]), ("只有后半段不同", late)):
+        print((f"{size} processes, startup and warm-up {time.time() - t:.1f} s" if EN else f"{size} 个进程，启动和热身 {time.time() - t:.1f} 秒"), flush=True)
+        for name, jobs in ((("every battle different" if EN else "每局都不同"), [dict(one, id=i, seed=i + 1) for i in range(n)]), (("only the second half differs" if EN else "只有后半段不同"), late)):
             t = time.time()
             rs = p.run(jobs)
             t = time.time() - t
             ok = [r for r in rs if "error" not in r]
-            print(f"{name}：{len(ok)}/{n} 局，共 {sum(r['ticks'] for r in ok)} 帧，{t:.1f} 秒，每秒 {len(ok) / t:.1f} 局", flush=True)
+            print((f"{name}: {len(ok)}/{n} battles, {sum(r['ticks'] for r in ok)} ticks, {t:.1f} s, {len(ok) / t:.1f} battles per second" if EN else f"{name}：{len(ok)}/{n} 局，共 {sum(r['ticks'] for r in ok)} 帧，{t:.1f} 秒，每秒 {len(ok) / t:.1f} 局"), flush=True)
 
 
 def main():
@@ -393,8 +394,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=("selftest", "run", "ask", "bench", "check"))
     ap.add_argument("args", nargs="*")
-    ap.add_argument("-j", type=int, help=f"同时开几个进程，每个约占 {ENGINE_GB} GB 内存")
-    ap.add_argument("-o", help="把完整结果写到文件，一行一个")
+    ap.add_argument("-j", type=int, help=(f"number of processes, about {ENGINE_GB} GB of memory each" if EN else f"同时开几个进程，每个约占 {ENGINE_GB} GB 内存"))
+    ap.add_argument("-o", help=("write full results to this file, one per line" if EN else "把完整结果写到文件，一行一个"))
     a = ap.parse_args()
     if a.what == "selftest":
         sys.exit(0 if selftest() else 1)

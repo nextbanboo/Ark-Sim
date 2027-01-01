@@ -18,12 +18,12 @@ static bool start(void* self) {
   S->controller = self; S->battle = std::make_unique<Battle>(S->rt, self); battleReady(S->rt); S->delta = S->rt.unbox<float>(S->rt.invoke(S->rt.method(S->rt.find("UnityEngine", "Time"), "get_captureDeltaTime", 0), nullptr));
   if (S->job.contains("seed")) S->battle->reset_seed(S->job["seed"].get<int>(), S->job.value("map_seed", Json()).is_number() ? S->job["map_seed"].get<int>() : 0); return true; }
 static void begin() { auto s = S->battle->snapshot(); if (!S->run) { auto i = S->battle->initial(s); i["capture_delta_bits"] = hex_word(std::bit_cast<uint32_t>(S->delta), 8); S->run = std::make_unique<Recording>(S->out, S->script, S->build, "supported_export", i); } S->run->begin(std::move(s)); S->run->subsystem("BattleController.OnTick"); }
-static void finish() { auto f = S->battle->random_streams(); S->run->end(f); auto n = S->run->tick_number(); S->run->finish(S->result, f); S->run.reset(); S->battle.reset(); S->controller = nullptr; S->done = true; il2::log("打完 %llu 帧，结果 %d", (unsigned long long)n, S->result); }
+static void finish() { auto f = S->battle->random_streams(); S->run->end(f); auto n = S->run->tick_number(); S->run->finish(S->result, f); S->run.reset(); S->battle.reset(); S->controller = nullptr; S->done = true; il2::log("played %llu ticks, result %d", (unsigned long long)n, S->result); }
 static Word tick(Word self, Word info, Word c, Word d) {
   auto next = (Call)go<tickR>; if (S->done || (!S->controller && !start((void*)self))) return next(self, info, c, d);
   Word v = 0;
   try { cur = nullptr; if (S->run) S->run->end(S->battle->random_streams()); begin(); S->inside = true; cur = S; submit_inputs(*S->run, *S->battle); }
-  catch (std::exception& e) { il2::log("第 %llu 帧出错：%s", S->run ? (unsigned long long)S->run->tick_number() : 0, e.what()); quit(4); }
+  catch (std::exception& e) { il2::log("error at tick %llu: %s", S->run ? (unsigned long long)S->run->tick_number() : 0, e.what()); quit(4); }
   v = next(self, info, c, d); S->inside = false; if (S->result) { cur = nullptr; finish(); } else S->run->after_on_tick_return(); return v;
 }
 static Word finishGame(Word self, Word r, Word silent, Word info) { auto next = (Call)go<0x66e250>; if (S->controller == (void*)self && S->run) { S->result = (int)r; S->run->event({{"kind", "finish"}, {"result", S->result}}); if (!S->inside) { cur = nullptr; finish(); } } return next(self, r, silent, info); }

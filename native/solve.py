@@ -21,12 +21,14 @@ import argparse
 import collections
 import itertools
 import json
+import re
 import sys
 import time
 from pathlib import Path
 
 import mcp_server as M
 from arksim import Stop, read_jobs
+from lang import COMMA, EN, LIST, SEMI
 
 ROSTER = ["莫菲丝", "隐德来希", "斥罪", "左乐", "结城理", "珊比", "赤刃明霄陈", "泥岩", "重岳", "死芒", "棘刺", "赫拉格", "贝洛内", "余", "机械师", "维什戴尔", "忍冬", "老鲤", "帕拉斯", "归溟幽灵鲨", "圣聆初雪", "凛御银灰", "百炼嘉维尔", "阿斯卡纶", "耀骑士临光", "锏", "娜仁图亚", "空弦"]
 SEEDS = 10  # Finally, re-check with several seeds
@@ -67,7 +69,7 @@ class Solver:
         self.began = time.time()
         self.team = [M.member(u) for u in roster or ROSTER]
         if len({u["id"] for u in self.team}) < len(self.team):
-            raise M.Bad("名单里有重复的干员")
+            raise M.Bad(("The roster lists an operator twice" if EN else "名单里有重复的干员"))
         self.info = {o["id"]: o for o in M.all_operators()}
         self.scout = M.scout(self.stage["id"], self.runes)
         self.foes = self.number(self.scout["run"]["enemies"])  # Enemy id: the n-th enemy of a kind
@@ -214,7 +216,7 @@ class Solver:
 
     # ---------- searching ----------
     def names(self, c):
-        return "＋".join(self.info[u["id"]]["name"] for u, _, _ in c["pick"])
+        return " + ".join(self.info[u["id"]]["name"] for u, _, _ in c["pick"])
 
     def clean(self, c):
         return c["full"] and c["win"] and not c["leak"] and self.fine(c)
@@ -397,7 +399,7 @@ class Solver:
     def solve(self, most=2, spots=24, tries=400):
         """First find any: if one operator is not enough, try two, three and so on by estimate until something works. Then reduce: the remaining time is spent on using fewer operators"""
         s = self.stage
-        self.say(f"{s['code']} {s['name']}：{len(self.foes)} 只怪，名单 {len(self.team)} 人")
+        self.say((f"{s['code']} {s['name']}: {len(self.foes)} enemies, {len(self.team)} operators on the roster" if EN else f"{s['code']} {s['name']}：{len(self.foes)} 只怪，名单 {len(self.team)} 人"))
         singles, got, found, self.closest = [], {n: [] for n in range(1, most + 1)}, [], None
         cuts = sorted({min(n, spots) for n in (6, 12, 24, spots)})
         few = max(3, len(self.foes) // 8)  # With only this many leaks there is still hope
@@ -414,7 +416,7 @@ class Solver:
                 self.closest = min([got[n][0]] + ([self.closest] if self.closest else []), key=score)
             if new:
                 found = new
-                self.say(f"{n} 个人就够：{'、'.join(self.names(f) for f in new)}；打了 {self.games} 局")
+                self.say((f"{n} operators are enough: {', '.join(self.names(f) for f in new)}; {self.games} battles played" if EN else f"{n} 个人就够：{'、'.join(self.names(f) for f in new)}；打了 {self.games} 局"))
             return bool(new)
         for a, b in zip([0] + cuts, cuts):
             for part in self.wave(list(singles), a, b):
@@ -425,7 +427,7 @@ class Solver:
                 break
             if not a:
                 best = {c["pick"][0][0]["id"]: c for c in reversed(got[1])}
-                self.say("一个人：" + "，".join(f"{self.info[i]['name']} 漏 {len(c['leak'])}" for i, c in sorted(best.items(), key=lambda x: score(x[1]))[:8]) + f"；打了 {self.games} 局")
+                self.say(("One operator: " if EN else "一个人：") + COMMA.join((f"{self.info[i]['name']} leaks {len(c['leak'])}" if EN else f"{self.info[i]['name']} 漏 {len(c['leak'])}") for i, c in sorted(best.items(), key=lambda x: score(x[1]))[:8]) + (f"; {self.games} battles played" if EN else f"；打了 {self.games} 局"))
             base = sorted(singles, key=score)
             for n in range(2, fewer() + 1):  # Choose by estimate alone, without waiting for the smaller squads to finish
                 base = self.guess(base[:400], singles, tries)
@@ -437,7 +439,7 @@ class Solver:
                 base = sorted([real.get(who(t), t) for t in base] + got[n][:20], key=lambda c: (len(c["leak"]), c["rest"]) if "leak" in c else c["think"])  # Use the real result where there is one
         for n in range(2, most + 1):
             if got[n]:
-                self.say(f"{n} 个人：最好漏 {len(got[n][0]['leak'])}（{self.names(got[n][0])}）")
+                self.say((f"{n} operators: best leaks {len(got[n][0]['leak'])} ({self.names(got[n][0])})" if EN else f"{n} 个人：最好漏 {len(got[n][0]['leak'])}（{self.names(got[n][0])}）"))
         while self.left() > 0 and fewer() > 0:  # Tuning: if there is an answer already, start with one operator fewer; otherwise start with the one that leaks least
             sizes = [n for n in range(fewer(), 0, -1) if got[n] and len(got[n][0]["leak"]) <= few and n not in self.stuck]
             if not sizes:
@@ -453,10 +455,10 @@ class Solver:
             ok = take(n, self.mend(top))
             after = score(got[n][0])
             if after < before:
-                self.say(f"  {n} 个人，细调：漏 {before[0]} → {after[0]}（{self.names(got[n][0])}）；打了 {self.games} 局")
+                self.say((f"  {n} operators, fine-tuned: leaks {before[0]} → {after[0]} ({self.names(got[n][0])}); {self.games} battles played" if EN else f"  {n} 个人，细调：漏 {before[0]} → {after[0]}（{self.names(got[n][0])}）；打了 {self.games} 局"))
             if not ok and after[:2] >= before[:2]:
                 self.stuck.add(n)
-        self.say(f"共 {self.games} 局")
+        self.say((f"{self.games} battles in total" if EN else f"共 {self.games} 局"))
         return found
 
     @staticmethod
@@ -489,25 +491,31 @@ class Solver:
     # ---------- describing ----------
     def tell(self, f):
         """Steps for people to read"""
-        return f"{len(f['pick'])} 人，{SEEDS} 个种子过了 {f['stable']} 个：" + describe(f["job"], f["result"])
+        return (f"{len(f['pick'])} operators, passes {f['stable']} of {SEEDS} seeds: " if EN else f"{len(f['pick'])} 人，{SEEDS} 个种子过了 {f['stable']} 个：") + describe(f["job"], f["result"])
 
     def report(self, found):
         """For storing"""
         c = self.closest
-        near = {"漏": len(c["leak"]), "人": self.names(c), "方案": self.job(c)} if c and not found else None
-        return {"关卡": self.stage["id"], "代号": self.stage["code"], "名字": self.stage["name"], "怪": len(self.foes), "打了几局": self.games, "用时": round(time.time() - self.began), "找到": [{"人数": len(f["pick"]), "说明": self.tell(f), "几个种子能过": f["stable"], "方案": f["job"]} for f in found], "最接近": near}
+        near = {"leaks": len(c["leak"]), "who": self.names(c), "plan": self.job(c)} if c and not found else None
+        return {"stage": self.stage["id"], "code": self.stage["code"], "name": self.stage["name"], "enemies": len(self.foes), "battles": self.games, "seconds": round(time.time() - self.began), "found": [{"operators": len(f["pick"]), "text": self.tell(f), "seeds_passed": f["stable"], "plan": f["job"]} for f in found], "closest": near}
+
+
+def body(text):
+    """Drop the \"n operators, passes …\" part of a stored description, in either language"""
+    return re.split("：|: ", text, maxsplit=1)[1]
 
 
 def describe(job, result):
     """Describe a battle as steps a person can follow. Times come from this battle; being off by seconds in the real game is fine"""
-    say = {"deploy": lambda e: f"{M.name_of(e[2])} 放 ({e[3][0]},{e[3][1]}) 朝{M.ARROW[e[4]]}", "withdraw": lambda e: f"撤 {M.name_of(e[2])}", "skill": lambda e: f"{M.name_of(e[2])} 开技能",
-           "hold": lambda e: f"{M.name_of(e[2])} 的技能先留着", "free": lambda e: f"{M.name_of(e[2])} 的技能照常放"}
+    say = {"deploy": lambda e: (f"{M.name_of(e[2])} at ({e[3][0]},{e[3][1]}) facing {M.ARROW[e[4]]}" if EN else f"{M.name_of(e[2])} 放 ({e[3][0]},{e[3][1]}) 朝{M.ARROW[e[4]]}"), "withdraw": lambda e: (f"withdraw {M.name_of(e[2])}" if EN else f"撤 {M.name_of(e[2])}"), "skill": lambda e: (f"{M.name_of(e[2])} uses skill" if EN else f"{M.name_of(e[2])} 开技能"),
+           "hold": lambda e: (f"hold the skill of {M.name_of(e[2])}" if EN else f"{M.name_of(e[2])} 的技能先留着"), "free": lambda e: (f"release the skill of {M.name_of(e[2])}" if EN else f"{M.name_of(e[2])} 的技能照常放")}
     auto = {a["unit"]: a.get("busy") for a in job["actions"] if a["op"] == "skill" and a.get("auto")}
-    lines = [f"第 {e[0] / 30:.0f} 秒 {say[e[1]](e)}" for e in result["events"] if e[1] in say and not (e[1] == "skill" and e[2] in auto)]
-    which = "，".join(f"{M.name_of(u['id'])} 带{u['skill_index'] + 1}技能" for u in job["squad"] if u.get("skill_index", -1) >= 0)
-    busy, always = "、".join(M.name_of(u) for u, b in auto.items() if b), "、".join(M.name_of(u) for u, b in auto.items() if not b)
-    rest = "；".join(filter(None, [busy and busy + " 的技能打到人了、技力好了就开", always and always + " 的技能好了就开"]))
-    return "；".join(lines) + f"。{which}" + (f"。{rest}" if rest else "")
+    lines = [(f"{e[0] / 30:.0f} s {say[e[1]](e)}" if EN else f"第 {e[0] / 30:.0f} 秒 {say[e[1]](e)}") for e in result["events"] if e[1] in say and not (e[1] == "skill" and e[2] in auto)]
+    which = COMMA.join((f"{M.name_of(u['id'])} with skill {u['skill_index'] + 1}" if EN else f"{M.name_of(u['id'])} 带{u['skill_index'] + 1}技能") for u in job["squad"] if u.get("skill_index", -1) >= 0)
+    busy, always = LIST.join(M.name_of(u) for u, b in auto.items() if b), LIST.join(M.name_of(u) for u, b in auto.items() if not b)
+    rest = SEMI.join(filter(None, [busy and busy + (": skill when it is ready and a target is being hit" if EN else " 的技能打到人了、技力好了就开"), always and always + (": skill whenever it is ready" if EN else " 的技能好了就开")]))
+    dot = ". " if EN else "。"
+    return SEMI.join(lines) + dot + which + (dot + rest if rest else "")
 
 
 def tried(job):
@@ -523,16 +531,16 @@ def add(files, folder):
     for job in [j for f in files for j in read_jobs(f)]:
         job = {k: v for k, v in job.items() if k in ("stage", "squad", "actions", "runes")}
         if any(a["op"] in ("set_cost", "set_life", "fill_sp") for a in job["actions"]):
-            raise M.Bad("方案里有只给测试用的操作（set_cost、set_life、fill_sp）")
+            raise M.Bad(("The plan contains test-only actions (set_cost, set_life, fill_sp)" if EN else "方案里有只给测试用的操作（set_cost、set_life、fill_sp）"))
         s, (n, r) = M.find_stage(job["stage"]), tried(job)
-        print(f"{s['code']} {s['name']}：{len(job['squad'])} 人，{SEEDS} 个种子过了 {n} 个" + ("" if n >= SEEDS // 2 else f"，不收。{r['result'] if 'error' not in r else r['error']}"), flush=True)
+        print((f"{s['code']} {s['name']}: {len(job['squad'])} operators, passes {n} of {SEEDS} seeds" if EN else f"{s['code']} {s['name']}：{len(job['squad'])} 人，{SEEDS} 个种子过了 {n} 个") + ("" if n >= SEEDS // 2 else (f", not added. {r['result'] if 'error' not in r else r['error']}" if EN else f"，不收。{r['result'] if 'error' not in r else r['error']}")), flush=True)
         if n < SEEDS // 2:
             ok = False
             continue
         file = Path(folder) / (s["id"].replace("/", "_") + ".json")
-        old = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"关卡": s["id"], "代号": s["code"], "名字": s["name"], "找到": []}
-        one = {"人数": len(job["squad"]), "说明": f"{len(job['squad'])} 人，{SEEDS} 个种子过了 {n} 个：" + describe(job, r), "几个种子能过": n, "方案": job}
-        old["找到"] = sorted(old["找到"] + [one], key=lambda f: (f["人数"], -f["几个种子能过"]))[:5]
+        old = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"stage": s["id"], "code": s["code"], "name": s["name"], "found": []}
+        one = {"operators": len(job["squad"]), "text": (f"{len(job['squad'])} operators, passes {n} of {SEEDS} seeds: " if EN else f"{len(job['squad'])} 人，{SEEDS} 个种子过了 {n} 个：") + describe(job, r), "seeds_passed": n, "plan": job}
+        old["found"] = sorted(old["found"] + [one], key=lambda f: (f["operators"], -f["seeds_passed"]))[:5]
         file.parent.mkdir(parents=True, exist_ok=True)
         file.write_text(json.dumps(old, ensure_ascii=False, indent=1), encoding="utf-8")
     table(folder)
@@ -544,28 +552,28 @@ def check(folder):
     bad = total = 0
     for p in sorted(Path(folder).glob("*.json")):
         r = json.loads(p.read_text(encoding="utf-8"))
-        if r["找到"]:
-            f = r["找到"][0]
-            n, _ = tried(f["方案"])
+        if r["found"]:
+            f = r["found"][0]
+            n, _ = tried(f["plan"])
             total += 1
             bad += n < SEEDS // 2
-            print(f"{r['代号']} {r['名字']}：{f['人数']} 人，{n}/{SEEDS}" + ("" if n == f["几个种子能过"] else f"（存的是 {f['几个种子能过']}）") + ("" if n >= SEEDS // 2 else "  没过"), flush=True)
-    print(f"{total} 关有方案，{total - bad} 关复查通过")
+            print((f"{r['code']} {r['name']}: {f['operators']} operators, {n}/{SEEDS}" if EN else f"{r['code']} {r['name']}：{f['operators']} 人，{n}/{SEEDS}") + ("" if n == f["seeds_passed"] else (f" (stored as {f['seeds_passed']})" if EN else f"（存的是 {f['seeds_passed']}）")) + ("" if n >= SEEDS // 2 else ("  failed" if EN else "  没过")), flush=True)
+    print((f"{total} stages with a plan, {total - bad} passed the recheck" if EN else f"{total} 关有方案，{total - bad} 关复查通过"))
     return not bad
 
 
 def table(folder):
     """Put the stored results into a table"""
     rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(folder).glob("*.json"))]
-    lines = ["| 关卡 | 人数 | 打法 | 稳不稳 |", "|---|---|---|---|"]
+    lines = [("| Stage | Operators | How | Stability |" if EN else "| 关卡 | 人数 | 打法 | 稳不稳 |"), "|---|---|---|---|"]
     for r in rows:
-        f = r["找到"][0] if r["找到"] else None
+        f = r["found"][0] if r["found"] else None
         if f:
-            lines.append(f"| {r['代号']} {r['名字']} | {f['人数']} | {f['说明'].split('：', 1)[1]} | {f['几个种子能过']}/{SEEDS} |")
+            lines.append((f"| {r['code']} {r['name']} | {f['operators']} | {body(f['text'])} | {f['seeds_passed']}/{SEEDS} |" if EN else f"| {r['code']} {r['name']} | {f['operators']} | {body(f['text'])} | {f['seeds_passed']}/{SEEDS} |"))
         else:
-            lines.append(f"| {r['代号']} {r['名字']} | 没找到 | {('最接近：' + r['最接近']['人'] + '，漏 ' + str(r['最接近']['漏'])) if r.get('最接近') else ''} | |")
-    done = [r for r in rows if r["找到"]]
-    (Path(folder) / "方案表.md").write_text(f"共 {len(rows)} 关，找到 {len(done)} 关。\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+            lines.append((f"| {r['code']} {r['name']} | none found | {('closest: ' + r['closest']['who'] + ', leaks ' + str(r['closest']['leaks'])) if r.get('closest') else ''} | |" if EN else f"| {r['code']} {r['name']} | 没找到 | {('最接近：' + r['closest']['who'] + '，漏 ' + str(r['closest']['leaks'])) if r.get('closest') else ''} | |"))
+    done = [r for r in rows if r["found"]]
+    (Path(folder) / ("plans.md" if EN else "方案表.md")).write_text((f"{len(rows)} stages, plans found for {len(done)}.\n\n" if EN else f"共 {len(rows)} 关，找到 {len(done)} 关。\n\n") + "\n".join(lines) + "\n", encoding="utf-8")
     return len(rows), len(done)
 
 
@@ -573,19 +581,19 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("stage", nargs="*")
-    ap.add_argument("--all", metavar="前缀", help="编号以它开头的关全跑（只跑普通难度）")
-    ap.add_argument("--add", nargs="+", metavar="文件", help="收录手写的方案，要配合 -o")
-    ap.add_argument("--check", metavar="文件夹", help="重打存着的方案")
-    ap.add_argument("-n", type=int, default=2, help="最多几个人")
-    ap.add_argument("--roster", help="名单文件")
+    ap.add_argument("--all", metavar=("PREFIX" if EN else "前缀"), help=("run every stage whose id starts with this (normal difficulty only)" if EN else "编号以它开头的关全跑（只跑普通难度）"))
+    ap.add_argument("--add", nargs="+", metavar=("FILE" if EN else "文件"), help=("add hand-written plans; needs -o" if EN else "收录手写的方案，要配合 -o"))
+    ap.add_argument("--check", metavar=("FOLDER" if EN else "文件夹"), help=("replay stored plans" if EN else "重打存着的方案"))
+    ap.add_argument("-n", type=int, default=2, help=("most operators to use" if EN else "最多几个人"))
+    ap.add_argument("--roster", help=("roster file" if EN else "名单文件"))
     ap.add_argument("--runes", nargs="*", default=[])
-    ap.add_argument("--spots", type=int, default=24, help="每个干员试几个站位")
-    ap.add_argument("--tries", type=int, default=400, help="每一轮组合最多试几种")
-    ap.add_argument("--seconds", type=int, default=600, help="每关最多花多久")
-    ap.add_argument("-o", help="把方案存到这个文件夹，每关一个文件；已经有的跳过")
+    ap.add_argument("--spots", type=int, default=24, help=("positions to try per operator" if EN else "每个干员试几个站位"))
+    ap.add_argument("--tries", type=int, default=400, help=("most combinations to try per round" if EN else "每一轮组合最多试几种"))
+    ap.add_argument("--seconds", type=int, default=600, help=("time limit per stage, in seconds" if EN else "每关最多花多久"))
+    ap.add_argument("-o", help=("store plans in this folder, one file per stage; existing ones are skipped" if EN else "把方案存到这个文件夹，每关一个文件；已经有的跳过"))
     a = ap.parse_args()
     if a.check or a.add:
-        ok = check(a.check) if a.check else add(a.add, a.o or ap.error("--add 要配合 -o"))
+        ok = check(a.check) if a.check else add(a.add, a.o or ap.error(("--add needs -o" if EN else "--add 要配合 -o")))
         M.rest()
         sys.exit(not ok)
     roster = json.loads(Path(a.roster).read_text(encoding="utf-8")) if a.roster else None
@@ -593,7 +601,7 @@ def main():
     if a.all:
         names += [s["id"] for s in M.all_stages() if s["id"].startswith(a.all) and s["difficulty"] == "NORMAL"]
     if not names:
-        ap.error("要写关卡，或者 --all")
+        ap.error(("give a stage, or --all" if EN else "要写关卡，或者 --all"))
     for name in names:
         t, file = time.time(), a.o and Path(a.o) / (M.find_stage(name)["id"].replace("/", "_") + ".json")
         if file and file.exists():
@@ -602,7 +610,7 @@ def main():
         found = s.solve(a.n, a.spots, a.tries)
         for f in found:
             print("  " + s.tell(f), flush=True)
-        print("没找到" if not found else "", f"用时 {time.time() - t:.0f} 秒", flush=True)
+        print(("Nothing found" if EN else "没找到") if not found else "", (f"took {time.time() - t:.0f} s" if EN else f"用时 {time.time() - t:.0f} 秒"), flush=True)
         if file:
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(json.dumps(s.report(found), ensure_ascii=False, indent=1), encoding="utf-8")

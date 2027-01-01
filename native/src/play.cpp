@@ -83,14 +83,14 @@ static bool each(const Act& a, bool trig) { // Use skill or withdraw; applies to
   static std::map<std::string, O> texts; O& text = texts[a.extra]; if (!text) text = keep(str(a.extra)); Ops& o = ops(); bool any = false; for (auto& [id, u] : P->units) { if (u.foe || !u.obj || u.id != a.unit || (a.busy && P->frame - u.hit > 30) || !class_is_assignable_from(O_->character, object_get_class((O)u.obj))) continue; any |= unbox<bool>(trig ? inv(o.trig, (O)P->bc, {u.obj, text}) : inv(o.away, (O)P->bc, {u.obj})); } return any;
 }
 static bool ready(const When& w) { return P->frame >= w.tick && P->frame >= P->lastDone + w.after && P->kills >= w.kills && P->spawned >= w.spawned && P->leaks >= w.leaks && (!w.cost || cost() >= w.cost) && (!w.gain || cost() - costMark >= w.gain); }
-static When when(const J& a) { When w; if (a.contains("at")) for (auto& [k, v] : a["at"].items()) { int* p = k == "tick" ? &w.tick : k == "after" ? &w.after : k == "cost" ? &w.cost : k == "kills" ? &w.kills : k == "spawned" ? &w.spawned : k == "leaks" ? &w.leaks : k == "gain" ? &w.gain : nullptr; if (!p) fail("不认识的条件 %s", k.c_str()); *p = v; } return w; }
-static std::vector<Act> read(const char* key) { std::vector<Act> r; const J& s = P->job.at("script"); if (!s.contains(key)) return r; for (const J& x : s[key]) { const J& j = x.contains("payload") ? x["payload"] : x; Act a; a.raw = j; a.op = j.at("op"); a.unit = j.value("unit", ""); a.extra = j.value("extra", ""); a.value = j.value("value", 0); a.au = j.value("auto", false); a.busy = j.value("busy", false); a.repeat = j.value("repeat", false); if (a.op == "deploy") { a.row = j.at("row"); a.col = j.at("col"); a.dir = j.at("direction"); static const char* names[] = {"UP", "RIGHT", "DOWN", "LEFT"}; auto* f = std::find(names, names + 4, a.dir); if (f == names + 4) fail("朝向 %s 不对，只能是 UP RIGHT DOWN LEFT", a.dir.c_str()); a.face = (int)(f - names); } a.at = when(j); if (x.contains("tick")) a.tick = x["tick"]; r.push_back(a); } return r; }
+static When when(const J& a) { When w; if (a.contains("at")) for (auto& [k, v] : a["at"].items()) { int* p = k == "tick" ? &w.tick : k == "after" ? &w.after : k == "cost" ? &w.cost : k == "kills" ? &w.kills : k == "spawned" ? &w.spawned : k == "leaks" ? &w.leaks : k == "gain" ? &w.gain : nullptr; if (!p) fail("unknown condition %s", k.c_str()); *p = v; } return w; }
+static std::vector<Act> read(const char* key) { std::vector<Act> r; const J& s = P->job.at("script"); if (!s.contains(key)) return r; for (const J& x : s[key]) { const J& j = x.contains("payload") ? x["payload"] : x; Act a; a.raw = j; a.op = j.at("op"); a.unit = j.value("unit", ""); a.extra = j.value("extra", ""); a.value = j.value("value", 0); a.au = j.value("auto", false); a.busy = j.value("busy", false); a.repeat = j.value("repeat", false); if (a.op == "deploy") { a.row = j.at("row"); a.col = j.at("col"); a.dir = j.at("direction"); static const char* names[] = {"UP", "RIGHT", "DOWN", "LEFT"}; auto* f = std::find(names, names + 4, a.dir); if (f == names + 4) fail("bad direction %s, must be UP RIGHT DOWN LEFT", a.dir.c_str()); a.face = (int)(f - names); } a.at = when(j); if (x.contains("tick")) a.tick = x["tick"]; r.push_back(a); } return r; }
 static bool act(const Act& a) { // Returns true when done; false when not possible yet (not enough DP, skill not ready, not on the field)
   if (a.op == "deploy") return deploy(a); if (a.op == "skill") return each(a, true); if (a.op == "withdraw") return each(a, false); if (a.op == "hold") { P->held.insert(a.unit); return true; } if (a.op == "free") { P->held.erase(a.unit); return true; }
   int v = a.value, side = 0; bool force = true; if (a.op == "set_cost") { ask<int>("SetCost", v, side); return true; } // The next three are for testing and exploring only and do not exist in real battles: set DP, set life points, fill SP
   if (a.op == "set_life") { P->rt.call(P->bc, "SetLifePoint", {&v, &side, &force}); return true; }
   if (a.op == "fill_sp") { bool any = false; for (auto& [id, x] : P->units) if (x.obj && !x.foe && x.id == a.unit) { int64_t sp = (int64_t)unbox<int>(call((O)x.obj, "get_maxSp")) << 32; call((O)x.obj, "EnsureMinSp", {&sp}); any = true; } return any; }
-  fail("不认识的操作 %s", a.op.c_str());
+  fail("unknown action %s", a.op.c_str());
 }
 static void note(const Act& a) { if (a.op == "deploy") event({P->frame, "deploy", a.unit, {a.row, a.col}, a.dir}); else if (a.op == "withdraw" || a.op == "hold" || a.op == "free") event({P->frame, a.op, a.unit}); }
 static int seedOf(const J& job, const char* k = "seed") { return job.contains(k) && job[k].is_number() ? job[k].get<int>() : 0; }
@@ -128,7 +128,7 @@ static void look() { // The field at a given frame
 }
 static void finish(const char* why) {
   if (P->done) return; P->done = true; { auto c = coverStop(); if (!c.empty()) P->calls = c; } if (P->job.contains("grab")) P->grab = grabStop(); { extern void tellFx(); if (getenv("ARK_FXSTAT") || getenv("ARK_FXWHO")) tellFx(); } if (!getenv("ARK_PROFALL")) profStop(); LARGE_INTEGER t, f; QueryPerformanceCounter(&t); QueryPerformanceFrequency(&f); P->ms = 1000.0 * (t.QuadPart - P->t0.QuadPart) / f.QuadPart; int s = 0; P->life = ask<int>("GetLifePoint", s); P->why = why;
-  static auto gcs = (int (*)(int))GetProcAddress(GA, "il2cpp_gc_collection_count"); log("打完 %d 帧，结果 %d %s，剩余生命 %d，%.0f 毫秒，每帧 %.3f 毫秒，回收 %d 次，堆 %lld MB", P->frame, P->result, why, P->life, P->ms, P->ms / std::max(1, P->frame), gcs ? gcs(0) : -1, (long long)gc_get_used_size() >> 20);
+  static auto gcs = (int (*)(int))GetProcAddress(GA, "il2cpp_gc_collection_count"); log("played %d ticks, result %d %s, life left %d, %.0f ms, %.3f ms per tick, %d collections, heap %lld MB", P->frame, P->result, why, P->life, P->ms, P->ms / std::max(1, P->frame), gcs ? gcs(0) : -1, (long long)gc_get_used_size() >> 20);
 }
 typedef void (*Tick)(void*, M); static Tick oTick;
 static bool nobody() { // Everything is done and none of our units are on the field: the outcome is known without playing on
@@ -137,15 +137,15 @@ static bool nobody() { // Everything is done and none of our units are on the fi
 static void myTick(void* self, M m) {
   if (!P || P->done) return oTick(self, m); effectsReset();
   try {
-    if (!P->bc) { P->bc = self; P->battle = std::make_unique<Battle>(P->rt, self); battleReady(P->rt); int s = 0; P->life0 = ask<int>("GetLifePoint", s); log("开战"); if (const char* p = getenv("ARK_PROF")) { static bool on; if (!on || !getenv("ARK_PROFALL")) profStart(p); on = true; } QueryPerformanceCounter(&P->t0); loadedWith(seedOf(P->job), P->dice && P->dice != dice()); if (wantFork(-1)) fork(); adopt(); seed(); }
+    if (!P->bc) { P->bc = self; P->battle = std::make_unique<Battle>(P->rt, self); battleReady(P->rt); int s = 0; P->life0 = ask<int>("GetLifePoint", s); log("battle started"); if (const char* p = getenv("ARK_PROF")) { static bool on; if (!on || !getenv("ARK_PROFALL")) profStart(p); on = true; } QueryPerformanceCounter(&P->t0); loadedWith(seedOf(P->job), P->dice && P->dice != dice()); if (wantFork(-1)) fork(); adopt(); seed(); }
     if (!P->frame && P->job.value("calls", false)) coverStart(); { int at = P->job.value("callsAt", -1); if (P->frame == at) coverStart(); else if (at >= 0 && P->frame == at + 1) { P->calls = coverStop(); return finish("CALLS"); } } if (!P->frame && P->job.contains("grab")) grabStart(P->job["grab"]); grabFrame(P->frame); operate();
-  } catch (std::exception& e) { log("第 %d 帧出错：%s", P->frame, e.what()); P->events.push_back({P->frame, "error", e.what()}); finish("ERROR"); }
+  } catch (std::exception& e) { log("error at tick %d: %s", P->frame, e.what()); P->events.push_back({P->frame, "error", e.what()}); finish("ERROR"); }
   if (P->done) return oTick(self, m);
   P->inside = true; oTick(self, m); P->inside = false; meet(); P->frame++;
   if (P->paths) for (auto& [id, u] : P->units) if (u.foe && u.obj) if (void* t = mem<void*>(u.obj, O_->enemyTile); t != u.tile) { u.tile = t; Grid g = tileOf(t, u.obj); u.path.push_back({P->frame, g.row, g.col}); } // When each enemy reaches which tile
   static const J none = J::object(); const J& stop = P->job.contains("stop") ? P->job["stop"] : none;
   if (P->job.contains("inspect")) for (auto& n : P->job["inspect"]) if (n == P->frame) look();
-  { static const char* c = getenv("ARK_CENSUS"); if (c && P->frame == atoi(c)) try { census(); } catch (std::exception& e) { log("清点出错 %s", e.what()); } }
+  { static const char* c = getenv("ARK_CENSUS"); if (c && P->frame == atoi(c)) try { census(); } catch (std::exception& e) { log("census error %s", e.what()); } }
   if (P->result) finish("END"); else if (stop.contains("leak") && P->leaks >= stop["leak"].get<int>()) finish("LEAK"); else if (P->frame >= stop.value("tick", 30000)) finish("TICK"); else if (stop.value("empty", false) && nobody()) finish("EMPTY");
 }
 static void (*oFinish)(void*, int, bool, M); static void myFinish(void* self, int r, bool silent, M m) { if (P && P->bc == self && !P->done) { P->result = r; if (!P->inside) finish("END"); } oFinish(self, r, silent, m); }
@@ -161,9 +161,9 @@ bool playDone() { return P && P->done; }
 // "pace" in a task: the length of each render frame of the real client (entry 0 is the leading frame); "phase": the time owed at the start, as a fraction of a logic frame. Input for comparisons only: following this rhythm makes logic and render frames interleave as in the recording
 void paceNext() { // Called once per render frame to set the length of the next one
   if (!P || !P->bc || P->done || !P->job.contains("pace")) return; static const void* of; static size_t i; static M set = mth(cls("UnityEngine.Time"), "set_captureDeltaTime", 1); const J& v = P->job["pace"];
-  double add = 0; if (of != P) { of = P; i = 0; float big = 1; inv(mth(cls("UnityEngine.Time"), "set_maximumDeltaTime", 1), nullptr, {&big}); double now = unbox<double>(scall("UnityEngine.Time", "get_timeAsDouble")), fix = unbox<double>(scall("UnityEngine.Time", "get_fixedTimeAsDouble")), dt = unbox<float>(scall("UnityEngine.Time", "get_fixedDeltaTime")); add = P->job.value("phase", 0.0) * dt - (now - fix); log("节奏：欠 %.5f，步长 %.9f，补 %.5f", (now - fix) / dt, dt, add); }
+  double add = 0; if (of != P) { of = P; i = 0; float big = 1; inv(mth(cls("UnityEngine.Time"), "set_maximumDeltaTime", 1), nullptr, {&big}); double now = unbox<double>(scall("UnityEngine.Time", "get_timeAsDouble")), fix = unbox<double>(scall("UnityEngine.Time", "get_fixedTimeAsDouble")), dt = unbox<float>(scall("UnityEngine.Time", "get_fixedDeltaTime")); add = P->job.value("phase", 0.0) * dt - (now - fix); log("pace: owed %.5f, step %.9f, added %.5f", (now - fix) / dt, dt, add); }
   if (++i >= v.size()) return; float d = (float)(v[i].get<double>() + add); inv(set, nullptr, {&d});
-  static int dbg = getenv("ARK_PACEDBG") ? 60 : 0; if (dbg-- > 0) log("画面 %d 做完逻辑帧 %d，下一帧 %.5f", (int)i - 1, P->frame - 1, d);
+  static int dbg = getenv("ARK_PACEDBG") ? 60 : 0; if (dbg-- > 0) log("frame %d finished tick %d, next frame %.5f", (int)i - 1, P->frame - 1, d);
 }
 bool playBegan() { return P && P->bc; }
 J playResult() {

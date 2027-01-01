@@ -16,16 +16,16 @@ static void* (*oUfn)(void*, void*, void*, void*); static void* myUfn(void* a, vo
 void* hookAddr(void*, void*, const char*);
 // Debug ARK_COLLOG=1: when colliders are built and torn down and bodies moved in this frame, in order. The number is the instance id
 static int idOf(void* o) { return o ? *(int*)((char*)o + 8) : 0; } static char (*oMake)(void*, void*); static void (*oDrop)(void*, int, bool); static void (*oSetX)(void*, float*, float);
-static char myMake(void* c, void* b) { char r = oMake(c, b); if (armed) il2::log("物 开 %d %d", idOf(c), (int)r); return r; }
-static void myDrop(void* c, int m, bool x) { if (armed) il2::log("物 撤 %d 式%d", idOf(c), m); oDrop(c, m, x); }
-static void mySetX(void* b, float* p, float a) { if (armed) il2::log("物 体 %d %.9g,%.9g", idOf(*(void**)((char*)b + 0xc0)), p[0], p[1]); oSetX(b, p, a); }
+static char myMake(void* c, void* b) { char r = oMake(c, b); if (armed) il2::log("obj create %d %d", idOf(c), (int)r); return r; }
+static void myDrop(void* c, int m, bool x) { if (armed) il2::log("obj drop %d mode %d", idOf(c), m); oDrop(c, m, x); }
+static void mySetX(void* b, float* p, float a) { if (armed) il2::log("obj move %d %.9g,%.9g", idOf(*(void**)((char*)b + 0xc0)), p[0], p[1]); oSetX(b, p, a); }
 // Debug ARK_RND=1: who used Unity's random numbers in this frame, every time
 static float (*oRf)(float, float, void*); static int (*oRi)(int, int, void*); static float (*oRv)(void*);
 static void rnd() { if (armed) { CONTEXT x; RtlCaptureContext(&x); walk(x); } } static float myRf(float a, float b, void* m) { rnd(); return oRf(a, b, m); } static int myRi(int a, int b, void* m) { rnd(); return oRi(a, b, m); } static float myRv(void* m) { rnd(); return oRv(m); }
 // Debug ARK_QUEUE=1: which queue each native type is awakened in after cloning (0x640b40), and the script execution order (0x640c80)
 static void queues() {
   static bool done = false; if (done || !getenv("ARK_QUEUE")) return; done = true; char* u = (char*)GetModuleHandleA("UnityPlayer.dll"); uint64_t n = *(uint64_t*)(u + 0x1aee790); char** t = (char**)(u + 0x1aee798); char* mgr = *(char**)(u + 0x1b41a10); int* q = *(int**)mgr;
-  for (uint64_t i = 0; i < n && i < 2000; i++) if (t[i]) { int k = *(int*)(t[i] + 0x30); il2::log("队 %s %d %d 基 %d 个 %d", *(char**)(t[i] + 0x10), q[k * 2], q[k * 2 + 1], k, *(int*)(t[i] + 0x34)); }
+  for (uint64_t i = 0; i < n && i < 2000; i++) if (t[i]) { int k = *(int*)(t[i] + 0x30); il2::log("queue %s %d %d base %d count %d", *(char**)(t[i] + 0x10), q[k * 2], q[k * 2 + 1], k, *(int*)(t[i] + 0x34)); }
 }
 void coverStart() {
   queues();
@@ -34,7 +34,7 @@ void coverStart() {
   if (nStk < 0) { nStk = 0; if (const char* q = getenv("ARK_STK")) for (char* t = (char*)q; *t && nStk < 8;) { stk[nStk++] = strtoul(t, &t, 16); if (*t == ',') t++; } }
   if (spots.empty()) { std::ifstream f("sym.txt"); std::string l; auto* h = (IMAGE_NT_HEADERS*)((char*)il2::GA + ((IMAGE_DOS_HEADER*)il2::GA)->e_lfanew); auto* q = IMAGE_FIRST_SECTION(h);
     while (std::getline(f, l)) { uint32_t v = strtoul(l.c_str(), 0, 16); for (int i = 0; i < h->FileHeader.NumberOfSections; i++) if ((q[i].Characteristics & IMAGE_SCN_MEM_EXECUTE) && v >= q[i].VirtualAddress && v < q[i].VirtualAddress + q[i].Misc.VirtualSize) spots.push_back({(uint8_t*)il2::GA + v, 0, false}); } std::sort(spots.begin(), spots.end(), [](const Spot& a, const Spot& b) { return a.at < b.at; }); spots.erase(std::unique(spots.begin(), spots.end(), [](const Spot& a, const Spot& b) { return a.at == b.at; }), spots.end());
-    if (spots.empty()) il2::fail("没有 sym.txt"); DWORD o; VirtualProtect(spots.front().at, spots.back().at - spots.front().at + 16, PAGE_EXECUTE_READWRITE, &o); AddVectoredExceptionHandler(1, onBreak); }
+    if (spots.empty()) il2::fail("sym.txt is missing"); DWORD o; VirtualProtect(spots.front().at, spots.back().at - spots.front().at + 16, PAGE_EXECUTE_READWRITE, &o); AddVectoredExceptionHandler(1, onBreak); }
   hits.clear(); hits.reserve(100000); for (auto& s : spots) { if (s.set || *s.at == 0xCC) continue; s.was = *s.at; s.set = true; } armed = true; for (auto& s : spots) if (s.set) *s.at = 0xCC;
 }
-std::string where(void*); std::vector<uint32_t> coverStop() { if (!armed) return {}; for (auto& s : spots) if (s.set) { *s.at = s.was; s.set = false; } armed = false; for (auto& v : stacks) { il2::log("谁叫的："); for (void* q : v) il2::log("    %s", where(q).c_str()); } stacks.clear(); return hits; }
+std::string where(void*); std::vector<uint32_t> coverStop() { if (!armed) return {}; for (auto& s : spots) if (s.set) { *s.at = s.was; s.set = false; } armed = false; for (auto& v : stacks) { il2::log("called by:"); for (void* q : v) il2::log("    %s", where(q).c_str()); } stacks.clear(); return hits; }

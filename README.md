@@ -16,7 +16,7 @@ If you want to run stages or read data, use `native/` and start with [native/REA
 
 There are no game files, asset bundles, recordings or samples here. You generate the run folder from your own installed client.
 
-The documentation and code comments are in English. Script output, logs and MCP replies are still in Chinese.
+The documentation and code comments are in English. Script output, command line help, logs and MCP replies are in English by default; add `--lang zh` to any script, or set the environment variable `ARKSIM_LANG=zh`, for Chinese (the C# checker reads the variable only). Stage names, enemy names and skill descriptions come from your own game client, so they stay in its language; operators can be written with their English or Chinese name, or their id.
 
 ## Quick start (Windows)
 

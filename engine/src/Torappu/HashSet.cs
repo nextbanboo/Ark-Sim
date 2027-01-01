@@ -105,7 +105,7 @@ public class HashSet<T> : ISet<T>, IReadOnlyCollection<T>
         public void Reset() { _index = 0; _current = default; }
         public bool MoveNext()
         {
-            if (_version != _set._version) throw new InvalidOperationException("遍历时集合被改了");
+            if (_version != _set._version) throw new InvalidOperationException((Lang.En ? "set modified while iterating" : "遍历时集合被改了"));
             while (_index < _set._lastIndex) { if (_set._slots[_index].hashCode >= 0) { _current = _set._slots[_index].value; _index++; return true; } _index++; }
             _index = _set._lastIndex + 1; _current = default; return false;
         }

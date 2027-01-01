@@ -13,9 +13,10 @@ import sys
 from pathlib import Path
 
 from arksim import HERE, Pool, Stop
+from lang import COMMA, EN, SEMI
 
 SAVED = HERE / "saved"
-TABLES = {"character": "干员", "skill": "技能", "enemy": "敌人数值", "range": "攻击范围", "token": "召唤物", "equip": "模组"}
+TABLES = {"character": ("operators" if EN else "干员"), "skill": ("skills" if EN else "技能"), "enemy": ("enemy stats" if EN else "敌人数值"), "range": ("attack ranges" if EN else "攻击范围"), "token": ("summons" if EN else "召唤物"), "equip": ("modules" if EN else "模组")}
 
 
 def collect(ask):
@@ -57,7 +58,7 @@ def names(d):
 
 def compare(old, new, most):
     called, lines = names(old) | names(new), []
-    label = {**TABLES, "handbook": "敌人图鉴", "stage": "关卡表", "contract": "往期合约", "level": "主线地图和出怪"}
+    label = {**TABLES, "handbook": ("enemy handbook" if EN else "敌人图鉴"), "stage": ("stage table" if EN else "关卡表"), "contract": ("past contracts" if EN else "往期合约"), "level": ("main story maps and waves" if EN else "主线地图和出怪")}
     for t, title in label.items():
         a, b = old.get(t, {}), new.get(t, {})
         name = lambda i: f"{called.get(i) or ''} {i}".strip()
@@ -65,15 +66,15 @@ def compare(old, new, most):
         changed = [i for i in b if i in a and a[i] != b[i]]
         if not (fresh or gone or changed):
             continue
-        lines.append(f"{title}：新 {len(fresh)}，改 {len(changed)}，少 {len(gone)}")
-        lines += [f"  新 {name(i)}" for i in fresh[:most]] + ([f"  ……还有 {len(fresh) - most} 个新的"] if len(fresh) > most else [])
-        lines += [f"  少 {name(i)}" for i in gone[:most]]
+        lines.append((f"{title}: {len(fresh)} new, {len(changed)} changed, {len(gone)} gone" if EN else f"{title}：新 {len(fresh)}，改 {len(changed)}，少 {len(gone)}"))
+        lines += [(f"  new {name(i)}" if EN else f"  新 {name(i)}") for i in fresh[:most]] + ([(f"  … {len(fresh) - most} more new ones" if EN else f"  ……还有 {len(fresh) - most} 个新的")] if len(fresh) > most else [])
+        lines += [(f"  gone {name(i)}" if EN else f"  少 {name(i)}") for i in gone[:most]]
         for i in changed[:most]:
             x, y = dict(flat(a[i])), dict(flat(b[i]))
-            diff = [f"{k} {x.get(k, '无')} → {y.get(k, '无')}" for k in sorted({*x, *y}) if x.get(k) != y.get(k)]
-            lines.append(f"  改 {name(i)}：" + "；".join(diff[:6]) + (f"……共 {len(diff)} 处" if len(diff) > 6 else ""))
+            diff = [(f"{k} {x.get(k, 'none')} → {y.get(k, 'none')}" if EN else f"{k} {x.get(k, '无')} → {y.get(k, '无')}") for k in sorted({*x, *y}) if x.get(k) != y.get(k)]
+            lines.append((f"  changed {name(i)}: " if EN else f"  改 {name(i)}：") + SEMI.join(diff[:6]) + ((f"… {len(diff)} changes in total" if EN else f"……共 {len(diff)} 处") if len(diff) > 6 else ""))
         if len(changed) > most:
-            lines.append(f"  ……还有 {len(changed) - most} 个改了的，加 -v 全列")
+            lines.append((f"  … {len(changed) - most} more changed; add -v to list all" if EN else f"  ……还有 {len(changed) - most} 个改了的，加 -v 全列"))
     return lines
 
 
@@ -89,13 +90,13 @@ def main():
         SAVED.mkdir(exist_ok=True)
         f = SAVED / f"{datetime.datetime.now():%Y%m%d-%H%M%S}.json.gz"
         f.write_bytes(gzip.compress(json.dumps(now, ensure_ascii=False).encode()))
-        print(f"存好了 {f.name}：" + "，".join(f"{TABLES.get(t, t)} {len(v)}" for t, v in now.items()))
+        print((f"Saved {f.name}: " if EN else f"存好了 {f.name}：") + COMMA.join(f"{TABLES.get(t, t)} {len(v)}" for t, v in now.items()))
         return
     files = sorted(SAVED.glob("*.json.gz"))
     if not files:
-        sys.exit("还没有存过，先跑 update.py save")
+        sys.exit(("Nothing saved yet. Run update.py save first" if EN else "还没有存过，先跑 update.py save"))
     lines = compare(json.loads(gzip.decompress(files[-1].read_bytes())), now, 10 ** 9 if a.v else 15)
-    print(f"和 {files[-1].name} 比：" + ("没有变化" if not lines else ""))
+    print((f"Compared with {files[-1].name}: " if EN else f"和 {files[-1].name} 比：") + (("no changes" if EN else "没有变化") if not lines else ""))
     print("\n".join(lines))
 
 

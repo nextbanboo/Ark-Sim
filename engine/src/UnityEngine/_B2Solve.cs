@@ -141,7 +141,7 @@ public static partial class _World2D
     /// <summary>Recompute contact points; the same edge/corner pair as in the previous step keeps its impulse (0xb819d0)</summary>
     static bool Press(_Contact c)
     {
-        var a = c.A.Shape; var b = c.B.Shape; if (a.Circle || b.Circle) throw new NotSupportedException($"圆形的实心碰撞没做：{c.A.Col._go._name} 和 {c.B.Col._go._name}"); if (a.Rank == 0 && b.Rank == 0 && a.R <= 0.009999999776482582f && b.R <= 0.009999999776482582f) throw new NotSupportedException($"两块多边形的实心碰撞没做（0xb73ca0）：{c.A.Col._go._name} 和 {c.B.Col._go._name}");
+        var a = c.A.Shape; var b = c.B.Shape; if (a.Circle || b.Circle) throw new NotSupportedException((Lang.En ? $"solid circle collisions are not implemented: {c.A.Col._go._name} and {c.B.Col._go._name}" : $"圆形的实心碰撞没做：{c.A.Col._go._name} 和 {c.B.Col._go._name}")); if (a.Rank == 0 && b.Rank == 0 && a.R <= 0.009999999776482582f && b.R <= 0.009999999776482582f) throw new NotSupportedException((Lang.En ? $"solid polygon-polygon collisions are not implemented (0xb73ca0): {c.A.Col._go._name} and {c.B.Col._go._name}" : $"两块多边形的实心碰撞没做（0xb73ca0）：{c.A.Col._go._name} 和 {c.B.Col._go._name}"));
         var m = c.M; int n = m.Count; var p0 = m.P[0]; var p1 = m.P[1]; c.On = true; m.Ra = a.R; m.Rb = b.R; _Clash.Collide(m, a, c.A.Body.X, b, c.B.Body.X);
         for (int i = 0; i < m.Count; i++) { ref var p = ref m.P[i]; p.N = p.T = 0f; if (n > 0 && p0.Id == p.Id) { p.N = p0.N; p.T = p0.T; } else if (n > 1 && p1.Id == p.Id) { p.N = p1.N; p.T = p1.T; } } return m.Count > 0;
     }
@@ -177,7 +177,7 @@ public static partial class _World2D
     {
         if (rows.Length < hot.Count) rows = new Row[hot.Count * 2]; for (int i = 0; i < hot.Count; i++)
         {
-            var c = hot[i]; var m = c.M; ref var r = ref rows[i]; var a = r.A = c.A.Body; var b = r.B = c.B.Body; r.C = c; if (a.Type == 2 && (a.Rb._constraints & 4) == 0 || b.Type == 2 && (b.Rb._constraints & 4) == 0) throw new NotSupportedException($"会转的刚体撞上东西没做：{c.A.Col._go._name} 和 {c.B.Col._go._name}"); r.N = warm ? m.P[0].N * ratio : 0f; r.T = warm ? m.P[0].T * ratio : 0f;
+            var c = hot[i]; var m = c.M; ref var r = ref rows[i]; var a = r.A = c.A.Body; var b = r.B = c.B.Body; r.C = c; if (a.Type == 2 && (a.Rb._constraints & 4) == 0 || b.Type == 2 && (b.Rb._constraints & 4) == 0) throw new NotSupportedException((Lang.En ? $"collisions of rotating bodies are not implemented: {c.A.Col._go._name} and {c.B.Col._go._name}" : $"会转的刚体撞上东西没做：{c.A.Col._go._name} 和 {c.B.Col._go._name}")); r.N = warm ? m.P[0].N * ratio : 0f; r.T = warm ? m.P[0].T * ratio : 0f;
             if (m.Type == 0) { var p = Here(a).Mul(m.At); var q = Here(b).Mul(m.P[0].At); float dx = p.x - q.x, dy = p.y - q.y; var n = new Vector2 { x = 1f }; if (dx * dx + dy * dy > 1.1920929e-07f * 1.1920929e-07f) { n = new Vector2 { x = q.x - p.x, y = q.y - p.y }; _Shape.Unit(ref n); } r.nx = n.x; r.ny = n.y; }
             else { var x = m.Type == 1 ? a.X : b.X; var n = m.Normal; r.nx = x.c * n.x - x.s * n.y; r.ny = x.s * n.x + x.c * n.y; if (m.Type == 2) { r.nx = -r.nx; r.ny = -r.ny; } }
             float k = b.Inv + a.Inv, v = (b.V.y - a.V.y) * r.ny + (b.V.x - a.V.x) * r.nx; r.Mass = k > 0f ? 1f / k : 0f; r.Bias = v < -1f ? -c.Bounce * v : 0f;

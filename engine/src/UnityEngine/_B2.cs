@@ -123,12 +123,12 @@ public static partial class _World2D
     public static void Open(Collider2D c) => Open(c, null, null);
     static void Open(Collider2D c, _Body had, _Trs.Half half)
     {
-        if (!Ready || c._fix != null || !c._enabled || !Live(c)) return; if (!c._phys) { _Life.Log?.Invoke($"碰撞体 {c._go._name} {c.GetType().Name} 没有数据"); return; } var f = new _Fix { Col = c, Body = BodyOf(c), Solid = !c._trigger }; if (ReferenceEquals(f.Body, had)) f.Half = half; /* still on the same body, keep the computed rotation */ Links(f); if (!c._Build(f.Shape, f.Rel)) return; c._fix = f; f.Shape.X = f.Body.X; f.Proxy = T.Create(BoxOf(f.Shape, f.Body.X), f); Moved.Add(f.Proxy); f.Body.Fixes.Add(f); f.Body.Stir = ++Clock; Weigh(f.Body, f.Solid); Mark(c._go._transform); Touch(c._go._transform); Fresh = true; Log?.Invoke("开", f);
+        if (!Ready || c._fix != null || !c._enabled || !Live(c)) return; if (!c._phys) { _Life.Log?.Invoke((Lang.En ? $"collider {c._go._name} {c.GetType().Name} has no data" : $"碰撞体 {c._go._name} {c.GetType().Name} 没有数据")); return; } var f = new _Fix { Col = c, Body = BodyOf(c), Solid = !c._trigger }; if (ReferenceEquals(f.Body, had)) f.Half = half; /* still on the same body, keep the computed rotation */ Links(f); if (!c._Build(f.Shape, f.Rel)) return; c._fix = f; f.Shape.X = f.Body.X; f.Proxy = T.Create(BoxOf(f.Shape, f.Body.X), f); Moved.Add(f.Proxy); f.Body.Fixes.Add(f); f.Body.Stir = ++Clock; Weigh(f.Body, f.Solid); Mark(c._go._transform); Touch(c._go._transform); Fresh = true; Log?.Invoke("create", f);
     }
     public static void Open(Rigidbody2D r) { if (Ready && r._simulated && Live(r)) Make(r); }
     static void Drop(_Fix f)
     {
-        Log?.Invoke("撤", f);
+        Log?.Invoke("drop", f);
         f.Body.Fixes.Remove(f); Weigh(f.Body, f.Solid); for (var c = Head; c != null && f.Cnt > 0;) { var next = c.Next; if (c.A == f || c.B == f) Kill(c); c = next; }
         for (int i = 0; i < Moved.Count;) if (Moved[i] == f.Proxy) { Moved[i] = Moved[^1]; Moved.RemoveAt(Moved.Count - 1); i++; } else i++; T.Destroy(f.Proxy); f.Proxy = -1; f.Col._fix = null;
     }
@@ -161,7 +161,7 @@ public static partial class _World2D
     {
         if (!Ready || synced == Edits) return; synced = Edits; if (!Dirty) return; bool all = Many; Dirty = Many = false; round++; int hit = touched.Count; moved.Clear(); if (all) { foreach (var b in Bodies) Went(b); foreach (var b in Still) Went(b); } else for (int i = 0; i < hit; i++) Under(touched[i], true);
                 if (moved.Count > 1) { order.Clear(); for (int i = 0; i < moved.Count; i++) { var b = moved[i]; var k = Path(b.Rb._go._transform); order.Add(k); int j = i; for (; j > 0 && Before(order[j - 1], k) > 0; j--) { order[j] = order[j - 1]; moved[j] = moved[j - 1]; } order[j] = k; moved[j] = b; } } // No two are equal, so any sort gives the same result
-        foreach (var b in moved) { Pose(b); if (b.Fixes.Count > 0) Log?.Invoke("体", b.Fixes[0]); for (int i = b.Fixes.Count; i-- > 0;) Follow(b.Fixes[i], b.X, 0f, 0f, false, default); if (b.Fixes.Count == 0) continue; /* a body with no shapes is not woken (0xb69420 starts by counting colliders and leaves at 0) */ Wake(b); if (b.Type == 0) for (var k = Head; k != null; k = k.Next) if (k.A.Body == b || k.B.Body == b) { Wake(k.A.Body); Wake(k.B.Body); } /* moving a static body wakes everything in contact with it (0xb69420, 0xb5cee0) */ }
+        foreach (var b in moved) { Pose(b); if (b.Fixes.Count > 0) Log?.Invoke("body", b.Fixes[0]); for (int i = b.Fixes.Count; i-- > 0;) Follow(b.Fixes[i], b.X, 0f, 0f, false, default); if (b.Fixes.Count == 0) continue; /* a body with no shapes is not woken (0xb69420 starts by counting colliders and leaves at 0) */ Wake(b); if (b.Type == 0) for (var k = Head; k != null; k = k.Next) if (k.A.Body == b || k.B.Body == b) { Wake(k.A.Body); Wake(k.B.Body); } /* moving a static body wakes everything in contact with it (0xb69420, 0xb5cee0) */ }
         remade.Clear(); if (all) { foreach (var b in Bodies) Look(b); foreach (var b in Still) Look(b); Look(Ground); } else for (int i = 0; i < hit; i++) Under(touched[i], false); touched.Clear(); if (remade.Count > 1) { for (int i = 0; i < remade.Count; i++) remade[i] = (remade[i].Item1, Path(remade[i].Item1._go._transform)); remade.Sort((a, b) => { int k = Before(a.Item2, b.Item2); return k != 0 ? k : a.Item1._go._components.IndexOf(a.Item1) - b.Item1._go._components.IndexOf(b.Item1); }); } foreach (var (c, _) in remade) Redo(c);
     }
     static void Went(_Body b) { var t = b.Rb._go._transform; if (!Since(t, b.Seen)) return; b.Seen = -1; var p = t.position; var q = t.rotation; if (p.x != b.Pos.x || p.y != b.Pos.y || p.z != b.Pos.z || q.x != b.Rot.x || q.y != b.Rot.y || q.z != b.Rot.z || q.w != b.Rot.w) moved.Add(b); else b.Seen = Edits; }
@@ -169,7 +169,7 @@ public static partial class _World2D
     public static void PreUpdate() { foreach (var b in Bodies) if (b.Listed) { Sync(); return; } }
     static void Look(_Body b) { foreach (var f in b.Fixes) Look(f); }
     static void Look(_Fix f) { if (!Since(f.Col._go._transform, f.Seen)) return; if (Links(f)) { f.Seen = -1; remade.Add((f.Col, null)); } else f.Seen = Edits; }
-    static void Follow(_Fix f, in _Xf x, float dx, float dy, bool both, in _Xf from) { f.Body.Stir = ++Clock; f.Shape.X = x; var box = BoxOf(f.Shape, x); if (both) box = _Aabb.Join(BoxOf(f.Shape, from), box); if (T.Move(f.Proxy, box, dx, dy)) { Moved.Add(f.Proxy); Log?.Invoke("挪", f); } }
+    static void Follow(_Fix f, in _Xf x, float dx, float dy, bool both, in _Xf from) { f.Body.Stir = ++Clock; f.Shape.X = x; var box = BoxOf(f.Shape, x); if (both) box = _Aabb.Join(BoxOf(f.Shape, from), box); if (T.Move(f.Proxy, box, dx, dy)) { Moved.Add(f.Proxy); Log?.Invoke("move", f); } }
     static void Wake(_Body b) { b.Sleep = 0f; if (b.Type != 0) b.Awake = true; }
     // ---------- contacts ----------
     static readonly List<int> near = new(); static long[] pairs = new long[64]; // Smaller id in the high bits, so sorting gives the same order as (smaller, larger)

@@ -18,7 +18,7 @@ public sealed class Obj
 public sealed class GrabFile
 {
     readonly byte[] d; int p; public readonly List<NCls> Classes = new() { null }; public readonly Dictionary<uint, NMth> Methods = new();
-    public GrabFile(string path) { d = path.EndsWith(".gz") ? Unzip(path) : File.ReadAllBytes(path); if (Encoding.ASCII.GetString(d, 0, 8) != "ARKGRAB2") throw new Exception("不是取证文件：" + path); p = 8; }
+    public GrabFile(string path) { d = path.EndsWith(".gz") ? Unzip(path) : File.ReadAllBytes(path); if (Encoding.ASCII.GetString(d, 0, 8) != "ARKGRAB2") throw new Exception((Lang.En ? "not a grab file: " : "不是取证文件：") + path); p = 8; }
     static byte[] Unzip(string path) { using var z = new System.IO.Compression.GZipStream(File.OpenRead(path), System.IO.Compression.CompressionMode.Decompress); var m = new MemoryStream(200 << 20); z.CopyTo(m); return m.ToArray(); }
     readonly Dictionary<uint, NArg[]> open = new(); // Calls that have not returned yet
     /// <summary>Only list which samples there are, in order: (sample id, function address, entry or exit)</summary>
@@ -65,7 +65,7 @@ public sealed class GrabFile
                 case 'X': Tag = 'X'; Sample = U4(); RetCode = B(); RetCls = U4(); Ret = Raw(U2()); OutArgs.Clear(); open.Remove(Sample, out Args); foreach (var a in Args) if (a.Kind == 1) OutArgs.Add(Raw(U2())); return true;
                 case 'Y': Raw(I4()); break; // Lists of 2D physics, not needed when checking function by function
                 case '.': Tag = '.'; return true;
-                default: throw new Exception($"取证文件在 {p - 1} 处看不懂：{(int)t}");
+                default: throw new Exception((Lang.En ? $"grab file not understood at {p - 1}: {(int)t}" : $"取证文件在 {p - 1} 处看不懂：{(int)t}"));
             }
         }
         Tag = '\0'; return false;

@@ -33,6 +33,7 @@ IL2_API(X)
 #undef X
 extern HMODULE GA;
 void load(HMODULE ga);
+const char* tr(const char* en); // The same message in the chosen output language (lang.cpp)
 void log(const char* f, ...);
 [[noreturn]] void fail(const char* f, ...);
 K cls(const char* full);                                     // "Ns.Outer+Inner"
@@ -50,7 +51,7 @@ F fld(K k, const char* name);
 template <class V> V& at(O o, const char* name) { return *(V*)((char*)o + field_get_offset(fld(o->klass ? object_get_class(o) : nullptr, name))); }
 template <class V> V sget(const char* klass, const char* name) { V v{}; K k = cls(klass); runtime_class_init(k); field_static_get_value(fld(k, name), &v); return v; }
 void sset(const char* klass, const char* name, void* value); // Pass the object itself for reference types and the address for value types
-template <class V> V unbox(O o) { if (!o) fail("拆箱遇到空值"); return *(V*)object_unbox(o); }
+template <class V> V unbox(O o) { if (!o) fail("unboxing null"); return *(V*)object_unbox(o); }
 O make(const char* klass, bool ctor = true);
 O typeOf(const char* klass);
 O singleton(const char* klass);                              // Singleton<T>.instance

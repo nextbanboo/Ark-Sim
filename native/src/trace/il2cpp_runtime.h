@@ -6,7 +6,7 @@
 namespace ark::il2cpp {
 struct Runtime {
   using P = void*; using Args = std::initializer_list<void*>;
-  P checked_class(P o) { if (!o) throw std::runtime_error("空对象"); return il2::object_get_class((O)o); }
+  P checked_class(P o) { if (!o) throw std::runtime_error(il2::tr("null object")); return il2::object_get_class((O)o); }
   P find(const char* ns, const char* name) { return il2::cls((std::string(ns) + "." + name).c_str()); }
   F field(P k, const char* n) { static std::map<std::pair<P, std::string>, F> c; auto key = std::make_pair(k, std::string(n)); auto i = c.find(key); return i != c.end() ? i->second : c[key] = il2::fld(k, n); }
   template <class V> V get(P o, const char* n) { V v; memcpy(&v, (char*)o + il2::field_get_offset(field(checked_class(o), n)), sizeof v); return v; }

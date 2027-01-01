@@ -104,9 +104,9 @@ I	24734e0	Torappu/RangeData	RangeData::ConstructBoundingBoxes
 I	2473c50	Torappu/RangeData	RangeData::_ConstructBoundingBoxes
 I	2473c50	Torappu/RangeData	RangeData::OnInit
 I	2473cd0	Torappu/RangeData	RangeData::_TryFindBoundingBox
-作者	ac31f0	Battle/Character	Character
-作者	72cb50	Battle/Deck	Deck.TokenCard
-作者	72c0c0	Battle/Deck	Deck.TokenCard
+author	ac31f0	Battle/Character	Character
+author	72cb50	Battle/Deck	Deck.TokenCard
+author	72c0c0	Battle/Deck	Deck.TokenCard
 A	d9e810	Battle.Runes.Internal/CAttributesAdd	CAttributesAdd::DoPreprocessChar
 A	d9e900	Battle.Runes.Internal/CAttributesAdditiveMul	CAttributesAdditiveMul::DoPreprocessChar
 A	d9e9f0	Battle.Runes.Internal/CAttributesMul	CAttributesMul::DoPreprocessChar

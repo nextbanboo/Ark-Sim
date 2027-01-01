@@ -55,7 +55,7 @@ public sealed class Map
     public Type Nearest(NCls c) { for (; c != null; c = c.Parent == 0 ? null : g.Classes[(int)c.Parent]) { var t = Clr(c); if (t != null && t != typeof(object) && t != typeof(ValueType)) return t; } return typeof(object); }
     public FieldInfo Field(NCls c, NFld f, bool st = false)
     {
-        var d = Clr(f.Decl == 0 ? c : g.Classes[(int)f.Decl]); if (d == null) return null; var me = Clr(c); if (!st && me != null && !d.IsAssignableFrom(me)) { Odd($"{me} 在原版里是 {d} 的子类，骨架里不是"); return null; } /* writing at the base class layout without an actual inheritance relation would corrupt memory */ return d.GetField(f.Name, Own) ?? d.GetField(San(f.Name), Own);
+        var d = Clr(f.Decl == 0 ? c : g.Classes[(int)f.Decl]); if (d == null) return null; var me = Clr(c); if (!st && me != null && !d.IsAssignableFrom(me)) { Odd((Lang.En ? $"{me} derives from {d} in the original but not in the skeleton" : $"{me} 在原版里是 {d} 的子类，骨架里不是")); return null; } /* writing at the base class layout without an actual inheritance relation would corrupt memory */ return d.GetField(f.Name, Own) ?? d.GetField(San(f.Name), Own);
     }
     public Leaves Of(NCls c, bool st)
     {
@@ -65,11 +65,11 @@ public sealed class Map
     void Add(Leaves r, NCls c, NFld f, List<FieldInfo> path, int off, string pre, bool st = false)
     {
         var name = pre + Nice(f.Name); if (f.Name is "_version" or "version" or "m_version" && (f.Decl == 0 ? c : g.Classes[(int)f.Decl]).CName.StartsWith("System.Collections.Generic.")) return; /* the version number only detects modification during iteration, and the two base libraries increment it differently */ var fi = Field(c, f, st); if (fi == null || fi.IsLiteral) { r.Skipped.Add(name); return; }
-        var p = new List<FieldInfo>(path) { fi }; int at = off + f.Off; int z = Prim(f.Code); var t = f.Type == 0 ? null : g.Classes[(int)f.Type]; if (t == null && f.Type != 0) throw new Exception($"{c.CName}.{f.Name} 的类型 {f.Type} 不在文件里（共 {g.Classes.Count}）");
-        if (z > 0) { r.L.Add(new Leaf { Path = p.ToArray(), Off = at, Size = z, Kind = Math.Min(z, SizeOf(fi.FieldType)) == z && !HasRefs(fi.FieldType) ? 0 : 9, Name = name }); if (HasRefs(fi.FieldType)) Odd($"{c.CName}.{f.Name} 原版是数字，骨架里是 {fi.FieldType}"); return; }
+        var p = new List<FieldInfo>(path) { fi }; int at = off + f.Off; int z = Prim(f.Code); var t = f.Type == 0 ? null : g.Classes[(int)f.Type]; if (t == null && f.Type != 0) throw new Exception((Lang.En ? $"type {f.Type} of {c.CName}.{f.Name} is not in the file ({g.Classes.Count} in total)" : $"{c.CName}.{f.Name} 的类型 {f.Type} 不在文件里（共 {g.Classes.Count}）"));
+        if (z > 0) { r.L.Add(new Leaf { Path = p.ToArray(), Off = at, Size = z, Kind = Math.Min(z, SizeOf(fi.FieldType)) == z && !HasRefs(fi.FieldType) ? 0 : 9, Name = name }); if (HasRefs(fi.FieldType)) Odd((Lang.En ? $"{c.CName}.{f.Name} is a number in the original, {fi.FieldType} in the skeleton" : $"{c.CName}.{f.Name} 原版是数字，骨架里是 {fi.FieldType}")); return; }
         if (f.Code is 0x11 or 0x15 && t.Kind is 1 or 2 && t.Kind != 0)
         {
-            if (t.Kind == 2) { r.L.Add(new Leaf { Path = p.ToArray(), Off = at, Size = t.Size, Kind = SizeOf(fi.FieldType) == t.Size && !HasRefs(fi.FieldType) ? 0 : 9, Name = name }); if (r.L[^1].Kind == 9) Odd($"枚举大小不同：{c.CName}.{f.Name} 原版 {t.Size} 我们 {SizeOf(fi.FieldType)}"); return; }
+            if (t.Kind == 2) { r.L.Add(new Leaf { Path = p.ToArray(), Off = at, Size = t.Size, Kind = SizeOf(fi.FieldType) == t.Size && !HasRefs(fi.FieldType) ? 0 : 9, Name = name }); if (r.L[^1].Kind == 9) Odd((Lang.En ? $"enum sizes differ: {c.CName}.{f.Name} original {t.Size} ours {SizeOf(fi.FieldType)}" : $"枚举大小不同：{c.CName}.{f.Name} 原版 {t.Size} 我们 {SizeOf(fi.FieldType)}")); return; }
             if (Clr(t) == null) { r.Skipped.Add(name); return; }
             foreach (var q in t.F) Add(r, t, q, p, at, name + "."); return;
         }
@@ -79,7 +79,7 @@ public sealed class Map
     static readonly MethodInfo RefM = typeof(RuntimeHelpers).GetMethod("IsReferenceOrContainsReferences"); static readonly Dictionary<Type, bool> hasRefs = new();
     /// <summary>Whether it contains references: anything with references must never be block-copied from original memory, because those are original addresses</summary>
     public static bool HasRefs(Type t) { if (!t.IsValueType) return true; if (!hasRefs.TryGetValue(t, out bool b)) hasRefs[t] = b = (bool)RefM.MakeGenericMethod(t).Invoke(null, null); return b; }
-    static readonly HashSet<string> odd = new(); public static void Odd(string s) { if (Environment.GetEnvironmentVariable("CHECK_LOST") != null && odd.Add(s)) Console.WriteLine("和骨架对不上：" + s); }
+    static readonly HashSet<string> odd = new(); public static void Odd(string s) { if (Environment.GetEnvironmentVariable("CHECK_LOST") != null && odd.Add(s)) Console.WriteLine((Lang.En ? "skeleton mismatch: " : "和骨架对不上：") + s); }
     static readonly MethodInfo SizeM = typeof(Unsafe).GetMethod("SizeOf"); static readonly Dictionary<Type, int> sizes = new();
     public static int SizeOf(Type t) { if (!t.IsValueType) return 8; if (!sizes.TryGetValue(t, out int n)) sizes[t] = n = (int)SizeM.MakeGenericMethod(t).Invoke(null, null); return n; }
 
