@@ -17,5 +17,5 @@ public abstract partial class MapThemeController
     [Rva(0x90c590)] public Color GetThemeHighlandBuildableColor() { throw new NoImpl(0x90c590); }
     [Rva(0x90c840)] public Color GetThemeHighlandEmissionColor() { throw new NoImpl(0x90c840); }
     public abstract void OnInit();
-    protected MapThemeController() { } // 占位：给子类和读快照用
+    protected MapThemeController() { } // Placeholder: for subclasses and for loading snapshots
 }

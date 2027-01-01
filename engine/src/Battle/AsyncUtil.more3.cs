@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class AsyncUtil
 {
@@ -28,7 +28,7 @@ partial class AsyncUtil
         void IDisposable.Dispose() {  }
         public bool MoveNext() { switch (__1__state) { case 0: __1__state = -1; __2__current = WaitForFixedSeconds(delay); __1__state = 1; return true; case 1: __1__state = -1; cb(mono); return false; default: return false; } }
         void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __InvokeAsyncFixedSeconds_d__17() { } // 占位：给子类和读快照用
+        protected __InvokeAsyncFixedSeconds_d__17() { } // Placeholder: for subclasses and for loading snapshots
     }
     public sealed partial class __InvokeAsyncFixedSeconds_d__18<T> : IEnumerator<object>, IEnumerator, IDisposable where T : MonoBehaviour
     {
@@ -49,7 +49,7 @@ partial class AsyncUtil
         void IDisposable.Dispose() {  }
         public bool MoveNext() { switch (__1__state) { case 0: __1__state = -1; __2__current = WaitForFixedSeconds(delay); __1__state = 1; return true; case 1: __1__state = -1; cb(); return false; default: return false; } }
         void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __InvokeAsyncFixedSeconds_d__18() { } // 占位：给子类和读快照用
+        protected __InvokeAsyncFixedSeconds_d__18() { } // Placeholder: for subclasses and for loading snapshots
     }
     public sealed partial class __InvokeNextFixedFrame_d__12<T> : IEnumerator<object>, IEnumerator, IDisposable where T : MonoBehaviour
     {
@@ -69,7 +69,7 @@ partial class AsyncUtil
         void IDisposable.Dispose() {  }
         public bool MoveNext() { switch (__1__state) { case 0: __1__state = -1; __2__current = Yields.sharedWaitForFixedUpdate; __1__state = 1; return true; case 1: __1__state = -1; cb(mono); return false; default: return false; } }
         void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __InvokeNextFixedFrame_d__12() { } // 占位：给子类和读快照用
+        protected __InvokeNextFixedFrame_d__12() { } // Placeholder: for subclasses and for loading snapshots
     }
     public sealed partial class __InvokeNextFixedFrame_d__13<T> : IEnumerator<object>, IEnumerator, IDisposable where T : MonoBehaviour
     {
@@ -88,6 +88,6 @@ partial class AsyncUtil
         void IDisposable.Dispose() {  }
         public bool MoveNext() { switch (__1__state) { case 0: __1__state = -1; __2__current = Yields.sharedWaitForFixedUpdate; __1__state = 1; return true; case 1: __1__state = -1; cb(); return false; default: return false; } }
         void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __InvokeNextFixedFrame_d__13() { } // 占位：给子类和读快照用
+        protected __InvokeNextFixedFrame_d__13() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

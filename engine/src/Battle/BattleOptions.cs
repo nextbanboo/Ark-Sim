@@ -24,5 +24,5 @@ public static partial class BattleOptions
     [Rva(0x610130)] public static bool ModifyMaxCost(int newMaxCost) { throw new NoImpl(0x610130); }
     [Rva(0x610250)] public static bool ModifyMinCost(int newMinCost) { throw new NoImpl(0x610250); }
     [Rva(0x610370)] public static void _LoadMapTheme(MapThemeController mapTheme) { throw new NoImpl(0x610370); }
-    static BattleOptions() { } // .cctor 0x610620：静态数据从原版内存导入
+    static BattleOptions() { } // .cctor 0x610620: static data is imported from original memory
 }

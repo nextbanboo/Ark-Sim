@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Multiplayer;
 
 public enum PlayerOperator {
-} // 空壳：不翻译
+} // Empty shell: not translated

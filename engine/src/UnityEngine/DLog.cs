@@ -17,7 +17,7 @@ public static partial class DLog
     {
         [Rva(0x6a3d490)] [Visual] get { return default; }
     }
-    static DLog() { } // .cctor 0x6a3d130：静态数据从原版内存导入
+    static DLog() { } // .cctor 0x6a3d130: static data is imported from original memory
     [Rva(0x6a3b340)] [Visual] public static bool AddDefaultLogger(Hypergryph.Log.ILogger logger) { return default; }
     [Rva(0x6a3cb40)] [Visual] public static bool RemoveDefaultLogger(Hypergryph.Log.ILogger logger) { return default; }
     [Rva(0x6a3ccd0)] [Visual] public static void SetLogLevel(Hypergryph.Log.LogLevel level) { }

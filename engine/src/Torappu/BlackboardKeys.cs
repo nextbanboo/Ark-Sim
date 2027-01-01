@@ -370,5 +370,5 @@ public static partial class BlackboardKeys
     public const string STATE_KEY = "state_key";
     public const string SUMMON_INDEX = "summon_index";
 
-    static BlackboardKeys() { } // .cctor 0x214c550：静态数据从原版内存导入
+    static BlackboardKeys() { } // .cctor 0x214c550: static data is imported from original memory
 }

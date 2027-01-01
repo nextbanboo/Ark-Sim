@@ -7,5 +7,5 @@ namespace Torappu;
 
 public static partial class SingletonUtils
 {
-    [Rva(0x6a4a690)] public static void CheckConstructor(Type t) { /* 原版检查“不许有公开构造函数”，骨架里构造函数一律公开，不查 */ }
+    [Rva(0x6a4a690)] public static void CheckConstructor(Type t) { /* the original checks that there is no public constructor; every constructor in the skeleton is public, so skip the check */ }
 }

@@ -38,5 +38,5 @@ public partial class AttachmentTimeline : Timeline, ISlotTimeline
     [Rva(0x642f530)] public void SetFrame(int frameIndex, float time, string attachmentName) { throw new NoImpl(0x642f530); }
     [Rva(0x642f350)] public void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x642f350); }
     [Rva(0x642f4e0)] public void SetAttachment(Skeleton skeleton, Slot slot, string attachmentName) { throw new NoImpl(0x642f4e0); }
-    protected AttachmentTimeline() { } // 占位：给子类和读快照用
+    protected AttachmentTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

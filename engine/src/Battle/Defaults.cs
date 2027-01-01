@@ -23,5 +23,5 @@ public static partial class Defaults
     public const float HIGHLAND_HEIGHT = 0.400000006f;
     public const float LAYER_HEIGHT = 9f;
 
-    static Defaults() { } // .cctor 0x6125b0：静态数据从原版内存导入
+    static Defaults() { } // .cctor 0x6125b0: static data is imported from original memory
 }

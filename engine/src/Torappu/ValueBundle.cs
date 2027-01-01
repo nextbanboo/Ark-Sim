@@ -28,5 +28,5 @@ public partial struct ValueBundle
     [Rva(0x6a8b090)] public override int GetHashCode() { unchecked{int hash=17*23+intVal.GetHashCode();hash=hash*23+floatVal.GetHashCode();hash=hash*23+(strVal==null?0:strVal.GetHashCode());return hash*23+(objVal==null?0:objVal.GetHashCode());} }
     [Rva(0x6a8b210)] public static bool operator ==(ValueBundle a, ValueBundle b) { return a.Equals(b); }
     [Rva(0x6a8b300)] public static bool operator !=(ValueBundle a, ValueBundle b) { return !(a==b); }
-    static ValueBundle() { } // .cctor 0x527f60：静态数据从原版内存导入
+    static ValueBundle() { } // .cctor 0x527f60: static data is imported from original memory
 }

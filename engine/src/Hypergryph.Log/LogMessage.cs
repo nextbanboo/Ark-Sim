@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Hypergryph.Log;
 
 public partial struct LogMessage {
-} // 空壳：不翻译
+} // Empty shell: not translated

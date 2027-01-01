@@ -115,5 +115,5 @@ public partial struct TSVector2 : IEquatable<TSVector2>
     [Rva(0x6a6ca70)] public static TSVector2 operator *(FP scaleFactor, TSVector2 value) { throw new NoImpl(0x6a6ca70); }
     [Rva(0x6a6c750)] public static TSVector2 operator /(TSVector2 value1, TSVector2 value2) { throw new NoImpl(0x6a6c750); }
     [Rva(0x6a6c7e0)] public static TSVector2 operator /(TSVector2 value1, FP divider) { throw new NoImpl(0x6a6c7e0); }
-    static TSVector2() { } // .cctor 0x6a6c230：静态数据从原版内存导入
+    static TSVector2() { } // .cctor 0x6a6c230: static data is imported from original memory
 }

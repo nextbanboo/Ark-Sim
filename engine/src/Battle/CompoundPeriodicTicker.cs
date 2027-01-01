@@ -65,5 +65,5 @@ public partial class CompoundPeriodicTicker : IPeriodicTicker
             m_findTargetTicker = m_tranditionalFindTargetTicker;
         }
     }
-    protected CompoundPeriodicTicker() { } // 占位：给子类和读快照用
+    protected CompoundPeriodicTicker() { } // Placeholder: for subclasses and for loading snapshots
 }

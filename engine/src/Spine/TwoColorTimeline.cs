@@ -42,5 +42,5 @@ public partial class TwoColorTimeline : CurveTimeline, ISlotTimeline
     [Rva(0x6438350)] public TwoColorTimeline(int frameCount) { throw new NoImpl(0x6438350); }
     [Rva(0x6438220)] public void SetFrame(int frameIndex, float time, float r, float g, float b, float a, float r2, float g2, float b2) { throw new NoImpl(0x6438220); }
     [Rva(0x6437be0)] public override void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x6437be0); }
-    protected TwoColorTimeline() { } // 占位：给子类和读快照用
+    protected TwoColorTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

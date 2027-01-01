@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class BasicCursor
 {
@@ -21,7 +21,7 @@ partial class BasicCursor
         [Rva(0x8fd260)] public override Vector2 GetNextDirection(Vector2 pos) { throw new NoImpl(0x8fd260); }
         [Rva(0x8fd2c0)] public override GridPosition GetNextGrid(GridPosition grid) { throw new NoImpl(0x8fd2c0); }
         [Rva(0x8fd240)] public override bool CheckReached(Vector2 pos) { throw new NoImpl(0x8fd240); }
-        protected PatrolMoveCheckpoint() { } // 占位：给子类和读快照用
+        protected PatrolMoveCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class DisappearCheckpoint : Checkpoint
@@ -32,7 +32,7 @@ partial class BasicCursor
         [Rva(0x5223b0)] public override Vector2 GetNextDirection(Vector2 pos) { return Vector2.zero; }
         [Rva(0x8e5c00)] public override GridPosition GetNextGrid(GridPosition grid) { throw new NoImpl(0x8e5c00); }
         [Rva(0x8ebe90)] public override void OnBegin() { cursor.m_obj.SetDisappeared(true); }
-        protected DisappearCheckpoint() { } // 占位：给子类和读快照用
+        protected DisappearCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class AppearAtPosCheckpoint : PosRelatedCheckpoint
@@ -55,7 +55,7 @@ partial class BasicCursor
         [Rva(0x5223b0)] public override Vector2 GetNextDirection(Vector2 pos) { return Vector2.zero; }
         [Rva(0x8e5c00)] public override GridPosition GetNextGrid(GridPosition grid) { throw new NoImpl(0x8e5c00); }
         [Rva(0x8e5db0)] public override void OnBegin() { cursor.m_obj.SetPosition(targetPos);cursor.m_obj.SetDisappeared(false); }
-        protected AppearAtPosCheckpoint() { } // 占位：给子类和读快照用
+        protected AppearAtPosCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class WaitForPlayTimeCheckpoint : Checkpoint
@@ -69,7 +69,7 @@ partial class BasicCursor
         [Rva(0x8e5c00)] public override GridPosition GetNextGrid(GridPosition grid) { throw new NoImpl(0x8e5c00); }
         [Rva(0x8ff750)] public override bool CheckReached(Vector2 pos) { throw new NoImpl(0x8ff750); }
         [Rva(0x8ff750)] public override bool CheckReached(GridPosition grid) { throw new NoImpl(0x8ff750); }
-        protected WaitForPlayTimeCheckpoint() { } // 占位：给子类和读快照用
+        protected WaitForPlayTimeCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class WaitCurrentWaveTimeCheckpoint : Checkpoint
@@ -83,7 +83,7 @@ partial class BasicCursor
         [Rva(0x8e5c00)] public override GridPosition GetNextGrid(GridPosition grid) { throw new NoImpl(0x8e5c00); }
         [Rva(0x8ff610)] public override bool CheckReached(Vector2 pos) { throw new NoImpl(0x8ff610); }
         [Rva(0x8ff610)] public override bool CheckReached(GridPosition grid) { throw new NoImpl(0x8ff610); }
-        protected WaitCurrentWaveTimeCheckpoint() { } // 占位：给子类和读快照用
+        protected WaitCurrentWaveTimeCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class WaitCurrentFragmentTimeCheckpoint : Checkpoint
@@ -97,7 +97,7 @@ partial class BasicCursor
         [Rva(0x8e5c00)] public override GridPosition GetNextGrid(GridPosition grid) { throw new NoImpl(0x8e5c00); }
         [Rva(0x8ff4d0)] public override bool CheckReached(Vector2 pos) { return isReached; }
         [Rva(0x8ff4d0)] public override bool CheckReached(GridPosition grid) { return isReached; }
-        protected WaitCurrentFragmentTimeCheckpoint() { } // 占位：给子类和读快照用
+        protected WaitCurrentFragmentTimeCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class AlertCheckpoint : Checkpoint
@@ -108,7 +108,7 @@ partial class BasicCursor
         [Rva(0x5477a0)] public override bool CheckReached(Vector2 pos) { return true; }
         [Rva(0x5477a0)] public override bool CheckReached(GridPosition grid) { return true; }
         [Rva(0x8e5c10)] public override void OnBegin() { throw new NoImpl(0x8e5c10); }
-        protected AlertCheckpoint() { } // 占位：给子类和读快照用
+        protected AlertCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class WaitBossrushWaveCheckPoint : Checkpoint
@@ -126,7 +126,7 @@ partial class BasicCursor
         [Rva(0x5223b0)] public override Vector2 GetNextDirection(Vector2 pos) { return Vector2.zero; }
         [Rva(0x8e5c00)] public override GridPosition GetNextGrid(GridPosition grid) { throw new NoImpl(0x8e5c00); }
         [Rva(0x8ff0e0)] public override void OnBegin() { throw new NoImpl(0x8ff0e0); }
-        protected WaitBossrushWaveCheckPoint() { } // 占位：给子类和读快照用
+        protected WaitBossrushWaveCheckPoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class MapOffsetMoveCheckpoint : PatrolMoveCheckpoint
@@ -138,6 +138,6 @@ partial class BasicCursor
         [Rva(0x8edba0)] public MapOffsetMoveCheckpoint(RouteData.CheckpointData data, Route.Node[,] nextMap, int checkpointIndex, BasicCursor cursor) : base(data, nextMap, checkpointIndex, cursor) { }
         [Rva(0x8edad0)] public override void OnBegin() { throw new NoImpl(0x8edad0); }
         [Rva(0x8ed880)] public override Vector2 GetNextDirection(Vector2 pos) { throw new NoImpl(0x8ed880); }
-        protected MapOffsetMoveCheckpoint() { } // 占位：给子类和读快照用
+        protected MapOffsetMoveCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

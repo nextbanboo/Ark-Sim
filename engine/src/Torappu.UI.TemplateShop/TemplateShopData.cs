@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.UI.TemplateShop;
 
 public partial class TemplateShopData {
-} // 空壳：不翻译
+} // Empty shell: not translated

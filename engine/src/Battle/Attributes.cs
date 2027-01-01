@@ -238,6 +238,6 @@ public partial class Attributes
         }
         [Rva(0x67f110)] public long _GenerateAbnormalFlagMaskFromComboMask(long abnormalComboMask) { throw new NoImpl(0x67f110); }
         [Rva(0x67f300)] public AbnormalComboManager() { throw new NoImpl(0x67f300); }
-        static AbnormalComboManager() { } // .cctor 0x67f270：静态数据从原版内存导入
+        static AbnormalComboManager() { } // .cctor 0x67f270: static data is imported from original memory
     }
 }

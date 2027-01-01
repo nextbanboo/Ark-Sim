@@ -1,7 +1,7 @@
 using Torappu;
 using Torappu.Battle;
 
-// 原版就在全局命名空间里
+// The original really is in the global namespace
 public partial struct EnemyPtr
 {
     public ObjectPtr<Enemy> m_enemyPtr;

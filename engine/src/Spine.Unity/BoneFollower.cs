@@ -31,11 +31,11 @@ public partial class BoneFollower : MonoBehaviour
     [Rva(0x6463540)] public bool SetBone(string name) { throw new NoImpl(0x6463540); }
     [Rva(0x6462ad0)] public void Awake() { if(initializeOnAwake)Initialize(); }
     [Rva(0x6463270)] public void HandleRebuildRenderer(SkeletonRenderer skeletonRenderer) { Initialize(); }
-    [Rva(0x6463280)] public void Initialize() { bone=null;valid=skeletonRenderer!=null && skeletonRenderer.valid;if(!valid)return;skeletonTransform=skeletonRenderer.transform;skeletonRenderer.OnRebuild-=HandleRebuildRenderer;skeletonRenderer.OnRebuild+=HandleRebuildRenderer;skeletonTransformIsParent=skeletonTransform==transform.parent;/* 接着按名字找骨头；骨头的姿势我们不算，就不找了 */ }
+    [Rva(0x6463280)] public void Initialize() { bone=null;valid=skeletonRenderer!=null && skeletonRenderer.valid;if(!valid)return;skeletonTransform=skeletonRenderer.transform;skeletonRenderer.OnRebuild-=HandleRebuildRenderer;skeletonRenderer.OnRebuild+=HandleRebuildRenderer;skeletonTransformIsParent=skeletonTransform==transform.parent;/* next the original finds the bone by name; bone poses are not computed here, so it is not looked up */ }
     [Rva(0x6463470)] public void OnDestroy() { throw new NoImpl(0x6463470); }
-    bool _toPlace; void OnEnable() { _toPlace = true; } // 我们自己加的：新开的才摆一次；快照里本来就开着的，位置已经是原版摆好的
+    bool _toPlace; void OnEnable() { _toPlace = true; } // Our addition: position it once when newly opened; those already open in a snapshot were placed by the original
     [Rva(0x6463460)] public void LateUpdate() { if (!EnableManualUpdate) DoLateUpdate(); }
-    /// <summary>原版每帧跟着骨头走。我们不算骨骼动画，只照骨头的初始姿势摆一次位置：受击点这类骨头本来就不动，摆完就和原版一致；会动的骨头对不上，朝向也没跟</summary>
+    /// <summary>The original follows the bone every frame. Skeletal animation is not computed here, so it is placed once from the bone's setup pose. Bones such as the hit point never move and match the original; moving bones do not match, and facing is not followed</summary>
     [Rva(0x6462ae0)] public void DoLateUpdate()
     {
         if (!_toPlace || !valid) return; _toPlace = false; if (!skeletonTransformIsParent || !followXYPosition || skeletonRenderer.skeleton is not { data: { } data } sk) return;
@@ -43,8 +43,8 @@ public partial class BoneFollower : MonoBehaviour
         if (to == null || !World(to, sk, out var m)) return; transform.localPosition = new Vector3(m.x, m.y, followZPosition ? 0f : transform.localPosition.z);
     }
     struct Pose { public float a, b, c, d, x, y; }
-    static float Cos(float deg) => (float)Math.Cos((double)(deg * 0.0174532924f)); static float Sin(float deg) => (float)Math.Sin((double)(deg * 0.0174532924f)); // MathUtils.CosDeg 0x643cda0、SinDeg 0x643d1e0
-    /// <summary>Bone.UpdateWorldTransform 0x6438f60：根骨头和普通继承方式。别的继承方式没做，返回假</summary>
+    static float Cos(float deg) => (float)Math.Cos((double)(deg * 0.0174532924f)); static float Sin(float deg) => (float)Math.Sin((double)(deg * 0.0174532924f)); // MathUtils.CosDeg 0x643cda0, SinDeg 0x643d1e0
+    /// <summary>Bone.UpdateWorldTransform 0x6438f60: root bones and normal inheritance only. Other inheritance modes are not implemented and return false</summary>
     static bool World(BoneData q, Skeleton sk, out Pose m)
     {
         m = default; float ry = q.rotation + 90f + q.shearY, la = Cos(q.rotation + q.shearX) * q.scaleX, lb = Cos(ry) * q.scaleY, lc = Sin(q.rotation + q.shearX) * q.scaleX, ld = Sin(ry) * q.scaleY;

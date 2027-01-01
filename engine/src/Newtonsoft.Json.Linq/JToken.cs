@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Newtonsoft.Json.Linq;
 
 public partial class JToken {
-} // 空壳：不翻译
+} // Empty shell: not translated

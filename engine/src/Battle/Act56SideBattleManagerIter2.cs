@@ -164,7 +164,7 @@ public partial class Act56SideBattleManagerIter2 : GlobalEnvSystem.EnvManager
             [Rva(0x876670)] get { throw new NoImpl(0x876670); }
         }
         [Rva(0x876080)] public CharacterDebugView(Act56SideBattleManagerIter2 manager, Character character) { throw new NoImpl(0x876080); }
-        protected CharacterDebugView() { } // 占位：给子类和读快照用
+        protected CharacterDebugView() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class ChainLinkProjectileDebugView
@@ -181,6 +181,6 @@ public partial class Act56SideBattleManagerIter2 : GlobalEnvSystem.EnvManager
             [Rva(0x875de0)] get { throw new NoImpl(0x875de0); }
         }
         [Rva(0x875c00)] public ChainLinkProjectileDebugView(string sourceName, string targetName, ObjectPtr<Projectile> projectile, bool hasTopologyEdge) { throw new NoImpl(0x875c00); }
-        protected ChainLinkProjectileDebugView() { } // 占位：给子类和读快照用
+        protected ChainLinkProjectileDebugView() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

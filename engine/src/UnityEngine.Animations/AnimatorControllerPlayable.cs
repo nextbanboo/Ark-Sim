@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.Animations;
 
 public partial struct AnimatorControllerPlayable {
-} // 空壳：不翻译
+} // Empty shell: not translated

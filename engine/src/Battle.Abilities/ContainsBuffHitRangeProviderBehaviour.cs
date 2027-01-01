@@ -30,6 +30,6 @@ public partial class ContainsBuffHitRangeProviderBehaviour : AbilityStandard.Beh
         [Rva(0x1083be0)] public bool IsInHitRange(Entity.HitRangeOption option) { throw new NoImpl(0x1083be0); }
         [Rva(0x1083ec0)] public bool IsTargetIn(Entity.HitRangeOption option) { throw new NoImpl(0x1083ec0); }
         [Rva(0x1083b50)] public bool CheckValidateCondition(Entity.HitRangeOption option) { throw new NoImpl(0x1083b50); }
-        protected ContainsBuffHitRangeProvider() { } // 占位：给子类和读快照用
+        protected ContainsBuffHitRangeProvider() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

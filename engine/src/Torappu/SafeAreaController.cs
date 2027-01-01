@@ -55,5 +55,5 @@ public partial class SafeAreaController
     [Rva(0x6a47c20)] [Visual] public static SafeRect _CacheAndFixSafeRect(int desiredPadding, int screenW, int screenH) { return default; }
     [Rva(0x6a47fa0)] [Visual] public static void _NotifySafeRectUpdated(SafeRect safeRect) { }
     [Rva(0x6a48340)] [Visual] public SafeAreaController() { }
-    static SafeAreaController() { } // .cctor 0x6a48240：静态数据从原版内存导入
+    static SafeAreaController() { } // .cctor 0x6a48240: static data is imported from original memory
 }

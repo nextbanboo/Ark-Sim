@@ -57,7 +57,7 @@ public sealed partial class Act56SideBufferedChainArbiter
         public long m_recordedTick;
 
         [Rva(0x877da0)] public SourcePool(long recordedTick) { throw new NoImpl(0x877da0); }
-        protected SourcePool() { } // 占位：给子类和读快照用
+        protected SourcePool() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class CandidateDebugView
@@ -71,6 +71,6 @@ public sealed partial class Act56SideBufferedChainArbiter
             [Rva(0x875980)] get { throw new NoImpl(0x875980); }
         }
         [Rva(0x875910)] public CandidateDebugView(string sourceName, string targetName, long recordedTick, long arrivalSequence) { throw new NoImpl(0x875910); }
-        protected CandidateDebugView() { } // 占位：给子类和读快照用
+        protected CandidateDebugView() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

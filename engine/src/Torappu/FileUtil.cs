@@ -55,7 +55,7 @@ public static partial class FileUtil
     [Rva(0x6a76210)] public static string PersistentFileStorageRoot() { throw new NoImpl(0x6a76210); }
     [Rva(0x6a76320)] public static void ReadAllTextFromStreamingFileSync(string streamingFilePath, StreamingResult result) { throw new NoImpl(0x6a76320); }
     [Rva(0x6a76480)] public static IEnumerator ReadAllTextFromStreamingFile(string streamingFilePath, StreamingResult result) { throw new NoImpl(0x6a76480); }
-    static FileUtil() { } // .cctor 0x6a77400：静态数据从原版内存导入
+    static FileUtil() { } // .cctor 0x6a77400: static data is imported from original memory
 
     public partial class StreamingResult
     {

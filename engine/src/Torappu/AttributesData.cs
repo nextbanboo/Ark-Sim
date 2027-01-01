@@ -33,7 +33,7 @@ public partial class AttributesData
     [Rva(0x23753a0)] public static bool WriteAttributesField(System.Reflection.FieldInfo field, AttributesData attr, float value) { throw new NoImpl(0x23753a0); }
     [Rva(0x23756d0)] public static bool WriteAttributesField(System.Reflection.FieldInfo field, AttributesData attr, FP value) { throw new NoImpl(0x23756d0); }
     [Rva(0x2375cd0)] public AttributesData() { throw new NoImpl(0x2375cd0); }
-    static AttributesData() { } // .cctor 0x2375770：静态数据从原版内存导入
+    static AttributesData() { } // .cctor 0x2375770: static data is imported from original memory
 
     public partial class FieldMeta
     {

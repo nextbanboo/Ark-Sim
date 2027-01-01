@@ -104,7 +104,7 @@ public static partial class BattleFormula
     }
     [Rva(0x6bb1a0)] public static int CalculateRuntimeCardCost(int costDelta, int rawCost, FP rawCostScale)
     { throw new NoImpl(0x6bb1a0); }
-    static BattleFormula() { } // .cctor 0x6bb340：静态数据从原版内存导入
+    static BattleFormula() { } // .cctor 0x6bb340: static data is imported from original memory
 
     public partial struct AttackInfo
     {

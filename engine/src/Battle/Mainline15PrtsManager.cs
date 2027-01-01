@@ -66,7 +66,7 @@ public partial class Mainline15PrtsManager : GlobalEnvSystem.EnvManager
     [Rva(0x8b2930)] public void _OnGameOver(object arg) { throw new NoImpl(0x8b2930); }
     [Rva(0x8b2580)] public void _OnBeforeLevelActionExecute(object arg) { throw new NoImpl(0x8b2580); }
     [Rva(0x8b3d00)] public Mainline15PrtsManager() { throw new NoImpl(0x8b3d00); }
-    static Mainline15PrtsManager() { } // .cctor 0x8b3c90：静态数据从原版内存导入
+    static Mainline15PrtsManager() { } // .cctor 0x8b3c90: static data is imported from original memory
 
     public partial class HighlandEnemyTrapPair
     {
@@ -90,7 +90,7 @@ public partial class Mainline15PrtsManager : GlobalEnvSystem.EnvManager
         [Rva(0x8af180)] public bool TracePosition(GridPosition targetPos, Vector2 offset) { throw new NoImpl(0x8af180); }
         [Rva(0x8aeab0)] public void EnableDraggingEnemy(string enemyKey) { throw new NoImpl(0x8aeab0); }
         [Rva(0x8af080)] public HighlandEnemyTrapPair GetHighlandEnemyTrapInfo(string enemyKey, TileData.HeightType heightType) { throw new NoImpl(0x8af080); }
-        protected EnemyPrts() { } // 占位：给子类和读快照用
+        protected EnemyPrts() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public enum PrtsActionType

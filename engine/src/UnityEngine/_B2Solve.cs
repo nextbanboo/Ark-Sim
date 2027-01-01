@@ -1,15 +1,15 @@
 using System; using System.Collections.Generic;
 namespace UnityEngine;
-// 2D 物理里“撞上了要弹开”的那一半：两块实心碰撞体碰到一起时算接触点、改速度、挪位置、追撞点。
-// 照 Box2D 2.3.1（Erin Catto，zlib 许可）和 Unity 2021.3 的改动，float 运算次序一致。注释里 0xb7…… 是 UnityPlayer.dll 的地址。
-// 敌人都锁着旋转，转动惯量是 0：接触点离质心多远没有影响，两点联立那条路也走不到，这两样没写。
-public struct _Mp { public Vector2 At; public float N, T; public uint Id; } /* 接触点：局部坐标、上一步的法向和切向冲量、是哪条边对哪个角 */
-/// <summary>一对形状的接触点。Type：0 点对点，1 以 A 的边为准，2 以 B 的边为准</summary>
+// The half of 2D physics where things bump and push apart: when two solid colliders meet, compute contact points, change velocities, move positions and find the time of impact.
+// Follows Box2D 2.3.1 (Erin Catto, zlib license) with Unity 2021.3's changes, keeping the float operation order. Addresses such as 0xb7… in comments are in UnityPlayer.dll.
+// All enemies have rotation locked and zero inertia: the distance from the contact point to the centre of mass has no effect, and the two-point block solver is never reached, so neither is written.
+public struct _Mp { public Vector2 At; public float N, T; public uint Id; } /* contact point: local coordinates, normal and tangent impulse of the previous step, and which edge meets which corner */
+/// <summary>Contact points of a pair of shapes. Type: 0 point to point, 1 edge of A is the reference, 2 edge of B is the reference</summary>
 public sealed class _Mani { public _Mp[] P = new _Mp[2]; public Vector2 Normal, At; public int Type, Count; public float Ra, Rb; }
 public static class _Clash
 {
     struct Cv { public float x, y; public uint Id; }
-    /// <summary>a 的哪条边把 b 隔得最开（0xb75840）</summary>
+    /// <summary>Which edge of a separates b the most (0xb75840)</summary>
     static float Apart(out int edge, _Shape a, in _Xf xa, _Shape b, in _Xf xb)
     {
         float s = xa.s * xb.c - xb.s * xa.c, c = xb.s * xa.s + xa.c * xb.c, dx = xa.px - xb.px, dy = xa.py - xb.py, px = xb.s * dy + xb.c * dx, py = xb.c * dy - xb.s * dx, best = -float.MaxValue; edge = 0; var n = a.Normals();
@@ -20,21 +20,21 @@ public static class _Clash
         }
         return best;
     }
-    /// <summary>b 上正对着 a 那条边的一条边（0xb755a0）</summary>
+    /// <summary>The edge of b that faces the given edge of a (0xb755a0)</summary>
     static void Facing(Span<Cv> o, _Shape a, in _Xf xa, int edge, _Shape b, in _Xf xb)
     {
         var e = a.Normals()[edge]; float wx = xa.c * e.x - xa.s * e.y, wy = xa.s * e.x + xa.c * e.y, nx = xb.s * wy + xb.c * wx, ny = xb.c * wy - xb.s * wx, low = float.MaxValue; var n = b.Normals(); int i = 0;
         for (int k = 0; k < b.N; k++) { float d = ny * n[k].y + nx * n[k].x; if (d < low) { low = d; i = k; } } int j = i + 1 < b.N ? i + 1 : 0;
         var p = xb.Mul(b.P[i]); o[0] = new Cv { x = p.x, y = p.y, Id = (uint)(edge | i << 8 | 1 << 16) }; p = xb.Mul(b.P[j]); o[1] = new Cv { x = p.x, y = p.y, Id = (uint)(edge | j << 8 | 1 << 16) };
     }
-    /// <summary>b2ClipSegmentToLine：把线段在一条直线外侧的部分剪掉</summary>
+    /// <summary>b2ClipSegmentToLine: cut off the part of a segment on the outer side of a line</summary>
     static int Clip(Span<Cv> o, Span<Cv> v, float nx, float ny, float off, int corner)
     {
         int n = 0; float a = nx * v[0].x + ny * v[0].y - off, b = nx * v[1].x + ny * v[1].y - off; if (a <= 0f) o[n++] = v[0]; if (b <= 0f) o[n++] = v[1];
         if (a * b < 0f) { float k = a / (a - b); o[n++] = new Cv { x = (v[1].x - v[0].x) * k + v[0].x, y = (v[1].y - v[0].y) * k + v[0].y, Id = (uint)corner | v[0].Id & 0xff00 | 1u << 24 }; } return n;
     }
     static float Gap(in Cv c, Vector2 v) { float x = c.x - v.x, y = c.y - v.y; return y * y + x * x; }
-    /// <summary>两个多边形（胶囊算两个角的多边形）的接触点（0xb74360）。和 2.3.1 不同：剪的时候不放宽皮厚，剪不出来就改找最近的一对角</summary>
+    /// <summary>Contact points of two polygons (a capsule counts as a two-corner polygon) (0xb74360). Unlike 2.3.1, clipping is not widened by the skin radius, and if clipping yields nothing it uses the nearest pair of corners</summary>
     public static void Collide(_Mani m, _Shape A, in _Xf xa, _Shape B, in _Xf xb)
     {
         m.Count = 0; float r = A.R + B.R, sa = Apart(out int ea, A, xa, B, xb); if (sa > r) return; float sb = Apart(out int eb, B, xb, A, xa); if (sb > r) return;
@@ -56,7 +56,7 @@ public static class _Clash
         float px = near.x - x1.px, py = near.y - x1.py, qx = face[which].x - x2.px, qy = face[which].y - x2.py; var p = new Vector2 { x = x1.s * py + x1.c * px, y = x1.c * py - x1.s * px }; var q = new Vector2 { x = x2.s * qy + x2.c * qx, y = x2.c * qy - x2.s * qx };
         m.Type = 0; m.Count = 1; m.Normal = default; m.At = flip ? q : p; m.P[0].At = flip ? p : q; m.P[0].Id = 0;
     }
-    // ---------- 追撞点（0xb75dc0）：两块形状这一步里什么时候挨上 ----------
+    // ---------- time of impact (0xb75dc0): when two shapes first touch within this step ----------
     struct Cache { public float Metric; public int N; public int A0, A1, A2, B0, B1, B2; }
     struct V { public Vector2 A, B, W; public float a; public int i, j; }
     static float Dot(Vector2 a, Vector2 b) => a.x * b.x + a.y * b.y;
@@ -65,7 +65,7 @@ public static class _Clash
     static int Far(_Shape s, Vector2 d) { int best = 0; float v = s.P[0].y * d.y + s.P[0].x * d.x; for (int i = 1; i < s.N; i++) { float t = s.P[i].y * d.y + s.P[i].x * d.x; if (t > v) { best = i; v = t; } } return best; }
     static V Pick(_Shape A, in _Xf xa, _Shape B, in _Xf xb, int i, int j) { V v = default; v.i = i; v.j = j; v.A = xa.Mul(A.P[i]); v.B = xb.Mul(B.P[j]); v.W = Sub(v.B, v.A); return v; }
     static float Size(Span<V> v, int n) { if (n == 2) { var d = Sub(v[0].W, v[1].W); return MathF.Sqrt(d.y * d.y + d.x * d.x); } return n == 3 ? Cross(Sub(v[1].W, v[0].W), Sub(v[2].W, v[0].W)) : 0f; }
-    /// <summary>b2Distance（0xb74c20）：最近距离，皮厚不算。cache 记着上一次用的是哪几个角</summary>
+    /// <summary>b2Distance (0xb74c20): nearest distance, without skin radius. cache keeps the corners used last time</summary>
     static float Distance(ref Cache k, _Shape A, in _Xf xa, _Shape B, in _Xf xb)
     {
         const float eps = 1.1920928955078125e-07f; Span<V> v = stackalloc V[4]; Span<int> sa = stackalloc int[3], sb = stackalloc int[3]; int n = k.N;
@@ -88,9 +88,9 @@ public static class _Clash
         if (a1 <= 0f && c2 <= 0f) { v[1].a = 1f; n = 1; v[0] = v[1]; return; } if (b1 <= 0f && c1 <= 0f) { v[2].a = 1f; n = 1; v[0] = v[2]; return; } if (c1 > 0f && c2 > 0f && d1 <= 0f) { float k = 1f / (c1 + c2); v[1].a = c1 * k; v[2].a = c2 * k; n = 2; v[0] = v[2]; return; }
         float j = 1f / (d1 + d2 + d3); v[0].a = d1 * j; v[1].a = d2 * j; v[2].a = d3 * j; n = 3;
     }
-    /// <summary>b2Sweep：质心这一步从哪到哪、转了多少</summary>
+    /// <summary>b2Sweep: where the centre of mass goes in this step and how much it turns</summary>
     public struct Path { public Vector2 Local, C0, C; public float A0, A, Alpha; public readonly _Xf At(float t) { float k = 1f - t, x = k * C0.x + t * C.x, y = k * C0.y + t * C.y, a = k * A0 + t * A, s = _Crt.Sinf(a), c = _Crt.Cosf(a); return new _Xf { px = x - (c * Local.x - s * Local.y), py = y - (s * Local.x + c * Local.y), s = s, c = c }; } public void Whole() { float d = MathF.Floor(A0 * 0.15915493667125702f) * 6.2831854820251465f; A0 -= d; A -= d; } }
-    /// <summary>隔开两块形状的那条轴（b2SeparationFunction，0xb71a00）。Type：0 点对点，1 A 的边，2 B 的边</summary>
+    /// <summary>The axis separating two shapes (b2SeparationFunction, 0xb71a00). Type: 0 point to point, 1 edge of A, 2 edge of B</summary>
     ref struct Axis
     {
         public _Shape A, B; public Path Pa, Pb; public int Type; public Vector2 At, N;
@@ -100,7 +100,7 @@ public static class _Clash
             bool onB = k.A0 == k.A1; Type = onB ? 2 : 1; var e1 = onB ? b.P[k.B0] : a.P[k.A0]; var e2 = onB ? b.P[k.B1] : a.P[k.A1]; N = new Vector2 { x = e2.y - e1.y, y = (e2.x - e1.x) * -1f }; _Shape.Unit(ref N); At = new Vector2 { x = (e1.x + e2.x) * 0.5f, y = (e1.y + e2.y) * 0.5f };
             var x1 = onB ? xb : xa; var x2 = onB ? xa : xb; float nx = x1.c * N.x - x1.s * N.y, ny = x1.s * N.x + x1.c * N.y; var on = x1.Mul(At); var to = x2.Mul(onB ? a.P[k.A0] : b.P[k.B0]); if ((to.x - on.x) * nx + (to.y - on.y) * ny < 0f) { N.x = -N.x; N.y = -N.y; }
         }
-        /// <summary>这一刻最近的那对角（0xb71160），返回隔多远</summary>
+        /// <summary>The nearest pair of corners at this moment (0xb71160); returns the separation</summary>
         public float Least(out int i, out int j, float t)
         {
             var xa = Pa.At(t); var xb = Pb.At(t); if (Type == 0) { i = Far(A, xa.MulT(N)); j = Far(B, xb.MulT(new Vector2 { x = -N.x, y = -N.y })); return Apart(xa, xb, i, j); }
@@ -113,7 +113,7 @@ public static class _Clash
             var x1 = Type == 1 ? xa : xb; float nx = x1.c * N.x - x1.s * N.y, ny = x1.s * N.x + x1.c * N.y; var on = x1.Mul(At); var to = Type == 1 ? xb.Mul(B.P[j]) : xa.Mul(A.P[i]); return (to.x - on.x) * nx + (to.y - on.y) * ny;
         }
     }
-    /// <summary>返回 1 没算出来，2 一开始就叠着，3 在 t 时挨上，4 这一步碰不到。推了 8 次还没到位就从原地再来一轮（0xb76301）</summary>
+    /// <summary>Returns 1 not solved, 2 overlapping from the start, 3 touching at t, 4 not touching in this step. If 8 pushes are not enough, start another round from there (0xb76301)</summary>
     public static int Impact(_Shape A, float ra, Path pa, _Shape B, float rb, Path pb, out float t)
     {
         t = 1f; pa.Whole(); pb.Whole(); float goal = (rb + ra) - 0.014999999664723873f; if (!(goal > 0.004999999888241291f)) goal = 0.004999999888241291f; const float slack = 0.0012499999720603228f; float t1 = 0f; Cache k = default;
@@ -131,21 +131,21 @@ public static class _Clash
 }
 public static partial class _World2D
 {
-    public static readonly List<_Contact> Fast = new(); /* 有“连续”刚体的实心接触单独一张表，追撞点只看它 */ public static int Solids; /* 正顶着的实心接触有几个 */ static float inv0; /* 上一步的 1/dt */
+    public static readonly List<_Contact> Fast = new(); /* solid contacts involving a "continuous" body have their own list; time of impact only looks at that */ public static int Solids; /* number of solid contacts currently pushing */ static float inv0; /* 1/dt of the previous step */
     struct Row { public _Contact C; public _Body A, B; public float nx, ny, N, T, Mass, Bias; }
     static Row[] rows = new Row[8]; static readonly List<_Body> isle = new(); static readonly List<_Contact> hot = new(); static readonly Stack<_Body> next = new();
     static bool Solid(_Contact c) => c.Touch && !c.Sensor && c.On && (c.A.Body.Type == 2 || c.B.Body.Type == 2);
-    /// <summary>摩擦取两边相乘再开方，弹性取大的</summary>
-    public static void Dress(_Contact c) { var a = c.A.Col; var b = c.B.Col; c.M = new() { Ra = c.A.Shape.R, Rb = c.B.Shape.R }; /* 还没算过接触点时追撞点就要用（0xb80cd0） */ c.Grip = MathF.Sqrt(a._friction * b._friction); c.Bounce = a._bounce > b._bounce ? a._bounce : b._bounce; }
+    /// <summary>Friction is the square root of the product; restitution is the larger one</summary>
+    public static void Dress(_Contact c) { var a = c.A.Col; var b = c.B.Col; c.M = new() { Ra = c.A.Shape.R, Rb = c.B.Shape.R }; /* time of impact needs it before contact points were ever computed (0xb80cd0) */ c.Grip = MathF.Sqrt(a._friction * b._friction); c.Bounce = a._bounce > b._bounce ? a._bounce : b._bounce; }
     static _Xf Here(_Body b) { var x = b.X; var l = b.Local; x.px = b.C.x - (x.c * l.x - x.s * l.y); x.py = b.C.y - (x.s * l.x + x.c * l.y); return x; }
-    /// <summary>重算接触点，和上一步是同一对边角的接着用上次的冲量（0xb819d0）</summary>
+    /// <summary>Recompute contact points; the same edge/corner pair as in the previous step keeps its impulse (0xb819d0)</summary>
     static bool Press(_Contact c)
     {
         var a = c.A.Shape; var b = c.B.Shape; if (a.Circle || b.Circle) throw new NotSupportedException($"圆形的实心碰撞没做：{c.A.Col._go._name} 和 {c.B.Col._go._name}"); if (a.Rank == 0 && b.Rank == 0 && a.R <= 0.009999999776482582f && b.R <= 0.009999999776482582f) throw new NotSupportedException($"两块多边形的实心碰撞没做（0xb73ca0）：{c.A.Col._go._name} 和 {c.B.Col._go._name}");
         var m = c.M; int n = m.Count; var p0 = m.P[0]; var p1 = m.P[1]; c.On = true; m.Ra = a.R; m.Rb = b.R; _Clash.Collide(m, a, c.A.Body.X, b, c.B.Body.X);
         for (int i = 0; i < m.Count; i++) { ref var p = ref m.P[i]; p.N = p.T = 0f; if (n > 0 && p0.Id == p.Id) { p.N = p0.N; p.T = p0.T; } else if (n > 1 && p1.Id == p.Id) { p.N = p1.N; p.T = p1.T; } } return m.Count > 0;
     }
-    /// <summary>从 b 出发把互相顶着的刚体收成一堆（0xb7f271）。不动的收进来，但不从它往外扩</summary>
+    /// <summary>Starting from b, collect the bodies pushing on each other into an island (0xb7f271). Static ones are included but not expanded from</summary>
     static void Gather(_Body b)
     {
         isle.Clear(); hot.Clear(); b.Isle = true; next.Push(b); while (next.Count > 0)
@@ -155,7 +155,7 @@ public static partial class _World2D
         }
     }
     static void Load(_Body b) { var r = b.Rb; b.V = r is null ? default : r._velocity; b.Inv = b.Type == 2 && r._mass > 0f ? 1f / r._mass : 0f; int f = r is null ? 0 : r._constraints; b.Ax = (f & 1) != 0 ? 0f : 1f; b.Ay = (f & 2) != 0 ? 0f : 1f; }
-    /// <summary>一堆刚体走一步（0xb7e970）：受力、改速度、挪位置、把叠着的推开、该歇的歇</summary>
+    /// <summary>One step for an island (0xb7e970): forces, velocities, positions, push overlaps apart, put to sleep what should sleep</summary>
     static void Settle(float h)
     {
         foreach (var b in isle)
@@ -170,9 +170,9 @@ public static partial class _World2D
         }
         if (low >= 0.5f && clear) foreach (var b in isle) { b.Awake = false; b.Sleep = 0f; if (b.Rb is not null) { b.Rb._velocity = default; b.Rb._angular = 0f; } }
     }
-    /// <summary>一步最多走 100 格</summary>
+    /// <summary>At most 100 units per step</summary>
     static void Limit(_Body b, float h) { float x = b.V.x * h, y = b.V.y * h, d = y * y + x * x; if (d > 10000f) { d = 100f / MathF.Sqrt(d); b.V.x *= d; b.V.y *= d; } }
-    /// <summary>每个接触点的方向、质量、要弹回多少（0xb81ff0、0xb82900）</summary>
+    /// <summary>Direction, mass and restitution velocity of each contact point (0xb81ff0, 0xb82900)</summary>
     static void Rows(float ratio, bool warm)
     {
         if (rows.Length < hot.Count) rows = new Row[hot.Count * 2]; for (int i = 0; i < hot.Count; i++)
@@ -185,9 +185,9 @@ public static partial class _World2D
     }
     static void Hit(in Row r, float x, float y) { var a = r.A; var b = r.B; a.V.x -= x * a.Inv; a.V.y -= y * a.Inv; b.V.x += x * b.Inv; b.V.y += y * b.Inv; }
     static void Pin(in Row r) { var a = r.A; var b = r.B; a.V.x *= a.Ax; a.V.y *= a.Ay; b.V.x *= b.Ax; b.V.y *= b.Ay; }
-    /// <summary>先把上一步的冲量加上（0xb84970）</summary>
+    /// <summary>Apply the previous step's impulses first (0xb84970)</summary>
     static void Warm() { for (int i = 0; i < hot.Count; i++) { ref var r = ref rows[i]; Hit(r, r.nx * r.N + r.ny * r.T, r.ny * r.N + -r.nx * r.T); Pin(r); } }
-    /// <summary>一轮：先摩擦，再顶开（0xb83b10）</summary>
+    /// <summary>One iteration: friction first, then the normal push (0xb83b10)</summary>
     static void Push()
     {
         for (int i = 0; i < hot.Count; i++)
@@ -196,7 +196,7 @@ public static partial class _World2D
             float n = (((b.V.y - a.V.y) * r.ny + (b.V.x - a.V.x) * r.nx) - r.Bias) * -r.Mass + r.N; if (!(n > 0f)) n = 0f; d = n - r.N; r.N = n; Hit(r, r.nx * d, r.ny * d); Pin(r);
         }
     }
-    /// <summary>把叠着的推开一点（0xb83050；追撞点时 0xb83590，只动撞上的那两个）。推够了返回真</summary>
+    /// <summary>Push overlaps apart a little (0xb83050; for time of impact 0xb83590, moving only the two that collided). Returns true when it is enough</summary>
     static bool Unstick(float rate, float enough, _Body one, _Body two)
     {
         float worst = 0f; foreach (var c in hot)
@@ -212,14 +212,14 @@ public static partial class _World2D
         }
         return worst >= enough;
     }
-    // ---------- 追撞点 ----------
+    // ---------- time of impact ----------
     static void Go(_Body b, float t) { float k = (t - b.Alpha) / (1f - b.Alpha); b.C0.x = (b.C.x - b.C0.x) * k + b.C0.x; b.C0.y = (b.C.y - b.C0.y) * k + b.C0.y; b.A0 = (b.Angle - b.A0) * k + b.A0; b.Alpha = t; }
     static void Turn(_Body b) { b.X.s = _Crt.Sinf(b.Angle); b.X.c = _Crt.Cosf(b.Angle); b.X = Here(b); }
     static void Jump(_Body b, float t) { Go(b, t); b.C = b.C0; b.Angle = b.A0; Turn(b); }
     static (Vector2, Vector2, float, float, float) Keep(_Body b) => (b.C0, b.C, b.A0, b.Angle, b.Alpha);
     static void Undo(_Body b, in (Vector2, Vector2, float, float, float) k) { (b.C0, b.C, b.A0, b.Angle, b.Alpha) = k; Turn(b); }
     static bool Live(_Body b) => b.Awake && b.Type != 0;
-    /// <summary>走得快的会不会穿过去（b2World::SolveTOI，0xb7f9d0）：每次挑最早撞上的一对，停在那一刻，剩下的时间重走</summary>
+    /// <summary>Whether fast bodies would pass through (b2World::SolveTOI, 0xb7f9d0): repeatedly take the earliest impact, stop there, and redo the remaining time</summary>
     static void Chase(float dt)
     {
         if (Fast.Count == 0) return; foreach (var b in Bodies) { b.Alpha = 0f; b.Isle = false; } foreach (var b in Still) { b.Alpha = 0f; b.Isle = false; } Ground.Alpha = 0f; Ground.Isle = false; foreach (var c in Fast) { c.Isle = c.Timed = false; c.Tries = 0; c.When = 1f; }
@@ -248,7 +248,7 @@ public static partial class _World2D
         }
     }
     static _Clash.Path Way(_Body b) => new() { Local = b.Local, C0 = b.C0, C = b.C, A0 = b.A0, A = b.Angle, Alpha = b.Alpha };
-    /// <summary>形状跟着刚体挪，盒子要盖住这一步走过的地方（b2Body::SynchronizeFixtures，0xb80be0）</summary>
+    /// <summary>Shapes follow the body, and the box must cover everywhere it went in this step (b2Body::SynchronizeFixtures, 0xb80be0)</summary>
     static void Drag(_Body b)
     {
         var x = new _Xf { s = _Crt.Sinf(b.A0), c = _Crt.Cosf(b.A0) }; var l = b.Local; x.px = b.C0.x - (x.c * l.x - x.s * l.y); x.py = b.C0.y - (x.s * l.x + x.c * l.y); for (int i = b.Fixes.Count; i-- > 0;) Follow(b.Fixes[i], b.X, b.X.px - x.px, b.X.py - x.py, true, x);

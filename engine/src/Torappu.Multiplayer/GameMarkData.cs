@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Multiplayer;
 
 public partial class GameMarkData {
-} // 空壳：不翻译
+} // Empty shell: not translated

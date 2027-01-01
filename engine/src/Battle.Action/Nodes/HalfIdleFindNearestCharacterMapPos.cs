@@ -21,6 +21,6 @@ public static partial class Nodes
         }
         [Rva(0x118b8b0)] public override bool Execute(Blackboard blackboard, SourceType sourceType, ref Context.Snapshot snapshot) { throw new NoImpl(0x118b8b0); }
         [Rva(0x118be20)] public HalfIdleFindNearestCharacterMapPos() { throw new NoImpl(0x118be20); }
-        static HalfIdleFindNearestCharacterMapPos() { } // .cctor 0x118bde0：静态数据从原版内存导入
+        static HalfIdleFindNearestCharacterMapPos() { } // .cctor 0x118bde0: static data is imported from original memory
     }
 }

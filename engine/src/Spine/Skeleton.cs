@@ -123,7 +123,7 @@ public partial class Skeleton
     {
         [Rva(0x644b2e0)] get { throw new NoImpl(0x644b2e0); }
     }
-    [Rva(0x644a500)] public Skeleton(SkeletonData data) { if (data == null) throw new ArgumentNullException("data", "data cannot be null."); this.data = data; scaleX = 1f; scaleY = 1f; /* 骨头、插槽只管画面，不造 */ }
+    [Rva(0x644a500)] public Skeleton(SkeletonData data) { if (data == null) throw new ArgumentNullException("data", "data cannot be null."); this.data = data; scaleX = 1f; scaleY = 1f; /* bones and slots are visual only, not created */ }
     [Rva(0x64498b0)] public void UpdateCache() { throw new NoImpl(0x64498b0); }
     [Rva(0x6448700)] public void SortIkConstraint(IkConstraint constraint) { throw new NoImpl(0x6448700); }
     [Rva(0x6448f00)] public void SortPathConstraint(PathConstraint constraint) { throw new NoImpl(0x6448f00); }
@@ -151,5 +151,5 @@ public partial class Skeleton
     [Rva(0x6447270)] public PathConstraint FindPathConstraint(string constraintName) { throw new NoImpl(0x6447270); }
     [Rva(0x644a4f0)] public void Update(float delta) { time += delta; }
     [Rva(0x6447940)] public void GetBounds(out float x, out float y, out float width, out float height, ref float[] vertexBuffer) { throw new NoImpl(0x6447940); }
-    protected Skeleton() { } // 占位：给子类和读快照用
+    protected Skeleton() { } // Placeholder: for subclasses and for loading snapshots
 }

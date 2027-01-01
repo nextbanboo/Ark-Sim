@@ -4,7 +4,7 @@ namespace UnityEngine;
 
 public partial struct Quaternion
 {
-    /// <summary>LookRotation：z 朝 forward，y 尽量朝 up。forward 和 up 平行时退回到最短旋转</summary>
+    /// <summary>LookRotation: z towards forward, y as close to up as possible. Falls back to the shortest rotation when forward and up are parallel</summary>
     static Quaternion _Look(Vector3 f, Vector3 up)
     {
         float m = MathF.Sqrt(f.x * f.x + f.y * f.y + f.z * f.z); if (m < 1E-05f) return new Quaternion(0f, 0f, 0f, 1f);
@@ -13,7 +13,7 @@ public partial struct Quaternion
         x = new Vector3(x.x / n, x.y / n, x.z / n); var y = Vector3.Cross(z, x);
         return MathF.Abs(y.x * y.x + y.y * y.y + y.z * y.z - 1f) < 1E-06f ? _FromBasis(x, y, z) : _FromTo(new Vector3(0f, 0f, 1f), z);
     }
-    /// <summary>两个单位向量之间的最短旋转（0x48b3c0）</summary>
+    /// <summary>Shortest rotation between two unit vectors (0x48b3c0)</summary>
     static Quaternion _FromTo(Vector3 f, Vector3 t)
     {
         var v = Vector3.Cross(f, t); float e = f.x * t.x + f.y * t.y + f.z * t.z;
@@ -42,14 +42,14 @@ public partial struct Quaternion
         else { r = MathF.Sqrt(x.x - y.y - z.z + 1f); q.x = r * 0.5f; r = 0.5f / r; q.w = (y.z - z.y) * r; q.y = (x.y + y.x) * r; q.z = (x.z + z.x) * r; }
         r = MathF.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w); return 1E-05f > r ? new Quaternion(0f, 0f, 0f, 1f) : new Quaternion(q.x / r, q.y / r, q.z / r, q.w / r);
     }
-    /// <summary>弧度欧拉角（ZXY）转四元数，UnityPlayer.dll 0x47a6a0</summary>
+    /// <summary>Euler angles in radians (ZXY) to quaternion, UnityPlayer.dll 0x47a6a0</summary>
     static Quaternion _FromEuler(Vector3 e)
     {
         float x = e.x * 0.5f, y = e.y * 0.5f, z = e.z * 0.5f;
         var qx = new Quaternion(_Crt.Sinf(x), 0f, 0f, _Crt.Cosf(x)); var qy = new Quaternion(0f, _Crt.Sinf(y), 0f, _Crt.Cosf(y)); var qz = new Quaternion(0f, 0f, _Crt.Sinf(z), _Crt.Cosf(z));
         return qy * qx * qz;
     }
-    /// <summary>四元数转弧度欧拉角（ZXY），UnityPlayer.dll 0xfe9c0 归一化再走 0x47dfe0</summary>
+    /// <summary>Quaternion to Euler angles in radians (ZXY), UnityPlayer.dll 0xfe9c0 to normalise and then 0x47dfe0</summary>
     static Vector3 _ToEuler(Quaternion q)
     {
         float n = MathF.Sqrt(q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w); q = 1E-05f > n ? new Quaternion(0f, 0f, 0f, 1f) : new Quaternion(q.x / n, q.y / n, q.z / n, q.w / n);
@@ -64,7 +64,7 @@ public partial class Transform
     void _SetParent(Transform p, bool stay)
     {
         if (ReferenceEquals(p, _parent)) return; for (var a = p; a is not null; a = a._parent) if (ReferenceEquals(a, this)) return;
-        _Trs.Reparent(this, p, stay, () => { _parent?._children.Remove(this); _parent = p; if (p is not null) (p._children ??= new()).Add(this); }); _rv = _ver = _World2D.Edits + 1; _mok = 0; _World2D.Hung(this); /* 换父物体不算“挪动”，但下次同步要重新换算 */
+        _Trs.Reparent(this, p, stay, () => { _parent?._children.Remove(this); _parent = p; if (p is not null) (p._children ??= new()).Add(this); }); _rv = _ver = _World2D.Edits + 1; _mok = 0; _World2D.Hung(this); /* a new parent does not count as moving, but the next sync must convert again */
         if (_go is { _inHierarchy: true } && (p?._go is null || p._go._inHierarchy)) _World2D.Moving(this);
         _go?._Refresh(p?._go is null || p._go._inHierarchy);
     }

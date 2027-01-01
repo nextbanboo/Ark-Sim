@@ -24,7 +24,7 @@ public sealed partial class UnitySynchronizationContext : System.Threading.Synch
     [Rva(0x6eec420)] [Visual] public static void InitializeSynchronizationContext() { }
     [Rva(0x6eec360)] [Visual] public static void ExecuteTasks() { }
     [Rva(0x6eec200)] [Visual] public static bool ExecutePendingTasks(long millisecondsTimeout) { return default; }
-    protected UnitySynchronizationContext() { } // 占位：给子类和读快照用
+    protected UnitySynchronizationContext() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct WorkRequest
     {

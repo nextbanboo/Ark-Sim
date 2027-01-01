@@ -1,4 +1,4 @@
-线	批	文件	函数	地址	行数	干员
+lane	batch	file	function	address	lines	operators
 A	1	Battle/BObject	BObject::Born	6b5e90	7	ascln,bpipe,cgbird,closur,ela,glady,headb2,hsgma2,ines,ironmn,kalts2,leizi2,lisa,mantra,mgllan,mlyss,monstr,nasti,nian,nymph,phatm2,phatom,sbell2,shu,sleach,svash2,titi,wang,weedy,yu
 A	1	Battle/BObject	BObject::CompareTo	6b5ed0	7	ascln,bpipe,cgbird,closur,ela,glady,headb2,hsgma2,ines,ironmn,kalts2,leizi2,lisa,mantra,mgllan,mlyss,monstr,nasti,nian,nymph,phatm2,phatom,sbell2,shu,sleach,svash2,titi,wang,weedy,yu
 A	1	Battle/BObject	BObject::DestroyMe	6b6080	45	ascln,bpipe,cgbird,closur,ela,glady,headb2,hsgma2,ines,ironmn,kalts2,leizi2,lisa,mantra,mgllan,mlyss,monstr,nasti,nian,nymph,phatm2,phatom,sbell2,shu,sleach,svash2,titi,wang,weedy,yu

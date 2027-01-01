@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle.GameMode;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class GameModeFactory
 {
@@ -68,8 +68,8 @@ partial class GameModeFactory
         [Rva(0xc79430)] public void _GetFeverCoinCnt() { throw new NoImpl(0xc79430); }
         [Rva(0xc79d40)] public void _LogEnemyReachExit(Enemy enemy) { throw new NoImpl(0xc79d40); }
         [Rva(0xc7b2d0)] public Act6FunGameMode(ref GameModeMeta meta) { throw new NoImpl(0xc7b2d0); }
-        static Act6FunGameMode() { } // .cctor 0xc7b1c0：静态数据从原版内存导入
-        protected Act6FunGameMode() { } // 占位：给子类和读快照用
+        static Act6FunGameMode() { } // .cctor 0xc7b1c0: static data is imported from original memory
+        protected Act6FunGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class Act7FunGameMode : DefaultGameMode
@@ -106,7 +106,7 @@ partial class GameModeFactory
         [Rva(0xc7c6a0)] public override void SortDeck(Deck.Card[] cards) { throw new NoImpl(0xc7c6a0); }
         [Rva(0xc7b550)] public void AddTrapCnt() { throw new NoImpl(0xc7b550); }
         [Rva(0xc7b4b0)] public void AddEasterEggId(string id) { throw new NoImpl(0xc7b4b0); }
-        protected Act7FunGameMode() { } // 占位：给子类和读快照用
+        protected Act7FunGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class ArkDexCaptureGameMode : DefaultGameMode
@@ -176,7 +176,7 @@ partial class GameModeFactory
         [Rva(0xc85cb0)] public bool _TryFinishIfAllTargetsEnded() { throw new NoImpl(0xc85cb0); }
         [Rva(0xc84520)] public void _FinishCapture(bool hasCaptured) { throw new NoImpl(0xc84520); }
         [Rva(0xc84470)] public IEnumerator _FinishCaptureCoroutine(bool hasCaptured) { throw new NoImpl(0xc84470); }
-        protected ArkDexCaptureGameMode() { } // 占位：给子类和读快照用
+        protected ArkDexCaptureGameMode() { } // Placeholder: for subclasses and for loading snapshots
 
         public enum CaptureTargetState
         {
@@ -277,7 +277,7 @@ partial class GameModeFactory
         [Rva(0xc8b140)] public static int _NormalizeSeed(int seed, string context) { throw new NoImpl(0xc8b140); }
         [Rva(0xc8adc0)] public static bool _HasNpc(Torappu.DataCenter.IArkDexDataCenter dc) { throw new NoImpl(0xc8adc0); }
         [Rva(0xc8afc0)] public static bool _IsNpc(Torappu.DataCenter.IArkDexDataCenter dc, Torappu.Battle.ArkDex.ArkDexPlayerSide s) { throw new NoImpl(0xc8afc0); }
-        protected ArkDexGameMode() { } // 占位：给子类和读快照用
+        protected ArkDexGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class AutoChessGameMode : DefaultGameMode
@@ -373,8 +373,8 @@ partial class GameModeFactory
         [Rva(0xc948a0)] public override PlayerSide GetPlayerSideOnMap(Entity target, Tile locateTile) { throw new NoImpl(0xc948a0); }
         [Rva(0xc96250)] public PlayerSide _GetPlayerSideOnMap(Entity target, Tile locateTile) { throw new NoImpl(0xc96250); }
         [Rva(0xc93fa0)] public override bool CheckRenderInvisible(Entity entity, BattleRenderInvisibleMask mask) { throw new NoImpl(0xc93fa0); }
-        static AutoChessGameMode() { } // .cctor 0xc96fd0：静态数据从原版内存导入
-        protected AutoChessGameMode() { } // 占位：给子类和读快照用
+        static AutoChessGameMode() { } // .cctor 0xc96fd0: static data is imported from original memory
+        protected AutoChessGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class BossRushGameMode : DefaultGameMode
@@ -476,7 +476,7 @@ partial class GameModeFactory
         [Rva(0xc98ac0)] public bool NextWaveIsBonusWave() { throw new NoImpl(0xc98ac0); }
         [Rva(0xc99810)] public void TrackRecycleEnemyAtWave(Enemy enemy, int waveDelta) { throw new NoImpl(0xc99810); }
         [Rva(0xc98090)] public override Scheduler.DefaultWaveHandler CreateWaveHandler(Scheduler scheduler) { throw new NoImpl(0xc98090); }
-        protected BossRushGameMode() { } // 占位：给子类和读快照用
+        protected BossRushGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class DouququGameMode : DefaultGameMode
@@ -556,7 +556,7 @@ partial class GameModeFactory
         [Rva(0xcde890)] public void _CheckRoundFinish() { throw new NoImpl(0xcde890); }
         [Rva(0xcdea40)] public void _FinishRound(Torappu.Battle.Douququ.RoundResult result) { throw new NoImpl(0xcdea40); }
         [Rva(0xcde990)] public IEnumerator _CleanMapForNextRound() { throw new NoImpl(0xcde990); }
-        protected DouququGameMode() { } // 占位：给子类和读快照用
+        protected DouququGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class EnemyDuelGameMode : DefaultGameMode, IEnemyDuelGameMode, IGameMode
@@ -694,7 +694,7 @@ partial class GameModeFactory
         [Rva(0xce1100)] public void SendQuitRequest() { throw new NoImpl(0xce1100); }
         [Rva(0xce3670)] public void _SendRoundSettleRequest(Torappu.Battle.EnemyDuel.EnemyDuelRoundResult result) { throw new NoImpl(0xce3670); }
         [Rva(0xce2b00)] public void _OnReceiveGameFinish() { throw new NoImpl(0xce2b00); }
-        protected EnemyDuelGameMode() { } // 占位：给子类和读快照用
+        protected EnemyDuelGameMode() { } // Placeholder: for subclasses and for loading snapshots
 
         public enum InternalState
         {
@@ -932,7 +932,7 @@ partial class GameModeFactory
         [Rva(0xcf4d00)] public void _LogGameResult() { throw new NoImpl(0xcf4d00); }
         [Rva(0xcf1db0)] public static Dictionary<ResourceCollector.PreloadType, object> GatherPreloadAssets() { throw new NoImpl(0xcf1db0); }
         [Rva(0xcf1d10)] public override Scheduler.DefaultWaveHandler CreateWaveHandler(Scheduler scheduler) { throw new NoImpl(0xcf1d10); }
-        protected FootballCupGameMode() { } // 占位：给子类和读快照用
+        protected FootballCupGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class GameCityGameMode : DefaultGameMode
@@ -1065,8 +1065,8 @@ partial class GameModeFactory
         [Rva(0xcfbdc0)] public void _LogArcbankBattleInfo(BattleLogger logger) { throw new NoImpl(0xcfbdc0); }
         [Rva(0xcfc0c0)] public void _LogLinePassMaxBattleInfo(BattleLogger logger) { throw new NoImpl(0xcfc0c0); }
         [Rva(0xcf8900)] public override Scheduler.DefaultWaveHandler CreateWaveHandler(Scheduler scheduler) { throw new NoImpl(0xcf8900); }
-        static GameCityGameMode() { } // .cctor 0xcfcc50：静态数据从原版内存导入
-        protected GameCityGameMode() { } // 占位：给子类和读快照用
+        static GameCityGameMode() { } // .cctor 0xcfcc50: static data is imported from original memory
+        protected GameCityGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class HalfIdleGameMode : DefaultGameMode
@@ -1356,9 +1356,9 @@ partial class GameModeFactory
         [Rva(0xd05db0)] public bool UpgradeTrap(Trap trapHadle, HalfIdleTrapUpgradeMsg msg) { throw new NoImpl(0xd05db0); }
         [Rva(0xd01ae0)] public void HalfIdleNotifyTrapUpgrade() { throw new NoImpl(0xd01ae0); }
         [Rva(0xd0b390)] public void _TriggerTrapUpgradeCheck() { throw new NoImpl(0xd0b390); }
-        static HalfIdleGameMode() { } // .cctor 0xd0d870：静态数据从原版内存导入
+        static HalfIdleGameMode() { } // .cctor 0xd0d870: static data is imported from original memory
         [Rva(0xd05b70)] public int _SortDeckRuntime_b__126_0(Deck.Card lhs, Deck.Card rhs) { throw new NoImpl(0xd05b70); }
-        protected HalfIdleGameMode() { } // 占位：给子类和读快照用
+        protected HalfIdleGameMode() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial class NumericInfectFactor
         {
@@ -1692,7 +1692,7 @@ partial class GameModeFactory
         [Rva(0xd17ca0)] public void _OnRefreshDangerLevelEvent() { throw new NoImpl(0xd17ca0); }
         [Rva(0xd17550)] public void _LogDrawCardFromCardLibrary(Deck.Card rewardCard, string logKey) { throw new NoImpl(0xd17550); }
         [Rva(0xd17440)] public void _LogCurrentDangerLevel(int level) { throw new NoImpl(0xd17440); }
-        protected LegionGameMode() { } // 占位：给子类和读快照用
+        protected LegionGameMode() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial class LegionModeSettings
         {
@@ -1768,7 +1768,7 @@ partial class GameModeFactory
         [Rva(0xd1b080)] public void ApplyOprt(Torappu.Multiplayer.PlayerOprtData oprt) { throw new NoImpl(0xd1b080); }
         [Rva(0xd1bde0)] public void _SendOprt(Torappu.Multiplayer.PlayerOperator oprt, BattleCharacterData.Signiture sig, GridPosition grid, SharedConsts.Direction dir) { throw new NoImpl(0xd1bde0); }
         [Rva(0xd1bca0)] public void _SendOprtCharacter(Torappu.Multiplayer.CharacterAction oprt, BattleCharacterData.Signiture sig, GridPosition grid, SharedConsts.Direction dir) { throw new NoImpl(0xd1bca0); }
-        protected MultiplayerGameMode() { } // 占位：给子类和读快照用
+        protected MultiplayerGameMode() { } // Placeholder: for subclasses and for loading snapshots
 
         public enum InternalState
         {
@@ -1839,7 +1839,7 @@ partial class GameModeFactory
         [Rva(0xd1cc50)] public override void Tick(System.Action doDefaultTick) { throw new NoImpl(0xd1cc50); }
         [Rva(0xd1d120)] public Dictionary<string, Torappu.Battle.Racing.RacingFinishRecord> _AchieveRacingRecords() { throw new NoImpl(0xd1d120); }
         [Rva(0xd1d600)] public static void _TryGatherDynamicAbilities(Torappu.Battle.Racing.RacingInput input, List<object> dynamicAbilities) { throw new NoImpl(0xd1d600); }
-        protected RacingGameMode() { } // 占位：给子类和读快照用
+        protected RacingGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class RoguelikeDeifyGameMode : RoguelikeGameMode
@@ -1903,7 +1903,7 @@ partial class GameModeFactory
         [Rva(0xd1f3c0)] public override void PreProcessDeckCards(IList<Deck.Card> cards) { throw new NoImpl(0xd1f3c0); }
         [Rva(0xd1ef40)] public override void OnApplyingGlobalModifier(ref Modifier modifier) { throw new NoImpl(0xd1ef40); }
         [Rva(0xd1f160)] public override void OnGameOver(ref BattleController.GameResult result) { throw new NoImpl(0xd1f160); }
-        protected RoguelikeDeifyGameMode() { } // 占位：给子类和读快照用
+        protected RoguelikeDeifyGameMode() { } // Placeholder: for subclasses and for loading snapshots
 
         public enum DeifyBattleResult
         {
@@ -2029,8 +2029,8 @@ partial class GameModeFactory
         [Rva(0xd22790)] public void RefreshEnemy() { throw new NoImpl(0xd22790); }
         [Rva(0xd20b80)] public bool CheckInRefreshStatus() { throw new NoImpl(0xd20b80); }
         [Rva(0xd20c90)] public bool ExtraStartCheck() { throw new NoImpl(0xd20c90); }
-        static RoguelikeDuelGameMode() { } // .cctor 0xd24710：静态数据从原版内存导入
-        protected RoguelikeDuelGameMode() { } // 占位：给子类和读快照用
+        static RoguelikeDuelGameMode() { } // .cctor 0xd24710: static data is imported from original memory
+        protected RoguelikeDuelGameMode() { } // Placeholder: for subclasses and for loading snapshots
 
         public enum DuelBattleResult
         {
@@ -2181,8 +2181,8 @@ partial class GameModeFactory
         [Rva(0xd268e0)] public bool TryRollDice(out int diceVal) { throw new NoImpl(0xd268e0); }
         [Rva(0xd24de0)] public Torappu.Battle.Roguelike.RoguelikeOutput FetchGameOverBattleSnapshot() { throw new NoImpl(0xd24de0); }
         [Rva(0xd24e70)] public bool FilterCharacterInSpecialHolder(Character target) { throw new NoImpl(0xd24e70); }
-        static RoguelikeGameMode() { } // .cctor 0xd27900：静态数据从原版内存导入
-        protected RoguelikeGameMode() { } // 占位：给子类和读快照用
+        static RoguelikeGameMode() { } // .cctor 0xd27900: static data is imported from original memory
+        protected RoguelikeGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 }
 
@@ -2207,7 +2207,7 @@ partial class GameModeFactory
             [Rva(0x527f60)] void IDisposable.Dispose() { }
             [Rva(0x7b4c20)] public bool MoveNext() { if (__1__state == 0) __1__state = -1; return false; }
             [Rva(0xd1a580)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-            protected _FinalSchedule_d__113() { } // 占位：给子类和读快照用
+            protected _FinalSchedule_d__113() { } // Placeholder: for subclasses and for loading snapshots
         }
     }
 }

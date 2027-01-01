@@ -133,8 +133,8 @@ public partial class Route
         }
         return (m_data.endPosition.asLocalPosition - pos).magnitude;
     }
-    static Route() { } // .cctor 0x9123f0：静态数据从原版内存导入
-    protected Route() { } // 占位：给子类和读快照用
+    static Route() { } // .cctor 0x9123f0: static data is imported from original memory
+    protected Route() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct Node
     {

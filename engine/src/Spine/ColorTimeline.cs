@@ -37,5 +37,5 @@ public partial class ColorTimeline : CurveTimeline, ISlotTimeline
     [Rva(0x642fe20)] public ColorTimeline(int frameCount) { throw new NoImpl(0x642fe20); }
     [Rva(0x642fd70)] public void SetFrame(int frameIndex, float time, float r, float g, float b, float a) { throw new NoImpl(0x642fd70); }
     [Rva(0x642f970)] public override void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x642f970); }
-    protected ColorTimeline() { } // 占位：给子类和读快照用
+    protected ColorTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

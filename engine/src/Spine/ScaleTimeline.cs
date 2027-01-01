@@ -13,5 +13,5 @@ public partial class ScaleTimeline : TranslateTimeline, IBoneTimeline
     }
     [Rva(0x64362a0)] public ScaleTimeline(int frameCount) { throw new NoImpl(0x64362a0); }
     [Rva(0x6435c10)] public override void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x6435c10); }
-    protected ScaleTimeline() { } // 占位：给子类和读快照用
+    protected ScaleTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

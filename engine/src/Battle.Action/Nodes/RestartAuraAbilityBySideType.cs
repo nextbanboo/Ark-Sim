@@ -22,6 +22,6 @@ public static partial class Nodes
         }
         [Rva(0x122fa40)] public override bool Execute(Blackboard blackboard, SourceType sourceType, ref Context.Snapshot snapshot) { throw new NoImpl(0x122fa40); }
         [Rva(0x122ff80)] public RestartAuraAbilityBySideType() { throw new NoImpl(0x122ff80); }
-        static RestartAuraAbilityBySideType() { } // .cctor 0x122fef0：静态数据从原版内存导入
+        static RestartAuraAbilityBySideType() { } // .cctor 0x122fef0: static data is imported from original memory
     }
 }

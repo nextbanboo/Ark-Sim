@@ -59,5 +59,5 @@ public partial class TweenParams
     [Rva(0x44ff2f0)] public TweenParams SetDelay(float delay) { throw new NoImpl(0x44ff2f0); }
     [Rva(0x44ff5f0)] public TweenParams SetRelative(bool isRelative) { throw new NoImpl(0x44ff5f0); }
     [Rva(0x44ff600)] public TweenParams SetSpeedBased(bool isSpeedBased) { throw new NoImpl(0x44ff600); }
-    static TweenParams() { } // .cctor 0x44ff6b0：静态数据从原版内存导入
+    static TweenParams() { } // .cctor 0x44ff6b0: static data is imported from original memory
 }

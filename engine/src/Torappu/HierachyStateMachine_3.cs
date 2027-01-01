@@ -23,7 +23,7 @@ public partial class HierachyStateMachine<StateType, DataType, BlackboardType> :
     public HierachyStateMachine(DataType data, BlackboardType blackboard) : base(blackboard) { this.data = data; }
     public void SwitchState(StateType toState) { base.SwitchState(UnityEngine._Enum.Int(toState)); }
     public void RegisterState(StateType state, HierachyStateMachine<StateType, DataType, BlackboardType>.StateNode stateNode, bool asDefault) { base.RegisterState(UnityEngine._Enum.Int(state), stateNode, asDefault); stateNode.OnInit(this); }
-    protected HierachyStateMachine() { } // 占位：给子类和读快照用
+    protected HierachyStateMachine() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial class StateNode : IStateNode
     {

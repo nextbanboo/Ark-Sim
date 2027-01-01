@@ -25,5 +25,5 @@ public partial class WaitForAsyncTask<Result> : CustomYieldInstruction
     }
     public object context { get; set; }
     public WaitForAsyncTask(Func<Result> task, object pContext) { throw new NoImpl(0x0); }
-    protected WaitForAsyncTask() { } // 占位：给子类和读快照用
+    protected WaitForAsyncTask() { } // Placeholder: for subclasses and for loading snapshots
 }

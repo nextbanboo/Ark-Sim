@@ -37,7 +37,7 @@ public partial class SkeletonBinary
     [Rva(0x6444080)] public float[] ReadFloatArray(SkeletonInput input, int n, float scale) { throw new NoImpl(0x6444080); }
     [Rva(0x6444190)] public int[] ReadShortArray(SkeletonInput input) { throw new NoImpl(0x6444190); }
     [Rva(0x6443020)] public Animation ReadAnimation(Animation anim, byte[] buffer, SkeletonData skeletonData, ExposedList<string> strings) {
-        // 格式是公开的 Spine 3.8 二进制。打仗只要事件和总长，别的时间线只跳过、不留。原版也是第一次用到这个动画时才读
+        // The format is the public Spine 3.8 binary. Battles only need events and total length, so other timelines are skipped and dropped. The original also reads an animation on first use
         int p = 0; float duration = 0f;
         int Var() { int b = buffer[p++], r = b & 0x7F; for (int shift = 7; (b & 0x80) != 0 && shift <= 28; shift += 7) { b = buffer[p++]; r |= (b & 0x7F) << shift; } return r; }
         float F() { var v = System.Buffers.Binary.BinaryPrimitives.ReadSingleBigEndian(new ReadOnlySpan<byte>(buffer, p, 4)); p += 4; return v; }
@@ -67,8 +67,8 @@ public partial class SkeletonBinary
     }
     [Rva(0x64415f0)] public Animation ReadAnimation(string name, SkeletonInput input, SkeletonData skeletonData) { throw new NoImpl(0x64415f0); }
     [Rva(0x6443f90)] public void ReadCurve(SkeletonInput input, int frameIndex, CurveTimeline timeline) { throw new NoImpl(0x6443f90); }
-    static SkeletonBinary() { } // .cctor 0x6446c40：静态数据从原版内存导入
-    protected SkeletonBinary() { } // 占位：给子类和读快照用
+    static SkeletonBinary() { } // .cctor 0x6446c40: static data is imported from original memory
+    protected SkeletonBinary() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial class Vertices
     {
@@ -96,6 +96,6 @@ public partial class SkeletonBinary
         [Rva(0x6450d80)] public string ReadStringRef() { throw new NoImpl(0x6450d80); }
         [Rva(0x64509d0)] public void ReadFully(byte[] buffer, int offset, int length) { throw new NoImpl(0x64509d0); }
         [Rva(0x6450540)] public string GetVersionString() { throw new NoImpl(0x6450540); }
-        protected SkeletonInput() { } // 占位：给子类和读快照用
+        protected SkeletonInput() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

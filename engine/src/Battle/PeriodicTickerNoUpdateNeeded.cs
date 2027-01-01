@@ -23,5 +23,5 @@ public partial class PeriodicTickerNoUpdateNeeded : IPeriodicTicker
     [Rva(0x95c0c0)] public void Reset(int newPeriod, bool waitFirstPeriod) { m_tickPeriod = (uint)newPeriod; m_nextReadyFrame = waitFirstPeriod ? BattleController.fixedFrameCnt + m_tickPeriod : 0; }
     [Rva(0x95bfb0)] public bool Next() { if (BattleController.fixedFrameCnt < m_nextReadyFrame) return false; m_nextReadyFrame = BattleController.fixedFrameCnt + m_tickPeriod; return true; }
     [Rva(0x95c140)] public bool Tick() { return m_nextReadyFrame <= BattleController.fixedFrameCnt; }
-    protected PeriodicTickerNoUpdateNeeded() { } // 占位：给子类和读快照用
+    protected PeriodicTickerNoUpdateNeeded() { } // Placeholder: for subclasses and for loading snapshots
 }

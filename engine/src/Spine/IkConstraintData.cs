@@ -56,5 +56,5 @@ public partial class IkConstraintData : ConstraintData
         [Rva(0x643ab70)] set { throw new NoImpl(0x643ab70); }
     }
     [Rva(0x643aa20)] public IkConstraintData(string name) { throw new NoImpl(0x643aa20); }
-    protected IkConstraintData() { } // 占位：给子类和读快照用
+    protected IkConstraintData() { } // Placeholder: for subclasses and for loading snapshots
 }

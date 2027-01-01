@@ -16,7 +16,7 @@ public partial class StoryDB : Torappu.DB.SimpleKVTable<StoryData, StoryDB>
     [Rva(0x215c8a0)] public StoryData GetFirstStoryForResPreference(StoryData.Trigger.TriggerType trigType, string key) { throw new NoImpl(0x215c8a0); }
     [Rva(0x215c9c0)] public StoryData GetFirstStoryOnPageLoaded(AVGPageKey avgPage, bool forceRepeatableAndOmitCommit) { throw new NoImpl(0x215c9c0); }
     [Rva(0x215c650)] public StoryData[] GetAllStoryToTrig(StoryData.Trigger.TriggerType trigType, string key) { throw new NoImpl(0x215c650); }
-    [Rva(0x215c4d0)] public bool CheckStoryWithoutConsiderTrigger(string storyId, bool allowMissing) { return false; /* 只打仗，不放剧情 */ }
+    [Rva(0x215c4d0)] public bool CheckStoryWithoutConsiderTrigger(string storyId, bool allowMissing) { return false; /* battle only, no story */ }
     [Rva(0x215d2a0)] public void _AddTrigger(StoryData.Trigger trigger, StoryData story) { throw new NoImpl(0x215d2a0); }
     [Rva(0x215d520)] public bool _TryGetCandidates(StoryData.Trigger.TriggerType trigType, string key, out List<StoryData> candidates) { throw new NoImpl(0x215d520); }
     [Rva(0x215d800)] public StoryDB() { throw new NoImpl(0x215d800); }

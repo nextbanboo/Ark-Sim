@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.Roguelike;
 
 public partial class RoguelikeInput {
-} // 空壳：不翻译
+} // Empty shell: not translated

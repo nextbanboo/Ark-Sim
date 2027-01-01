@@ -92,6 +92,6 @@ public partial class LegionCharacterStatusManager
         [Rva(0x763ca0)] public void ClearTmpStatusDic() { throw new NoImpl(0x763ca0); }
         [Rva(0x763d40)] public void CopyFrom(LegionCharacterStatus fromStatus) { throw new NoImpl(0x763d40); }
         [Rva(0x764a80)] public LegionCharacterStatus() { throw new NoImpl(0x764a80); }
-        static LegionCharacterStatus() { } // .cctor 0x7649f0：静态数据从原版内存导入
+        static LegionCharacterStatus() { } // .cctor 0x7649f0: static data is imported from original memory
     }
 }

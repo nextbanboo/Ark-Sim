@@ -30,5 +30,5 @@ public static partial class PathUtil
     [Rva(0x6a92e10)] public static int FindExtensionDotIdx(string path) { throw new NoImpl(0x6a92e10); }
     [Rva(0x6a926b0)] public static string CleanPath(string s) { throw new NoImpl(0x6a926b0); }
     [Rva(0x6a93c70)] public static bool IsDsc(char c) { throw new NoImpl(0x6a93c70); }
-    static PathUtil() { } // .cctor 0x6a93eb0：静态数据从原版内存导入
+    static PathUtil() { } // .cctor 0x6a93eb0: static data is imported from original memory
 }

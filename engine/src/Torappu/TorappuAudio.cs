@@ -54,7 +54,7 @@ public partial class TorappuAudio : PersistentSingleton<TorappuAudio>
     [Rva(0x19d1b20)] [Visual] public override void OnInit() { }
     [Rva(0x19d3790)] [Visual] public void Update() { }
     [Rva(0x19d4b00)] [Visual] public TorappuAudio() { }
-    static TorappuAudio() { } // .cctor 0x19d4a70：静态数据从原版内存导入
+    static TorappuAudio() { } // .cctor 0x19d4a70: static data is imported from original memory
 
     public partial struct ChannelStatus
     {

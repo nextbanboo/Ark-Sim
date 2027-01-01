@@ -152,5 +152,5 @@ public partial class AdvancedSelector : RangeSelector, IExcludeTarget
     [Rva(0xa32e00)] public void AddExcludeTarget(Entity target) { m_excludeTargetList.Add(target); }
     [Rva(0xa32f50)] public void ClearExcludeTarget() { m_excludeTargetList.Clear(); }
     [Rva(0xa341d0)] public AdvancedSelector() { throw new NoImpl(0xa341d0); }
-    static AdvancedSelector() { } // .cctor 0xa34130：静态数据从原版内存导入
+    static AdvancedSelector() { } // .cctor 0xa34130: static data is imported from original memory
 }

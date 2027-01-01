@@ -24,7 +24,7 @@ public partial class PropLikeStaticBlockToken : Token
     [Rva(0xb2a570)] public override void OnTick(FP deltaTime) { base.OnTick(deltaTime);if(alive&&blockedEnemies.Count==0&&alive){m_isSuicide=true;SetHpInternal((FP)0,true,true,true);} }
     [Rva(0xb2a730)] public bool _CheckBlockable(Entity entity, Entity source, out FP weight, out int volume) { weight=(FP)0;volume=0;var e=entity as Enemy;return e!=null&&e.CheckBlockable(this); }
     [Rva(0xb2ae70)] public PropLikeStaticBlockToken() { throw new NoImpl(0xb2ae70); }
-    static PropLikeStaticBlockToken() { } // .cctor 0xb2ae00：静态数据从原版内存导入
+    static PropLikeStaticBlockToken() { } // .cctor 0xb2ae00: static data is imported from original memory
 
     public partial class Phatm2TokenHitRangeProvider : IHitRangeProvider
     {
@@ -39,6 +39,6 @@ public partial class PropLikeStaticBlockToken : Token
         [Rva(0xb29330)] public Phatm2TokenHitRangeProvider(ObjectPtr<Unit> owner) { m_owner=owner.Lock() as PropLikeStaticBlockToken; }
         [Rva(0xb290e0)] public bool IsInHitRange(HitRangeOption option) { if(!m_owner.isValid)return true;if(option.sourceEntity.isValid){var e=option.sourceEntity.Lock() as Enemy;if(e!=null)return m_owner.Lock().blockedEnemies.Contains(e);}return false; }
         [Rva(0xb292a0)] public bool IsTargetIn(HitRangeOption option) { return true; }
-        protected Phatm2TokenHitRangeProvider() { } // 占位：给子类和读快照用
+        protected Phatm2TokenHitRangeProvider() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -23,5 +23,5 @@ public partial class EasyMeshGenerator
     [Rva(0x1e3f050)] public Mesh Generate() { throw new NoImpl(0x1e3f050); }
     [Rva(0x1e3efb0)] public void _ClearAll() { throw new NoImpl(0x1e3efb0); }
     [Rva(0x1e3f160)] public EasyMeshGenerator() { throw new NoImpl(0x1e3f160); }
-    static EasyMeshGenerator() { } // .cctor 0x1e3f120：静态数据从原版内存导入
+    static EasyMeshGenerator() { } // .cctor 0x1e3f120: static data is imported from original memory
 }

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class SpineAnimatorBatchUpdater
 {
@@ -15,7 +15,7 @@ partial class SpineAnimatorBatchUpdater
         public static Predicate<Spine.Unity.SkeletonRenderer> __9__15_0;
         public static Action<int> __9__15_1;
 
-        static __c() { } // .cctor 0x64e510：静态数据从原版内存导入
+        static __c() { } // .cctor 0x64e510: static data is imported from original memory
         [Rva(0x52acc0)] [Visual] public __c() { }
         [Rva(0x64dc90)] [Visual] public void __ApplyPendingPose_b__14_0(int i) { }
         [Rva(0x64db40)] [Visual] public bool _FlushMesh_b__15_0(Spine.Unity.SkeletonRenderer renderer) { return default; }

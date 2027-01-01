@@ -17,5 +17,5 @@ public partial class SandboxV2MapConfig
     public string backgroundId;
 
     [Rva(0x52acc0)] public SandboxV2MapConfig() { }
-    static SandboxV2MapConfig() { } // .cctor 0x2576cf0：静态数据从原版内存导入
+    static SandboxV2MapConfig() { } // .cctor 0x2576cf0: static data is imported from original memory
 }

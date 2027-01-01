@@ -64,5 +64,5 @@ public sealed partial class CanvasRenderer : Component
     [Rva(0x70e86d0)] [Visual] public static void SplitIndicesStreamsInternal(object verts, object indices) { }
     [Rva(0x70e8000)] [Visual] public static void SplitUIVertexStreamsInternal(object verts, object positions, object colors, object uv0S, object uv1S, object uv2S, object uv3S, object normals, object tangents) { }
     [Rva(0x70e80b0)] [Visual] public static void CreateUIVertexStreamInternal(object verts, object positions, object colors, object uv0S, object uv1S, object uv2S, object uv3S, object normals, object tangents, object indices) { }
-    protected CanvasRenderer() { } // 占位：给子类和读快照用
+    protected CanvasRenderer() { } // Placeholder: for subclasses and for loading snapshots
 }

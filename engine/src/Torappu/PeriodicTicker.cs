@@ -19,5 +19,5 @@ public partial class PeriodicTicker : IPeriodicTicker
     [Rva(0x1e4a620)] public void Reset(int newPeriod, bool waitFirstPeriod) { m_tickPeriod=newPeriod; m_tickCount=waitFirstPeriod ? newPeriod : 0; }
     [Rva(0x1e4a630)] public bool Tick() { if (m_tickCount > 0) --m_tickCount; return m_tickCount == 0; }
     [Rva(0x1e4a5d0)] public bool Next() { if (m_tickCount != 0) return false; m_tickCount = m_tickPeriod; return true; }
-    protected PeriodicTicker() { } // 占位：给子类和读快照用
+    protected PeriodicTicker() { } // Placeholder: for subclasses and for loading snapshots
 }

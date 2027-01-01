@@ -76,5 +76,5 @@ public partial class Debug
     [Rva(0x6e9ae00)] [Visual] public static bool IsLoggingEnabled() { return default; }
     [Rva(0x6e9a130)] [Visual] public static void Assert(bool condition, string format, object[] args) { }
     [Rva(0x52acc0)] [Visual] public Debug() { }
-    static Debug() { } // .cctor 0x6e9bf40：静态数据从原版内存导入
+    static Debug() { } // .cctor 0x6e9bf40: static data is imported from original memory
 }

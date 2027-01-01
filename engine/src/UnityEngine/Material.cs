@@ -111,5 +111,5 @@ public partial class Material : Object
     [Rva(0x6ea4690)] [Visual] public Vector2 GetTextureOffset(int nameID) { return default; }
     [Rva(0x6ea48b0)] [Visual] public Vector2 GetTextureScale(string name) { return default; }
     [Rva(0x6ea4840)] [Visual] public Vector2 GetTextureScale(int nameID) { return default; }
-    protected Material() { } // 占位：给子类和读快照用
+    protected Material() { } // Placeholder: for subclasses and for loading snapshots
 }

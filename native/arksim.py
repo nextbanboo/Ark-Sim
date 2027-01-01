@@ -1,15 +1,15 @@
-"""离线原版引擎的命令行和 Python 接口。先跑一次 prepare.py。
+"""Command line and Python interface for the offline original engine. Run prepare.py once first.
 
-  python arksim.py selftest                                    装好以后先跑这个：核对结果、快照能不能用、速度
-  python arksim.py run 方案.json [-j 进程数] [-o 结果.jsonl]   跑方案；文件里可以是一个对象、一个数组，或一行一个
-  python arksim.py ask '{"op":"stages","match":"0-1"}'         查资料
-  python arksim.py bench 200 -j 8                              量速度（200 局，8 个进程）
-  python arksim.py check [编号…] [-j 2]                        和实机录像逐字节核对
+  python arksim.py selftest                                    run this first after installing: results, snapshots, speed
+  python arksim.py run plan.json [-j processes] [-o out.jsonl] run plans; the file holds one object, an array, or one plan per line
+  python arksim.py ask '{"op":"stages","match":"0-1"}'         query data
+  python arksim.py bench 200 -j 8                              measure speed (200 battles, 8 processes)
+  python arksim.py check [id…] [-j 2]                          compare byte for byte with real client recordings
 
-不写 -j 就按处理器和空闲内存自动定。Python 里用：
+Without -j the process count follows CPU and free memory. In Python:
   from arksim import Pool
   with Pool() as p:
-      results = p.run(jobs)          # jobs 可以有几万个；开头相同的部分只打一次
+      results = p.run(jobs)          # tens of thousands of jobs are fine; shared openings are played only once
 """
 import argparse
 import ctypes
@@ -25,11 +25,11 @@ import tables
 
 HERE = Path(__file__).resolve().parent
 RUN, LOGS = HERE / "run", HERE / "logs"
-WINE = os.environ.get("ARKSIM_WINE", "").split()  # 只在 Linux 上调试时用
+WINE = os.environ.get("ARKSIM_WINE", "").split()  # Only for debugging on Linux
 FLAGS = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0) | getattr(subprocess, "CREATE_NO_WINDOW", 0)
-ENGINE_GB = 1.5  # 一个引擎进程要的内存：起步 1.1，跑过几十名干员、存着快照的时候会到这么多
-FULL_MB = 2000  # 换过很多不同的干员、关卡以后，内存会慢慢涨；涨到这么多就在两批之间换一个新进程
-NOFORK = RUN / "nofork"  # 有这个文件就不用快照：结果一样，只是慢
+ENGINE_GB = 1.5  # Memory one engine process needs: starts at 1.1, and reaches this after dozens of operators and with snapshots held
+FULL_MB = 2000  # Memory grows slowly after many different operators and stages; at this size the process is replaced between two batches
+NOFORK = RUN / "nofork"  # If this file exists, snapshots are not used: same results, only slower
 
 
 def free_gb():
@@ -44,7 +44,7 @@ def free_gb():
 
 
 def how_many(want=None):
-    """开几个进程合适：不写就按物理核数；内存不够就少开"""
+    """How many processes to start: physical cores by default, fewer when memory is short"""
     room = max(1, int((free_gb() - 1) / ENGINE_GB))
     count = want or max(1, (os.cpu_count() or 2) // 2)
     if want and count > room:
@@ -53,7 +53,7 @@ def how_many(want=None):
 
 
 class Stop(Exception):
-    """没法继续，要告诉用户原因"""
+    """Cannot continue; tell the user why"""
 
 
 def path(p):
@@ -61,7 +61,7 @@ def path(p):
 
 
 def located(plan):
-    """关卡写的是文件的话，换成完整路径"""
+    """If the stage is given as a file, turn it into a full path"""
     s = str(plan.get("stage", ""))
     return dict(plan, stage=path(Path(s).resolve())) if s.endswith(".json") and not s.startswith("Z:") else plan
 
@@ -74,7 +74,7 @@ def game_is_open():
 
 
 def launch(name, env, **pipes):
-    """开一个引擎进程。没有窗口，不联网，不写游戏目录。"""
+    """Start an engine process. No window, no network, never writes to the game folder."""
     if not (RUN / "arksim.exe").exists():
         raise Stop("还没有准备运行目录，先跑 prepare.py")
     if game_is_open():
@@ -87,7 +87,7 @@ def launch(name, env, **pipes):
 
 
 class Engine:
-    """一个常驻的引擎进程：一行一个请求，一行一个结果。"""
+    """A long-running engine process: one request per line, one result per line."""
 
     def __init__(self, name="engine", fork=True):
         self.name, self.fork, self.crashes, self.good, self.mb = f"{os.getpid()}-{name}", fork, 0, 0, 0
@@ -101,13 +101,13 @@ class Engine:
         try:
             self.p.stdin.write(line)
             self.p.stdin.flush()
-        except OSError:  # 闲着的时候没了（比如内存不够被系统关掉）：换一个新的再发
+        except OSError:  # It died while idle (for example killed by the system for memory): start a new one and send again
             self.replace()
             self.p.stdin.write(line)
             self.p.stdin.flush()
 
     def receive(self, limit=600):
-        """一个结果；进程没了，或者 10 分钟没动静，就返回 None，并换一个新进程。"""
+        """One result. If the process is gone or silent for 10 minutes, return None and start a new process."""
         watchdog = threading.Timer(limit, self.p.kill)
         watchdog.start()
         line = self.p.stdout.readline()
@@ -121,7 +121,7 @@ class Engine:
         return None
 
     def replace(self):
-        """进程没了：存好日志，换一个新的。没打几局就崩，多半和快照有关，之后就不用快照；偶尔一次，或者是被系统关掉的（退出码是负数），照旧用"""
+        """The process is gone: keep its log and start a new one. A crash after only a few battles is most likely caused by snapshots, so stop using them; a rare crash, or a kill by the system (negative exit code), changes nothing"""
         self.p.wait()
         self.crashes += 1
         log = LOGS / f"{self.name}.log"
@@ -139,7 +139,7 @@ class Engine:
         return tables.complete(request, self.receive() or {"id": request.get("id"), "error": f"引擎进程崩溃，日志 {self.crash}"})
 
     def batch(self, jobs):
-        """jobs：编号 → 方案。逐个给出 (编号, 结果)。中途崩了就换新进程接着跑；再崩，剩下的一个一个单独跑。"""
+        """jobs: id to plan. Yields (id, result) one by one. After a crash, continue in a new process; after another one, run the rest one at a time."""
         if self.mb > FULL_MB:
             self.close()
             self.mb = 0
@@ -153,7 +153,7 @@ class Engine:
                 r = self.receive()
                 if r is None:
                     break
-                if "id" not in r or r["id"] not in left:  # 整批被拒绝
+                if "id" not in r or r["id"] not in left:  # The whole batch was rejected
                     for i in left:
                         yield i, dict(r)
                     return
@@ -175,7 +175,7 @@ class Engine:
 
 
 def order(plan):
-    """开头相同的方案排在一起，引擎就能从分叉的地方接着打。自动技能算在放那个人的那一步里，放下之前它不起作用。"""
+    """Put plans with the same opening next to each other so the engine can continue from the fork. An automatic skill belongs to the step that deploys its operator, since it does nothing before that."""
     acts, steps, here = plan.get("actions", []), [], set()
     auto = [a for a in acts if a.get("auto")]
     for a in acts:
@@ -187,7 +187,7 @@ def order(plan):
 
 
 class Pool:
-    """多开几个引擎，用到才开。一次给很多方案时自动排序、切段、分给各个进程。"""
+    """Runs several engines, started on demand. Large sets of plans are sorted, cut into pieces and shared out automatically."""
 
     def __init__(self, count=None, fork=True):
         self.engines, self.fork = [None] * how_many(count), fork
@@ -212,10 +212,10 @@ class Pool:
             raise wrong[0]
 
     def run(self, jobs, progress=None):
-        """跑一组方案，结果按提交顺序返回。"""
+        """Run a set of plans; results come back in the order submitted."""
         jobs = [dict(j, id=j.get("id", i)) for i, j in enumerate(jobs)]
         ranked = sorted(range(len(jobs)), key=lambda i: order(jobs[i]))
-        # 开一个新引擎要几秒，方案少就不多开
+        # Starting an engine takes seconds, so do not start extra ones for a few plans
         ready = [i for i, e in enumerate(self.engines) if e]
         ids = (ready + [i for i, e in enumerate(self.engines) if not e])[:max(len(ready), min(len(self.engines), -(-len(jobs) // 12)))]
         done, lock, taken = {}, threading.Lock(), 0
@@ -223,7 +223,7 @@ class Pool:
         def work(n):
             nonlocal taken
             while True:
-                with lock:  # 一次拿一段：开始拿多些，越到后面越少，几个引擎就差不多同时干完
+                with lock:  # Take one piece at a time, large at first and smaller towards the end, so all engines finish at about the same time
                     part = ranked[taken:taken + min(200, max(3, (len(ranked) - taken) // (len(ids) * 3)))]
                     taken += len(part)
                 if not part:
@@ -267,12 +267,12 @@ def brief(r):
     return f"{r.get('id')}：{r['result']} 剩余生命 {r['life']}/{r['life_max']} 漏怪 {r['leaks']} 击倒 {r['kills']}/{r['spawned']} 帧 {r['ticks']} 用时 {r['ms']} 毫秒｜{units}" + ("｜引擎有异常，结果可能不准" if r.get("engine_errors") else "")
 
 
-# ---------- 和实机录像核对 ----------
+# ---------- comparing with real client recordings ----------
 ROOT = HERE.parent
 
 
 def normal(line):
-    """录像工具自己的 BattleEvent 21 号事件和战斗无关，去掉再比。"""
+    """Event 21 of BattleEvent comes from the recorder itself and has nothing to do with the battle; drop it before comparing."""
     r = json.loads(line)
     kept = [x for x in r["events"] if not (x.get("event") == 21 and "BattleEvent" in str(x.get("pool")))]
     if len(kept) != len(r["events"]):
@@ -283,7 +283,7 @@ def normal(line):
 
 
 def recordings():
-    """已授权的录像：编号 → 文件"""
+    """Authorised recordings: id to file"""
     found = {}
     for m in sorted((ROOT / "traces/holdout").glob("manifest*.json")):
         found.update({k: ROOT / v["path"] for k, v in json.loads(m.read_text(encoding="utf-8")).items()})
@@ -329,7 +329,7 @@ def check(names, count):
 
 
 def job_file(k, real):
-    """录像时用的任务。编队以录像开头记的为准：先后不一定和任务文件里写的一样，有一局连人都录错过"""
+    """The task used for the recording. The squad comes from the recording header: its order may differ from the task file, and one recording even had the wrong operator"""
     job = json.loads((ROOT / f"out/T117-local/jobs/hold{k.rstrip('0123456789')}.json").read_text(encoding="utf-8"))
     with open(real, encoding="utf-8") as f:
         deck = json.loads(f.readline())["header"]["initial_state"]["deck"]
@@ -340,7 +340,7 @@ def job_file(k, real):
 
 
 def selftest():
-    """新机器上先跑这个：结果和在 Linux 上跑出来的一样吗，快照能不能用，多快"""
+    """Run this first on a new machine: are the results the same as on Linux, do snapshots work, how fast is it"""
     jobs, know = read_jobs(HERE / "examples" / "selftest.jsonl"), {r["id"]: r for r in read_jobs(HERE / "examples" / "selftest_expect.jsonl")}
     NOFORK.unlink(missing_ok=True)
     good = {}
@@ -368,7 +368,7 @@ def selftest():
 
 
 def bench(n, count):
-    """两种都量：每局都不同（种子不同）；一批方案只有后半段不同"""
+    """Measure both cases: every battle different (different seeds), and a batch where only the second half differs"""
     one = json.loads((HERE / "examples" / "0-8.json").read_text(encoding="utf-8"))
     late = []
     for i in range(n):

@@ -63,7 +63,7 @@ public abstract partial class AbstractTable : ScriptableObject, ITableDataType
         public Exception exception;
         public object data;
 
-        static AsyncLoadResult() { } // .cctor 0x527f60：静态数据从原版内存导入
+        static AsyncLoadResult() { } // .cctor 0x527f60: static data is imported from original memory
     }
 
     public partial interface IAsyncLoadRequest
@@ -88,7 +88,7 @@ public abstract partial class AbstractTable : ScriptableObject, ITableDataType
         public TextAsset asset { get; set; }
         [Rva(0x3f15d00)] public RuntimeAsset(TextAsset pAsset, bool pFromResource) { throw new NoImpl(0x3f15d00); }
         [Rva(0x3f15c70)] public void Dispose() { throw new NoImpl(0x3f15c70); }
-        protected RuntimeAsset() { } // 占位：给子类和读快照用
+        protected RuntimeAsset() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class ExtensionOnlyInterface
@@ -97,6 +97,6 @@ public abstract partial class AbstractTable : ScriptableObject, ITableDataType
 
         [Rva(0x8e5e30)] public TableConfig GetDevConfig() { return m_clsoure._devConfig; }
         [Rva(0x596fb0)] public ExtensionOnlyInterface(AbstractTable closure) { throw new NoImpl(0x596fb0); }
-        protected ExtensionOnlyInterface() { } // 占位：给子类和读快照用
+        protected ExtensionOnlyInterface() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

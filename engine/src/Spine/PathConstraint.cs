@@ -71,5 +71,5 @@ public partial class PathConstraint : IUpdatable
     [Rva(0x643d900)] public static void AddBeforePosition(float p, float[] temp, int i, float[] output, int o) { throw new NoImpl(0x643d900); }
     [Rva(0x643d6d0)] public static void AddAfterPosition(float p, float[] temp, int i, float[] output, int o) { throw new NoImpl(0x643d6d0); }
     [Rva(0x643db20)] public static void AddCurvePosition(float p, float x1, float y1, float cx1, float cy1, float cx2, float cy2, float x2, float y2, float[] output, int o, bool tangents) { throw new NoImpl(0x643db20); }
-    protected PathConstraint() { } // 占位：给子类和读快照用
+    protected PathConstraint() { } // Placeholder: for subclasses and for loading snapshots
 }

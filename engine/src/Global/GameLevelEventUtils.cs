@@ -41,5 +41,5 @@ public static partial class GameLevelEventUtils
         --s_gameLevelEventCustomEnumIndex;
         return result;
     }
-    static GameLevelEventUtils() { } // .cctor 0x547690：静态数据从原版内存导入
+    static GameLevelEventUtils() { } // .cctor 0x547690: static data is imported from original memory
 }

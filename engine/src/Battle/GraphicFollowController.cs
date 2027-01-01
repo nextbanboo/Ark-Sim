@@ -46,5 +46,5 @@ public sealed partial class GraphicFollowController
     [Rva(0xb23990)] public bool _IsSourceAlive() { { return _IsSourceAlive(m_source) && _GetSourceInstanceUid(m_source) == m_sourceInstanceUid; } }
     [Rva(0xb23830)] public static bool _IsSourceAlive(IGraphicFollowSource source) { { if (source == null || !source.isAlive) return false; var b = source as BObject; return b == null || b.isValid; } }
     [Rva(0xb23710)] public static uint _GetSourceInstanceUid(IGraphicFollowSource source) { { var b = source as BObject; return b != null ? b.instanceUid : 0u; } }
-    protected GraphicFollowController() { } // 占位：给子类和读快照用
+    protected GraphicFollowController() { } // Placeholder: for subclasses and for loading snapshots
 }

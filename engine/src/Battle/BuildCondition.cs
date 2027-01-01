@@ -186,14 +186,14 @@ public partial struct BuildCondition
         result.dynamicBuildConditionMask |= additionalBuildCondition.dynamicBuildConditionMask;
         result.ignoreBuildableTypeTileTypes |= additionalBuildCondition.ignoreBuildableTypeTileTypes;
         return result; }
-    static BuildCondition() { } // .cctor 0xb5d1d0：静态数据从原版内存导入
+    static BuildCondition() { } // .cctor 0xb5d1d0: static data is imported from original memory
 
     public partial struct BuildConditionCheckParams
     {
         public bool ignoreBuildableType;
         public static BuildConditionCheckParams DEFAULT;
 
-        static BuildConditionCheckParams() { } // .cctor 0xb5b030：静态数据从原版内存导入
+        static BuildConditionCheckParams() { } // .cctor 0xb5b030: static data is imported from original memory
     }
 
     public partial class OverlapOptions
@@ -235,7 +235,7 @@ public partial struct BuildCondition
         }
         [Rva(0xb64a00)] public bool VerifyOverlap(Character target, BattleCharacterData source) { if (source == null || !m_isOverlapTakeEffect)
                 return false;
-            bool ok = false; // 原版就是从 false 开始并的：不勾“满足一条就行”的话永远不成立
+            bool ok = false; // The original really starts AND-ing from false: without "any condition is enough" checked, this never holds
             if (_verifySourceTargetTokenRelationship)
             {
                 bool c = target.tokenOrHostUid == source.uniqueId || target.cardUid == source.tokenOrHostUniqueId;

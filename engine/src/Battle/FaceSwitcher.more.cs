@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class FaceSwitcher
 {
@@ -44,7 +44,7 @@ partial class FaceSwitcher
         [Rva(0x628ff0)] public void __ConstructTweenChain_b__16_1() { throw new NoImpl(0x628ff0); }
         [Rva(0x6291e0)] public void __ConstructTweenChain_b__16_2(FP val) { throw new NoImpl(0x6291e0); }
         [Rva(0x6292c0)] public void __ConstructTweenChain_b__16_3() { throw new NoImpl(0x6292c0); }
-        protected HardCoded_InternalSwitchAnimation_BattleTweenVersion() { } // 占位：给子类和读快照用
+        protected HardCoded_InternalSwitchAnimation_BattleTweenVersion() { } // Placeholder: for subclasses and for loading snapshots
 
         public enum State : byte
         {

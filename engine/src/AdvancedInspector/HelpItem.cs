@@ -6,4 +6,4 @@ using UnityEngine;
 namespace AdvancedInspector;
 
 public partial class HelpItem {
-} // 空壳：不翻译
+} // Empty shell: not translated

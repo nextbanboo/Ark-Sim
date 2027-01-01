@@ -10501,5 +10501,5 @@ public static partial class StringRes
     [Rva(0x1cef550)] public static string MULTI_RET_CODE_TIP(int retCode) { throw new NoImpl(0x1cef550); }
     [Rva(0x1cef390)] public static string MULTI_BATTLE_ERROR_TIP(Torappu.Multiplayer.Servers.BattleProtocol.GameSettleInfo info) { throw new NoImpl(0x1cef390); }
     [Rva(0x1cef260)] public static string MULTI_BATTLE_ERROR_TIP_PUNISH(Torappu.Multiplayer.Servers.BattleProtocol.GameSettleInfo info) { throw new NoImpl(0x1cef260); }
-    static StringRes() { } // .cctor 0x1cef6b0：静态数据从原版内存导入
+    static StringRes() { } // .cctor 0x1cef6b0: static data is imported from original memory
 }

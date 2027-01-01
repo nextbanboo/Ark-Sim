@@ -8,14 +8,14 @@ namespace Torappu.Activity.CommonVasebreaker;
 public partial class ActVasebreakerBattleFinishTrack {
 
     public enum TrapType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public enum OpenType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class OneClickActivation {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class BattleOutMeta {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

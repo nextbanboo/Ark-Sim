@@ -1,6 +1,6 @@
-"""给 AI 用的接口（MCP，标准输入输出，一行一个 JSON-RPC）。底下是离线原版引擎，结果就是游戏的结果。
+"""Interface for AI clients (MCP over stdio, one JSON-RPC message per line). The offline original engine is underneath, so results are the game's results.
 
-引擎用到才开，十分钟没人用就关掉。环境变量 ARKSIM_PROCS：最多同时开几个（不写就按处理器和空闲内存定，每个约 1.5 GB 内存）。
+Engines start on demand and stop after ten idle minutes. Environment variable ARKSIM_PROCS: the most engines at once (by default it follows CPU and free memory, about 1.5 GB each).
 """
 import hashlib
 import itertools
@@ -29,7 +29,7 @@ def pool():
 
 
 def rest():
-    """没人用了，关掉引擎，把内存还给别的程序"""
+    """Nobody is using it: stop the engines and give the memory back"""
     global _pool
     with _busy:
         if _pool:
@@ -47,7 +47,7 @@ def later():
 
 
 def cached(name, make):
-    """查过的资料存起来，下次不用再开引擎。游戏更新后 prepare.py 会清掉。"""
+    """Cache query answers so the engine is not needed next time. prepare.py clears this after a game update."""
     CACHE.mkdir(exist_ok=True)
     p = CACHE / (re.sub(r"[^0-9A-Za-z_#-]", "_", name) + ".json")
     if p.exists():
@@ -58,7 +58,7 @@ def cached(name, make):
 
 
 class Bad(Exception):
-    """用户写错了什么，把原因告诉他"""
+    """The user wrote something wrong; tell them what"""
 
 
 def ask(request):
@@ -86,12 +86,12 @@ def all_contracts():
 
 def find_stage(text):
     text = str(text)
-    if text.endswith(".json"):  # 自己的关卡文件
+    if text.endswith(".json"):  # Your own stage file
         p = Path(text).resolve()
         if not p.exists():
             raise Bad(f"没有文件 {p}")
         return {"id": str(p), "code": "关卡文件", "name": p.stem, "difficulty": "NORMAL"}
-    if "/" in text:  # 直接写地图文件
+    if "/" in text:  # A map file given directly
         return {"id": text, "code": "地图文件", "name": text}
     s = [x for x in all_stages() if x["id"] == text] or [x for x in all_stages() if x["code"].upper() == text.upper() and x["difficulty"] == "NORMAL"] or [c for c in all_contracts() if text.lstrip("#") in (c["id"], c["name"].lstrip("#"))]
     if not s:
@@ -108,12 +108,12 @@ def find_operator(text):
 
 
 def clean(text):
-    return re.sub(r"<([@$/][^>]*|/?color[^>]*|/?i)>", "", text or "").replace("\\n", "\n").strip().replace("\n", " / ")  # 尖括号里是名字的要留着
+    return re.sub(r"<([@$/][^>]*|/?color[^>]*|/?i)>", "", text or "").replace("\\n", "\n").strip().replace("\n", " / ")  # Keep angle brackets that contain a name
 
 
-# ---------- 编队和动作 ----------
+# ---------- squad and actions ----------
 def member(u):
-    """编队里可以只写名字。没写的按拉满算：最高精英化、满级、潜能满、信赖满、技能专三、不带模组。"""
+    """A squad entry can be just a name. Anything left out is maxed: highest elite phase, max level, full potential, full trust, mastery 3, no module."""
     u = {"name": u} if isinstance(u, str) else dict(u)
     o = find_operator(str(u.pop("name", u.get("id"))))
     top = max(i for i, l in enumerate(o["levels"]) if l)
@@ -166,7 +166,7 @@ def name_of(i):
     return next((o["name"] for o in all_operators() if o["id"] == i), i)
 
 
-# ---------- 工具 ----------
+# ---------- tools ----------
 def t_stages(match="", limit=60):
     rows = [f"{s['code']}  {s['id']}  {s['name']}" + ("" if s["difficulty"] == "NORMAL" else f"（{s['difficulty']}）") for s in all_stages() if match in s["id"] or match in s["code"] or match in (s["name"] or "")]
     rows += [f"往期合约{c['season_code']}  {c['id']}  {c['name']}" for c in all_contracts() if match in c["id"] or match in c["name"] or match in "往期危机合约"]
@@ -174,7 +174,7 @@ def t_stages(match="", limit=60):
 
 
 def scout(stage_id, runes):
-    """放一局空场，看每只怪什么时候出来、走哪条路"""
+    """Run one empty battle to see when each enemy appears and which way it goes"""
     def make():
         level = ask({"op": "level", "stage": stage_id})
         run = ask({"stage": stage_id, "seed": 1, "squad": [], "runes": runes, "actions": [{"op": "set_life", "value": 9999}], "paths": True, "stop": {"tick": 40000}})
@@ -220,7 +220,7 @@ def t_stage(stage, runes=()):
         e = enemies.get(i, {})
         text = "；".join(clean(a["text"]) for a in e.get("abilities") or [])
         out.append(f"  {e.get('name', i)} {i} {e.get('level', '')}：生命 {p.get('hp', 0):g} 攻 {p.get('atk', 0):g} 防 {p.get('def', 0):g} 法抗 {p.get('res', 0):g} 攻击间隔 {p.get('interval', 0):g} 移速 {p.get('speed', 0):g} 重量 {p.get('weight', 0):g}" + (f"｜{text}" if text else ""))
-    # 同一种走法合成一条路线
+    # Merge identical paths into one route
     paths = {}
     for e in d["run"]["enemies"]:
         way = []
@@ -244,7 +244,7 @@ def t_operators(match="", profession="", limit=60):
 
 
 def fill(text, board):
-    """把说明里的 {key:0%} 换成数值"""
+    """Replace {key:0%} in descriptions with numbers"""
     b = {x["key"].lower(): x.get("value", 0) for x in board or []}
 
     def one(m):
@@ -382,7 +382,7 @@ def t_sweep(vary, top=10, limit=20000, **p):
     t = time.time()
     results = pool().run(jobs)
     t = time.time() - t
-    # 先看漏不漏，再看打到多远，再看有没有没做成的步骤，最后看谁先结束
+    # First whether it leaks, then how far it got, then whether any step was not done, then which finishes first
     score = lambda r: (1, 0, 0, 0) if "error" in r else (0 if r["result"] == "WIN" else 1, r["leaks"], -r["ticks"] if r["result"] != "WIN" else len(r.get("not_done", [])), r["ticks"])
     ranked = sorted(range(total), key=lambda i: score(results[i]))
     wins = sum(r.get("result") == "WIN" and not r["leaks"] for r in results)
@@ -430,7 +430,7 @@ def t_script(run_id):
     return json.dumps(RUNS[run_id]["job"], ensure_ascii=False)
 
 
-# ---------- 说明 ----------
+# ---------- descriptions ----------
 STR, INT, ARR, OBJ = {"type": "string"}, {"type": "integer"}, {"type": "array"}, {"type": "object"}
 SQUAD = dict(ARR, description='编队。可以只写名字 "能天使"（按拉满算：满级、专三、潜能信赖满、不带模组），或 {"name":"能天使","skill":3,"evolve":2,"level":90,"skill_level":10,"module":"uniequip_002_angel","module_level":3}。skill 是第几个技能，不写用最后一个')
 ACTIONS = dict(ARR, description='操作，按顺序做：前一步做成了才轮到下一步，费用不够、技能没好会一直等。'

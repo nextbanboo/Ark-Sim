@@ -123,7 +123,7 @@ public partial class Act1VaseManager : GlobalEnvSystem.EnvManager, Scheduler.IWa
     [Rva(0x7a4bb0)] public void _MarkTimeoutWithdrawEnemyIfNeeded(Character vase) { throw new NoImpl(0x7a4bb0); }
     [Rva(0x7a7e80)] public void _SummonEnemyFromVase(Tile vaseTile, string enemyKey, Blackboard blackboard) { throw new NoImpl(0x7a7e80); }
     [Rva(0x7aa350)] public Act1VaseManager() { throw new NoImpl(0x7aa350); }
-    static Act1VaseManager() { } // .cctor 0x7aa310：静态数据从原版内存导入
+    static Act1VaseManager() { } // .cctor 0x7aa310: static data is imported from original memory
 
     public sealed partial class Act1VaseBattleFinishTracker
     {
@@ -166,7 +166,7 @@ public partial class Act1VaseManager : GlobalEnvSystem.EnvManager, Scheduler.IWa
         [Rva(0x79dbb0)] public static FP _GetVasePlayTime(FP selectFinishTime) { throw new NoImpl(0x79dbb0); }
         [Rva(0x79db40)] public static int _GetVasePlayTimeMilliseconds(FP selectFinishTime) { throw new NoImpl(0x79db40); }
         [Rva(0x79e320)] public static int _ToMilliseconds(FP time) { throw new NoImpl(0x79e320); }
-        protected Act1VaseBattleFinishTracker() { } // 占位：给子类和读快照用
+        protected Act1VaseBattleFinishTracker() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial class VaseTrackRecord
         {

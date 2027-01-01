@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Hypergryph.Log;
 
 public partial interface ILogger {
-} // 空壳：不翻译
+} // Empty shell: not translated

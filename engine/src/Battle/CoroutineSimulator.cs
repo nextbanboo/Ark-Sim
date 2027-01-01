@@ -30,7 +30,7 @@ public partial class CoroutineSimulator
         }
         [Rva(0x691d50)] public InternalId(ulong uid_) : this() { uid = uid_; }
         [Rva(0x691d00)] public int CompareTo(InternalId other) { throw new NoImpl(0x691d00); }
-        static InternalId() { } // .cctor 0x691d10：静态数据从原版内存导入
+        static InternalId() { } // .cctor 0x691d10: static data is imported from original memory
     }
 
     public partial class RuntimeHandler
@@ -51,7 +51,7 @@ public partial class CoroutineSimulator
         [Rva(0x693550)] public void Stop() { throw new NoImpl(0x693550); }
         [Rva(0x6931a0)] public bool IsFinished() { throw new NoImpl(0x6931a0); }
         [Rva(0x693250)] public bool MoveNext() { throw new NoImpl(0x693250); }
-        protected RuntimeHandler() { } // 占位：给子类和读快照用
+        protected RuntimeHandler() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial struct Routine
         {

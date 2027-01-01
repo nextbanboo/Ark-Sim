@@ -255,7 +255,7 @@ public partial class Scheduler : MonoBehaviour
         [Rva(0x9b05a0)] public bool TryPickNextPhase(out LevelData.BranchData.PhaseData result, bool isLoop) { if (isLoop && Torappu.CollectionExtensions.SafeCount(data.phases) > 0 && !hasNext) cursor = 0; if (cursor >= Torappu.CollectionExtensions.SafeCount(data.phases)) { result = null; return false; } result = data.phases[cursor++]; return true; }
         [Rva(0x9b0870)] public bool TryPickRandomPhase(out LevelData.BranchData.PhaseData result) { throw new NoImpl(0x9b0870); }
         [Rva(0x9b06c0)] public bool TryPickRandomPhaseNotRepeat(out LevelData.BranchData.PhaseData result) { throw new NoImpl(0x9b06c0); }
-        protected BranchRuntime() { } // 占位：给子类和读快照用
+        protected BranchRuntime() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public abstract partial class SchedulerPreprocessor : IDisposable
@@ -307,7 +307,7 @@ public partial class Scheduler : MonoBehaviour
         [Rva(0x9b5460)] public virtual IEnumerator WaitForPostDelay(LevelData.WaveData wave) { return new _WaitForPostDelay_d__25(0) { wave = wave }; }
         [Rva(0x9b5260)] public virtual IEnumerator ExecuteActionQueue() { return new _ExecuteActionQueue_d__26(0) { __4__this = this }; }
         [Rva(0x9b53e0)] public bool __ctor_b__6_0() { return !skipCurrentWaveTakesEffectImmediately || !m_scheduler.m_skipCurrentWave; }
-        protected DefaultWaveHandler() { } // 占位：给子类和读快照用
+        protected DefaultWaveHandler() { } // Placeholder: for subclasses and for loading snapshots
 
         public sealed partial class _WaitForPredelay_d__24 : IEnumerator<object>, IEnumerator, IDisposable
         {
@@ -327,7 +327,7 @@ public partial class Scheduler : MonoBehaviour
             [Rva(0x527f60)] void IDisposable.Dispose() { }
             [Rva(0x9bec00)] public bool MoveNext() { if (__1__state != 0) { if (__1__state == 1) __1__state = -1; return false; } __1__state = -1; __2__current = AsyncUtil.WaitForFixedSeconds(wave.preDelay); __1__state = 1; return true; }
             [Rva(0x9bec70)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-            protected _WaitForPredelay_d__24() { } // 占位：给子类和读快照用
+            protected _WaitForPredelay_d__24() { } // Placeholder: for subclasses and for loading snapshots
         }
 
         public sealed partial class _WaitForPostDelay_d__25 : IEnumerator<object>, IEnumerator, IDisposable
@@ -348,7 +348,7 @@ public partial class Scheduler : MonoBehaviour
             [Rva(0x527f60)] void IDisposable.Dispose() { }
             [Rva(0x9be860)] public bool MoveNext() { if (__1__state != 0) { if (__1__state == 1) __1__state = -1; return false; } __1__state = -1; __2__current = AsyncUtil.WaitForFixedSeconds(wave.postDelay); __1__state = 1; return true; }
             [Rva(0x9be8d0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-            protected _WaitForPostDelay_d__25() { } // 占位：给子类和读快照用
+            protected _WaitForPostDelay_d__25() { } // Placeholder: for subclasses and for loading snapshots
         }
 
         public sealed partial class _ExecuteActionQueue_d__26 : IEnumerator<object>, IEnumerator, IDisposable
@@ -371,7 +371,7 @@ public partial class Scheduler : MonoBehaviour
             [Rva(0x527f60)] void IDisposable.Dispose() { }
             [Rva(0x9bc300)] public bool MoveNext() { float prev; switch(__1__state){case 0:__1__state=-1;prev=0f;_i_5__2=0;break;case 1:__1__state=-1;goto Fire;case 2:__1__state=-1;prev=_item_5__3.timeOffset;_item_5__3=default;++_i_5__2;break;default:return false;} Again: if(_i_5__2>=__4__this.m_scheduler.m_actionQueue.Count)return false;_item_5__3=__4__this.m_scheduler.m_actionQueue[_i_5__2];if(prev<_item_5__3.timeOffset){__2__current=AsyncUtil.WaitWhileForFixedSeconds(__4__this.m_checkNotSkippingCurrentWave,_item_5__3.timeOffset-prev);__1__state=1;return true;}Fire:if(__4__this.m_scheduler.m_skipCurrentWave)return false;BattleController.instance.eventPool.Emit(BattleEvent.ON_BEFORE_LEVEL_ACTION_EXECUTE,_item_5__3.data);if(_item_5__3.data.isValid){var scheduler=__4__this.scheduler;var action=_item_5__3.data;var exec=scheduler.m_actionExecutors[(int)action.actionType];__2__current=exec(action,__4__this.scheduler._OnActionExecuted);__1__state=2;return true;}prev=_item_5__3.timeOffset;_item_5__3=default;++_i_5__2;goto Again; }
             [Rva(0x9bc6b0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-            protected _ExecuteActionQueue_d__26() { } // 占位：给子类和读快照用
+            protected _ExecuteActionQueue_d__26() { } // Placeholder: for subclasses and for loading snapshots
         }
     }
 
@@ -481,7 +481,7 @@ public partial class Scheduler : MonoBehaviour
         [Rva(0x9c2080)] public void __m__Finally1() { __1__state = -1; __7__wrap1.Dispose(); }
         [Rva(0x9c20d0)] public void __m__Finally2() { __1__state = -1; }
         [Rva(0x9c1f20)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoSchedule_d__119() { } // 占位：给子类和读快照用
+        protected __DoSchedule_d__119() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __DealWave_d__123 : IEnumerator<object>, IEnumerator, IDisposable
@@ -572,7 +572,7 @@ public partial class Scheduler : MonoBehaviour
             return true;
         }
         [Rva(0x9c03d0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DealWave_d__123() { } // 占位：给子类和读快照用
+        protected __DealWave_d__123() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __c
@@ -582,7 +582,7 @@ public partial class Scheduler : MonoBehaviour
         public static Comparison<ActionItem> __9__125_0;
         public static Action<Deck> __9__156_0;
 
-        static __c() { } // .cctor 0x9be7e0：静态数据从原版内存导入
+        static __c() { } // .cctor 0x9be7e0: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0x9be6b0)] public int __DealFragment_b__124_0(ActionItem lhs, ActionItem rhs) { return lhs.timeOffset.CompareTo(rhs.timeOffset); }
         [Rva(0x9be6b0)] public int __DealBranchPhase_b__125_0(ActionItem lhs, ActionItem rhs) { return lhs.timeOffset.CompareTo(rhs.timeOffset); }
@@ -645,7 +645,7 @@ public partial class Scheduler : MonoBehaviour
             return true;
         }
         [Rva(0x9bfb30)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DealFragment_d__124() { } // 占位：给子类和读快照用
+        protected __DealFragment_d__124() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __DealBranchPhase_d__125 : IEnumerator<object>, IEnumerator, IDisposable
@@ -718,7 +718,7 @@ public partial class Scheduler : MonoBehaviour
             goto Next;
         }
         [Rva(0x9bf6d0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DealBranchPhase_d__125() { } // 占位：给子类和读快照用
+        protected __DealBranchPhase_d__125() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __DoSpawn_d__128 : IEnumerator<object>, IEnumerator, IDisposable
@@ -775,7 +775,7 @@ public partial class Scheduler : MonoBehaviour
             return true;
         }
         [Rva(0x9c2700)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoSpawn_d__128() { } // 占位：给子类和读快照用
+        protected __DoSpawn_d__128() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __DoPreviewCursor_d__147 : IEnumerator<object>, IEnumerator, IDisposable
@@ -819,7 +819,7 @@ public partial class Scheduler : MonoBehaviour
             return true;
         }
         [Rva(0x9c1380)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoPreviewCursor_d__147() { } // 占位：给子类和读快照用
+        protected __DoPreviewCursor_d__147() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __DoStory_d__148 : IEnumerator<object>, IEnumerator, IDisposable
@@ -857,7 +857,7 @@ public partial class Scheduler : MonoBehaviour
             return true;
         }
         [Rva(0x9c2950)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoStory_d__148() { } // 占位：给子类和读快照用
+        protected __DoStory_d__148() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __DoDisplayEnemyInfo_d__153 : IEnumerator<object>, IEnumerator, IDisposable
@@ -897,6 +897,6 @@ public partial class Scheduler : MonoBehaviour
             return true;
         }
         [Rva(0x9c0a40)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoDisplayEnemyInfo_d__153() { } // 占位：给子类和读快照用
+        protected __DoDisplayEnemyInfo_d__153() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

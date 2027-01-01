@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace UnityEngine.Pool;
 
-/// <summary>作者照机器码写好（0x5488780、0x5488a80、0x5488e80）。发行版里没有重复归还的检查</summary>
+/// <summary>Written from machine code (0x5488780, 0x5488a80, 0x5488e80). Release builds do not check for double returns</summary>
 public partial class ObjectPool<T> : IDisposable, IObjectPool<T> where T : class
 {
     public readonly List<T> m_List;

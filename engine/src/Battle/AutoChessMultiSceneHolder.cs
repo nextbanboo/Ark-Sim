@@ -29,7 +29,7 @@ public partial class AutoChessMultiSceneHolder : IMultiSceneHolder
     [Rva(0xb58cd0)] public IEnumerator _BindToDisposer() { throw new NoImpl(0xb58cd0); }
     [Rva(0xb581d0)] public void AcitiveScene(Torappu.Battle.AutoChess.AutoChessSceneType sceneType, bool disableOther) { throw new NoImpl(0xb581d0); }
     [Rva(0xb58b70)] public void UpdateMiscEffect(int indexOffset) { throw new NoImpl(0xb58b70); }
-    protected AutoChessMultiSceneHolder() { } // 占位：给子类和读快照用
+    protected AutoChessMultiSceneHolder() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct SceneInfo
     {

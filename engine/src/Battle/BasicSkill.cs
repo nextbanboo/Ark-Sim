@@ -7,7 +7,7 @@ namespace Torappu.Battle;
 
 public abstract partial class BasicSkill : MonoBehaviour, Attributes.IAttributesModifier, Attributes.IAttributesDataProvider<AttributeType>, IEffectSource, IProjectileSource, IBuffSource, IActionNodeSource
 {
-    // 找一次就记着。快照装进来的对象不跑 Awake，所以认的是数组本身
+    // Look it up once and remember it. Objects loaded from a snapshot do not run Awake, so identity is the array itself
     Behaviour[] _provOf; SkillDataProvider _prov;
     SkillDataProvider _Provider() { if (m_behaviours == null || !ReferenceEquals(_provOf, m_behaviours)) { _prov = GetBehaviour<SkillDataProvider>(); _provOf = m_behaviours; } return _prov; }
     bool _Under(out FP ratio) { var p = remainingProgress; var o = overloadRatio; ratio = FP.Zero; if (p > o) return false; ratio = p / o; return true; }
@@ -468,6 +468,6 @@ public abstract partial class BasicSkill : MonoBehaviour, Attributes.IAttributes
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x9dc9a0)] public bool MoveNext() { var s=__4__this;if(__1__state==0){__1__state=-1;if(s._forceAnimFaceToDefault)s.owner.FaceToDirection(true,false);var t=s.m_owner.PlayAnimation(s.beginAnim,false,1f,false);if(MathUtil.GT(t,0f)){__2__current=AsyncUtil.WaitForFixedSeconds(t);__1__state=1;return true;}}else if(__1__state==1)__1__state=-1;else return false;s.DoStartSkill();return false; }
         [Rva(0x9dcb70)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _PlayBeginAnimation_d__242() { } // 占位：给子类和读快照用
+        protected _PlayBeginAnimation_d__242() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

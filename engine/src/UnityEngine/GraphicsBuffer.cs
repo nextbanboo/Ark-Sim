@@ -9,7 +9,7 @@ public sealed partial class GraphicsBuffer
 {
     public nint m_Ptr;
 
-    protected GraphicsBuffer() { } // 占位：给子类和读快照用
+    protected GraphicsBuffer() { } // Placeholder: for subclasses and for loading snapshots
 
     public enum Target
     {

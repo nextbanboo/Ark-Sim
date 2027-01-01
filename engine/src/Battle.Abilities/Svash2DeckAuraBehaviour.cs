@@ -93,6 +93,6 @@ public partial class Svash2DeckAuraBehaviour : AbilityStandard.Behaviour, IBuffS
                 }
             }
         }
-        protected DeckBuffCardBuffDeckArua() { } // 占位：给子类和读快照用
+        protected DeckBuffCardBuffDeckArua() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

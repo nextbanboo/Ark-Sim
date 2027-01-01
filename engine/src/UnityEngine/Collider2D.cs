@@ -30,7 +30,7 @@ public partial class Collider2D : Behaviour
         [Rva(0x6f36b50)] get { throw new NoImpl(0x6f36b50); }
         [Rva(0x6f36c70)] set { throw new NoImpl(0x6f36c70); }
     }
-    /// <summary>OverlapPoint 的前半截：拿到形状，一次问很多点时用</summary>
+    /// <summary>First half of OverlapPoint: fetches the shapes, for asking about many points at once</summary>
     public _Shape _Seen() { _Need(0x6f36940); return _Now(); }
     [Rva(0x6f36940)] public bool OverlapPoint(Vector2 point) { _Need(0x6f36940); var s = _Now(); return s != null && s.Has(point); }
     [Rva(0x6f36880)] public int OverlapCollider(ContactFilter2D contactFilter, List<Collider2D> results) { throw new NoImpl(0x6f36880); }

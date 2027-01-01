@@ -120,7 +120,7 @@ public partial class CharSkinData
     [Rva(0x2566c60)] public bool TryGetBattleSkin(out BattleSkin skin) { if (string.IsNullOrEmpty(m_battleSkin.skinOrPrefabId)) { skin = BattleSkin.EMPTY; return false; } skin = m_battleSkin; return true; }
     [Rva(0x25669e0)] public void AuditOnlyHookData(string illustId, string buildingId) { throw new NoImpl(0x25669e0); }
     [Rva(0x2566be0)] public static bool IsTrapOrToken(string charId) { throw new NoImpl(0x2566be0); }
-    static CharSkinData() { } // .cctor 0x2566d20：静态数据从原版内存导入
+    static CharSkinData() { } // .cctor 0x2566d20: static data is imported from original memory
 
     public partial class DisplaySkin
     {
@@ -165,6 +165,6 @@ public partial class CharSkinData
         {
             [Rva(0x2477cf0)] get { throw new NoImpl(0x2477cf0); }
         }
-        static BattleSkin() { } // .cctor 0x527f60：静态数据从原版内存导入
+        static BattleSkin() { } // .cctor 0x527f60: static data is imported from original memory
     }
 }

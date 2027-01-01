@@ -133,5 +133,5 @@ public partial struct FP : IEquatable<FP>, IComparable<FP>
     [Rva(0x6a5a750)] public static void GenerateTanLut() { throw new NoImpl(0x6a5a750); }
     [Rva(0x691d50)] public FP(long rawValue) : this() { _serializedValue = rawValue; }
     [Rva(0x6a5bd80)] public FP(int value) : this() { throw new NoImpl(0x6a5bd80); }
-    static FP() { } // .cctor 0x6a5b670：静态数据从原版内存导入
+    static FP() { } // .cctor 0x6a5b670: static data is imported from original memory
 }

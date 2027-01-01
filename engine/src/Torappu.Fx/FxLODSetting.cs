@@ -25,5 +25,5 @@ public partial class FxLODSetting : MonoBehaviour
     [Rva(0x5db3a0)] [Visual] public FxLODSetting() { }
 
     public partial class ParticleDetailsHooker {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

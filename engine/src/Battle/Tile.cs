@@ -663,7 +663,7 @@ public partial class Tile : VisualObject, IPtrObject, IComparable<Tile>
         [Rva(0x94d650)] public virtual bool Equals(DefaultTransformStatus other) { throw new NoImpl(0x94d650); }
         [Rva(0x94dc50)] public virtual DefaultTransformStatus _Clone__() { throw new NoImpl(0x94dc50); }
         [Rva(0x94dcc0)] public DefaultTransformStatus(DefaultTransformStatus original) { throw new NoImpl(0x94dcc0); }
-        protected DefaultTransformStatus() { } // 占位：给子类和读快照用
+        protected DefaultTransformStatus() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class SortedDoubleBufferedBuildSlots : DoubleBufferedList<ObjectPtr<Character>>
@@ -702,7 +702,7 @@ public partial class Tile : VisualObject, IPtrObject, IComparable<Tile>
         public bool restart;
 
         [Rva(0x95d4e0)] public SharedTileEffectState(Tile tile, string key) { holders=new Dictionary<object,SharedEffectHandle>();active=true;this.tile=tile;this.key=key; }
-        protected SharedTileEffectState() { } // 占位：给子类和读快照用
+        protected SharedTileEffectState() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial struct SharedEffectHandle

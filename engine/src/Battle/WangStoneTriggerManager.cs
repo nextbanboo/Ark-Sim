@@ -147,7 +147,7 @@ public partial class WangStoneTriggerManager : GlobalEnvSystem.EnvManager
             return;
         BObject at = oriStone.isToken ? oriStone.token.Lock() : oriStone.projectiles[0].Lock();
         Entity source = oriStone.isToken ? oriStone.token.Lock() : oriStone.projectiles[0].Lock().ability.owner;
-        BattleController.instance.CreateEffect(_triggeredLineEffectKey, (ILocatable)at, source, 1f); /* 后面只是把画线的两头摆到头尾两颗棋子上 */ }
+        BattleController.instance.CreateEffect(_triggeredLineEffectKey, (ILocatable)at, source, 1f); /* the rest only places both ends of the line on the first and last piece */ }
     [Rva(0x892420)] public void _UpdateStoneTriggeredData(StoneType type, GridPosition oriPos, List<StoneInfo> tmpExplodedStone, int triggeredCnt, bool isRow, StoneTriggerMap stoneMap) { if (tmpExplodedStone == null)
             return;
         foreach (var stone in tmpExplodedStone)
@@ -366,7 +366,7 @@ public partial class WangStoneTriggerManager : GlobalEnvSystem.EnvManager
         public static Comparison<ExplodedStoneInfo> __9__32_0;
         public static Comparison<BuildStoneRequest> __9__43_0;
 
-        static __c() { } // .cctor 0x88e600：静态数据从原版内存导入
+        static __c() { } // .cctor 0x88e600: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0x88e3b0)] public int _OnTick_b__28_0(BuildStoneRequest a, BuildStoneRequest b)
         {

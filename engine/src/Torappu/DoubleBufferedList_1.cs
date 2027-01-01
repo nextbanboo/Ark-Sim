@@ -48,7 +48,7 @@ public partial class DoubleBufferedList<T> : IEnumerable<T>, IEnumerable
 
         public T Current
         {
-            get { return System.Runtime.CompilerServices.Unsafe.As<List<T>>(m_items)[m_cursor]; /* 装的都是 m_cachedBuffer */ }
+            get { return System.Runtime.CompilerServices.Unsafe.As<List<T>>(m_items)[m_cursor]; /* everything in it is m_cachedBuffer */ }
         }
         object IEnumerator.Current
         {
@@ -59,7 +59,7 @@ public partial class DoubleBufferedList<T> : IEnumerable<T>, IEnumerable
         public void Reset() { m_cursor=-1;m_disposed=false; }
         public void Reset(IList<T> items) { m_cursor=-1;m_items=items;m_disposed=false; }
         public void Dispose() { if(m_disposed)UnityEngine.DLog.LogError("ForwardEnumerator is already disposed!");if(m_onDisposed!=null&&!m_disposed){m_disposed=true;m_onDisposed(this);} }
-        protected ForwardEnumerator() { } // 占位：给子类和读快照用
+        protected ForwardEnumerator() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class BackwardEnumerator : IEnumerator<T>, IEnumerator, IDisposable
@@ -71,7 +71,7 @@ public partial class DoubleBufferedList<T> : IEnumerable<T>, IEnumerable
 
         public T Current
         {
-            get { return System.Runtime.CompilerServices.Unsafe.As<List<T>>(m_items)[m_cursor]; /* 装的都是 m_cachedBuffer */ }
+            get { return System.Runtime.CompilerServices.Unsafe.As<List<T>>(m_items)[m_cursor]; /* everything in it is m_cachedBuffer */ }
         }
         object IEnumerator.Current
         {
@@ -82,6 +82,6 @@ public partial class DoubleBufferedList<T> : IEnumerable<T>, IEnumerable
         public void Reset() { m_cursor=m_items.Count;m_disposed=false; }
         public void Reset(IList<T> items) { m_cursor=m_items.Count;m_items=items;m_disposed=false; }
         public void Dispose() { if(m_disposed)UnityEngine.DLog.LogError("BackwardEnumerator is already disposed!");if(m_onDisposed!=null&&!m_disposed){m_disposed=true;m_onDisposed(this);} }
-        protected BackwardEnumerator() { } // 占位：给子类和读快照用
+        protected BackwardEnumerator() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

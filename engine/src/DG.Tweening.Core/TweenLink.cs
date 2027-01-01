@@ -12,5 +12,5 @@ public partial class TweenLink
     public bool lastSeenActive;
 
     [Rva(0x4525c40)] public TweenLink(GameObject target, LinkBehaviour behaviour) { throw new NoImpl(0x4525c40); }
-    protected TweenLink() { } // 占位：给子类和读快照用
+    protected TweenLink() { } // Placeholder: for subclasses and for loading snapshots
 }

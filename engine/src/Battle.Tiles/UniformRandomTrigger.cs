@@ -60,6 +60,6 @@ public partial class UniformRandomTrigger : Tile.Behaviour
             __2__current = AsyncUtil.WaitForFixedSeconds(_secondPeriod_5__2); __1__state = 2; return true;
         }
         [Rva(0xe63b10)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoTrigProcess_d__13() { } // 占位：给子类和读快照用
+        protected __DoTrigProcess_d__13() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

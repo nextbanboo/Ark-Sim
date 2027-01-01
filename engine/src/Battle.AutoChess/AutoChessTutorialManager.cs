@@ -112,16 +112,16 @@ public partial class AutoChessTutorialManager
     [Rva(0xc3eb40)] public void __TryTriggerTutorialClip_R2_BATTLE_END_b__53_0(Torappu.AVG.Story _) { throw new NoImpl(0xc3eb40); }
 
     public enum TutorialInstSelectMode {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial struct TutorialInstBinding {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial struct TutorialOperationConstraint {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class BlockSubStateTask {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class AutoChessTutorialManagerConfig
     {
@@ -132,5 +132,5 @@ public partial class AutoChessTutorialManager
     }
 
     public partial struct AVGStateTutorialTriggerParam {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

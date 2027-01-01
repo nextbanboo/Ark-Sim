@@ -85,5 +85,5 @@ public partial class BoneData
     }
     [Rva(0x6438620)] public BoneData(int index, string name, BoneData parent) { throw new NoImpl(0x6438620); }
     [Rva(0x523c50)] public override string ToString() { return name; }
-    protected BoneData() { } // 占位：给子类和读快照用
+    protected BoneData() { } // Placeholder: for subclasses and for loading snapshots
 }

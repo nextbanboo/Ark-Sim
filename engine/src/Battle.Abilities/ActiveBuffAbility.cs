@@ -90,7 +90,7 @@ public partial class ActiveBuffAbility : EasyToStartAbility
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xf9cea0)] public bool MoveNext() { switch(__1__state){case 0:__1__state=-1;if(!__4__this._waitForCasting){__2__current=Yields.sharedWaitForFixedUpdate;__1__state=1;}else{__2__current=new EasyToStartAbility._OnWaitForPreDelay_d__20(0){__4__this=__4__this};__1__state=2;}return true;case 1:case 2:__1__state=-1;break;}return false; }
         [Rva(0xf9cf90)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPreDelay_d__33() { } // 占位：给子类和读快照用
+        protected _OnWaitForPreDelay_d__33() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _OnWaitForPostDelay_d__34 : IEnumerator<object>, IEnumerator, IDisposable
@@ -111,6 +111,6 @@ public partial class ActiveBuffAbility : EasyToStartAbility
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xf9c800)] public bool MoveNext() { var a=__4__this;switch(__1__state){case 0:__1__state=-1;if(!a._waitForCasting){__2__current=Yields.sharedWaitForFixedUpdate;__1__state=1;}else if(!a._checkBuffEarlyFinish){__2__current=new EasyToStartAbility._OnWaitForPostDelay_d__21(0){__4__this=a};__1__state=3;}else{var t=TSMath.Max(FP.Zero,a.m_cachedDuration-(BattleController.fixedPlayTime-a.m_realStartTime));__2__current=AsyncUtil.WaitWhileForFixedSeconds(new Func<bool>(a._CheckNotAllFinished),t);__1__state=2;}return true;case 1:case 2:case 3:__1__state=-1;break;}return false; }
         [Rva(0xf9ca30)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPostDelay_d__34() { } // 占位：给子类和读快照用
+        protected _OnWaitForPostDelay_d__34() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

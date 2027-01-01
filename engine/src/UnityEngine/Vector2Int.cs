@@ -62,5 +62,5 @@ public partial struct Vector2Int : IEquatable<Vector2Int>, IFormattable
     [Rva(0x4c056f0)] public override int GetHashCode() { return m_X.GetHashCode() ^ (m_Y.GetHashCode()<<2); }
     [Rva(0x6ec78b0)] public override string ToString() { return ToString(null,null); }
     [Rva(0x6ec7710)] public string ToString(string format, IFormatProvider formatProvider) { formatProvider ??= System.Globalization.CultureInfo.InvariantCulture.NumberFormat; return string.Format("({0}, {1})",m_X.ToString(format,formatProvider),m_Y.ToString(format,formatProvider)); }
-    static Vector2Int() { } // .cctor 0x6ec78c0：静态数据从原版内存导入
+    static Vector2Int() { } // .cctor 0x6ec78c0: static data is imported from original memory
 }

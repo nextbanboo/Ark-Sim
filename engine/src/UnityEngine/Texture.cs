@@ -85,5 +85,5 @@ public partial class Texture : Object
     [Rva(0x6eba3d0)] [Visual] public bool ValidateFormat(UnityEngine.Experimental.Rendering.GraphicsFormat format, UnityEngine.Experimental.Rendering.FormatUsage usage) { return default; }
     [Rva(0x6eba1e0)] [Visual] public UnityException CreateNonReadableException(Texture t) { return default; }
     [Rva(0x6eba170)] [Visual] public UnityException CreateNativeArrayLengthOverflowException() { return default; }
-    static Texture() { } // .cctor 0x6eba720：静态数据从原版内存导入
+    static Texture() { } // .cctor 0x6eba720: static data is imported from original memory
 }

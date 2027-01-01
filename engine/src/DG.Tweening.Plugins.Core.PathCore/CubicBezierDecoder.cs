@@ -19,5 +19,5 @@ public partial class CubicBezierDecoder : ABSPathDecoder
     [Rva(0x450f4d0)] public void SetTimeToLengthTables(Path p, int subdivisions) { throw new NoImpl(0x450f4d0); }
     [Rva(0x450f820)] public void SetWaypointsLengths(Path p, int subdivisions) { throw new NoImpl(0x450f820); }
     [Rva(0x52acc0)] public CubicBezierDecoder() { }
-    static CubicBezierDecoder() { } // .cctor 0x450fc60：静态数据从原版内存导入
+    static CubicBezierDecoder() { } // .cctor 0x450fc60: static data is imported from original memory
 }

@@ -1,4 +1,4 @@
-// 两边的内存：Img 是原版那边的样子，Cs 是装进 C# 类里的对象。负责装、改、比。
+// Memory of both sides: Img is how it looks in the original, Cs holds the objects loaded into C# classes. Handles loading, changing and comparing.
 using System.Reflection; using System.Runtime.CompilerServices; using System.Runtime.InteropServices; using System.Text;
 namespace Check;
 
@@ -8,7 +8,7 @@ public sealed unsafe class Heap
     public readonly Dictionary<ulong, Obj> Img = new(1 << 20); readonly Dictionary<object, ulong> addr = new(1 << 20, ReferenceEqualityComparer.Instance); public readonly GrabFile G; public readonly Map M; readonly Queue<Obj> todo = new(); readonly List<Obj> boxes = new();
     readonly Dictionary<uint, byte[]> stat = new(); readonly HashSet<uint> staleStat = new(); readonly List<Obj> stale = new(); public readonly List<Obj> Changed = new(); public int Epoch; public Rva Fn; public Func<NCls, bool> IsQuiet, IsData;
     public Heap(GrabFile g) { G = g; M = new Map(g); Fn = new Rva(this); }
-    // ---------- 读文件时的回调 ----------
+    // ---------- callbacks while reading the file ----------
     Obj At(ulong a, NCls c) { if (!Img.TryGetValue(a, out var o)) Img[a] = o = new Obj { Addr = a, C = c }; else if (o.C != c) { if (o.Cs != null) addr.Remove(o.Cs); o.C = c; o.Cs = null; } Mark(o); return o; }
     void Mark(Obj o) { if (!o.Stale) { o.Stale = true; stale.Add(o); } if (!o.Known) { o.Known = true; Changed.Add(o); } if (o.Owner is { Stale: false }) { o.Owner.Stale = true; stale.Add(o.Owner); if (!o.Owner.Known) { o.Owner.Known = true; Changed.Add(o.Owner); } } }
     public void OnObject(ulong a, NCls c, byte[] raw) { var o = At(a, c); if (o.Raw != null && o.Raw.Length != raw.Length && o.Cs != null) { addr.Remove(o.Cs); o.Cs = null; } o.Raw = raw; }
@@ -17,13 +17,13 @@ public sealed unsafe class Heap
     public void OnOpaque(ulong a, NCls c) => At(a, c);
     public void OnStatic(NCls c, byte[] raw) { stat[c.Id] = raw; staleStat.Add(c.Id); }
     public Obj Unity(ulong a) { var o = Img[a]; Mark(o); return o; }
-    // ---------- 造对象 ----------
-    static readonly object None = new(); public readonly Dictionary<string, int> Lost = new(); public readonly SortedDictionary<string, string> NoKeys = new(); // NoKeys：键的 GetHashCode / Equals 还没翻，这些字典只能是空的
-    // Lost：骨架里没有、只好当空壳的类
+    // ---------- creating objects ----------
+    static readonly object None = new(); public readonly Dictionary<string, int> Lost = new(); public readonly SortedDictionary<string, string> NoKeys = new(); // NoKeys: GetHashCode / Equals of the key is not translated yet, so these dictionaries must stay empty
+    // Lost: classes missing from the skeleton, treated as empty shells
     public object Get(ulong a)
     {
         if (a == 0) return null; if (!Img.TryGetValue(a, out var o)) return null; if (o.Cs != null) return ReferenceEquals(o.Cs, None) ? null : o.Cs;
-        if (o.Nm != null && o.C.CName is "System.Reflection.MonoField" or "System.Reflection.RuntimeFieldInfo" or "System.Reflection.RtFieldInfo" && o.Nm.Contains("::")) { int cut = o.Nm.IndexOf("::"); object fi = M.ByName(o.Nm[..cut])?.GetField(o.Nm[(cut + 2)..], BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic); o.Cs = fi ?? None; o.Stale = false; return fi; } // 反射拿到的字段
+        if (o.Nm != null && o.C.CName is "System.Reflection.MonoField" or "System.Reflection.RuntimeFieldInfo" or "System.Reflection.RtFieldInfo" && o.Nm.Contains("::")) { int cut = o.Nm.IndexOf("::"); object fi = M.ByName(o.Nm[..cut])?.GetField(o.Nm[(cut + 2)..], BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic); o.Cs = fi ?? None; o.Stale = false; return fi; } // Fields obtained through reflection
         var c = o.C; object v; if (c.CName is "System.RuntimeType" or "System.MonoType") { v = (o.Nm == null ? null : M.ByName(o.Nm)) ?? NoType.Of(o.Nm ?? "没有名字的类型 " + a.ToString("x")); if (LostTypes != null && v is NoType && LostTypes.Add(((Type)v).Name)) Console.WriteLine("骨架里没有类型 " + v); o.Cs = v; o.Stale = false; return v; } if (o.Nm != null && c.CName.EndsWith("FieldInfo") || o.Nm != null && c.CName.EndsWith("MonoField")) { int q = o.Nm.IndexOf("::"); v = M.ByName(o.Nm[..q])?.GetField(Map.San(o.Nm[(q + 2)..]), BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static); o.Cs = v ?? None; o.Stale = false; return v; }
         switch (c.Kind)
         {
@@ -40,7 +40,7 @@ public sealed unsafe class Heap
         o.Cs = v; addr[v] = a; born.Add(o); if (v is Torappu.Battle.Buff.BuffContainer bc) Lists.Add(bc); if (o.Raw != null || o.UKind != 0) { o.Stale = true; todo.Enqueue(o); } return v;
     }
     static readonly HashSet<string> LostTypes = Environment.GetEnvironmentVariable("CHECK_LOST") != null ? new() : null;
-    /// <summary>自己，或者骨架里没有时最近的、有的父类</summary>
+    /// <summary>The class itself, or its nearest existing base class when missing from the skeleton</summary>
     NCls Known(NCls c) { for (; c != null; c = c.Parent == 0 ? null : G.Classes[(int)c.Parent]) if (M.Clr(c) is { } t) return t == typeof(object) ? null : c; return null; }
     void Miss(NCls c) { Lost[c.CName] = Lost.GetValueOrDefault(c.CName) + 1; }
     static IBox Box(NCls c, Type t)
@@ -48,7 +48,7 @@ public sealed unsafe class Heap
         if (c.Box != null) return c.Box; if (!t.IsGenericType) return null; var d = t.GetGenericTypeDefinition(); var k = d == typeof(Dictionary<,>) ? typeof(DictBox<,>) : d == typeof(Torappu.HashSet<>) ? typeof(SetBox<>) : null; return k == null ? null : c.Box = (IBox)Activator.CreateInstance(k.MakeGenericType(t.GetGenericArguments()));
     }
     public static object Ref(Heap h, long a, RuntimeTypeHandle want, int leaf) { var o = h.Get((ulong)a); if (o != null && !Type.GetTypeFromHandle(want).IsInstanceOfType(o)) { h.Lost["类型装不进字段：" + o.GetType().Name + " → " + Type.GetTypeFromHandle(want).Name] = 1; return null; } return o; }
-    // ---------- 装 ----------
+    // ---------- loading ----------
     void FillOne(Obj o)
     {
         if (!o.Stale) return; o.Stale = false; var c = o.C; if (o.Cs == null || ReferenceEquals(o.Cs, None)) return; if (o.UKind != 0 || o.UStale) FillUnity(o); if (o.Raw == null) return;
@@ -60,28 +60,28 @@ public sealed unsafe class Heap
                 case 3: case 4: Array_(o, p, false); return;
             }
     }
-    /// <summary>取证里记下的内容不够长就直说，不能越过数组去读</summary>
+    /// <summary>If the recorded content is too short, say so; never read past the array</summary>
     static void Long(Obj o, long need) { if (o.Raw.Length < need) throw new Exception($"{o.C.CName} 的内容只有 {o.Raw.Length} 字节，要读到 {need}"); }
     void Array_(Obj o, byte* p, bool cmp)
     {
         var a = (Array)o.Cs; int n = a.Length; var e = G.Classes[(int)o.C.Elem]; int w = o.C.Size; ref byte d = ref MemoryMarshal.GetArrayDataReference(a); var et = a.GetType().GetElementType(); elem = -1; Long(o, 32 + (long)n * (et.IsValueType ? w : 8));
         if (!et.IsValueType) { var r = (object[])(a.Rank == 1 ? a : null); for (int i = 0; i < n; i++) { ulong x = *(ulong*)(p + 32 + (long)i * 8); elem = i; if (cmp) Same(this, r != null ? r[i] : a.GetValue(i / o.Cols, i % o.Cols), (long)x, -1); else { var v = Get(x); if (v != null && !et.IsInstanceOfType(v)) v = null; if (r != null) r[i] = v; else a.SetValue(v, i / o.Cols, i % o.Cols); } } elem = -1; return; }
-        int z = Map.SizeOf(et); if (e.Kind == 1 && !e.Follow && z != w) return; // 没收进来的结构
+        int z = Map.SizeOf(et); if (e.Kind == 1 && !e.Follow && z != w) return; // Structs that were not captured
         if (e.Kind != 1 || e.F.Length == 0 || e.F.Length == 1 && e.F[0].Name == "m_value") { if (z != w) throw new Exception($"数组元素大小不同 {et} {z} {w}"); if (Map.HasRefs(et)) { Map.Odd($"{e.CName}[] 元素里有引用"); return; } if (!cmp) Unsafe.CopyBlockUnaligned(ref d, ref p[32], (uint)(n * z)); else if (!new ReadOnlySpan<byte>(p + 32, n * z).SequenceEqual(MemoryMarshal.CreateReadOnlySpan(ref d, n * z))) for (int i = 0; i < n; i++) if (!new ReadOnlySpan<byte>(p + 32 + i * z, z).SequenceEqual(MemoryMarshal.CreateReadOnlySpan(ref Unsafe.Add(ref d, i * z), z))) { elem = i; Bad(this, -1); } elem = -1; return; }
         M.Compile(e); for (int i = 0; i < n; i++) { elem = i; if (cmp) e.SCmp(ref Unsafe.Add(ref d, i * z), p + 32 + (long)i * w, this); else e.SFill(ref Unsafe.Add(ref d, i * z), p + 32 + (long)i * w, this); } elem = -1;
     }
     void FillUnity(Obj o)
     {
-        o.UStale = false; if (o.UId != 0 && o.Cs is UnityEngine.Object ided) ided._id = o.UId; if (o.Nm != null && o.Cs is UnityEngine.Object named) named._name = o.Nm; if (o.Cs is UnityEngine.Object uo && uo.m_CachedPtr == 0 && o.Raw is { Length: >= 24 }) uo.m_CachedPtr = (nint)BitConverter.ToInt64(o.Raw, 16); /* 只记了指针、没记内容的那些，也要能判活 */
+        o.UStale = false; if (o.UId != 0 && o.Cs is UnityEngine.Object ided) ided._id = o.UId; if (o.Nm != null && o.Cs is UnityEngine.Object named) named._name = o.Nm; if (o.Cs is UnityEngine.Object uo && uo.m_CachedPtr == 0 && o.Raw is { Length: >= 24 }) uo.m_CachedPtr = (nint)BitConverter.ToInt64(o.Raw, 16); /* ones where only the pointer was recorded and not the content; liveness must still be known */
         if (o.Cs is UnityEngine.GameObject g) { if (o.UKind == 1) { g._active = o.UA != 0; g._inHierarchy = o.UB != 0; g._layer = o.ULayer; g._transform = Get(o.UParent) as UnityEngine.Transform; if (o.UComps != null) g._components = o.UComps.Select(x => Get(x) as UnityEngine.Component).Where(x => x is not null).ToList(); } }
         else if (o.Cs is UnityEngine.Transform t) { if (o.UKind == 2) { t._go = Get(o.UGo) as UnityEngine.GameObject; t._parent = Get(o.UParent) as UnityEngine.Transform; t._children = o.UComps.Length == 0 ? null : o.UComps.Select(x => Get(x) as UnityEngine.Transform).Where(x => x is not null).ToList(); var f = o.UF; t._lp = new UnityEngine.Vector3 { x = f[0], y = f[1], z = f[2] }; t._lr = new UnityEngine.Quaternion { x = f[3], y = f[4], z = f[5], w = f[6] }; t._ls = new UnityEngine.Vector3 { x = f[7], y = f[8], z = f[9] }; } }
         if (o.UClips != null && o.Cs is UnityEngine.Animation an) an._Setup(o.UClips); if (o.UCam != null && o.Cs is UnityEngine.Camera cam) cam._Setup(o.UCam); if (o.UPhys != null) if (o.Cs is UnityEngine.Collider2D col) col._Setup(o.UPhys, Get); else if (o.Cs is UnityEngine.Rigidbody2D body) body._Setup(o.UPhys, Get);
         if (o.Cs is UnityEngine.GameObject || o.Cs is UnityEngine.Transform) { }
-        else if (o.Cs is UnityEngine.Component k && o.UKind == 3) { k._go = Get(o.UGo) as UnityEngine.GameObject; if (k is UnityEngine.Behaviour b) b._enabled = o.UA != 0; else if (k is UnityEngine.Renderer rd) rd._enabled = true; /* 取证没记 */ }
+        else if (o.Cs is UnityEngine.Component k && o.UKind == 3) { k._go = Get(o.UGo) as UnityEngine.GameObject; if (k is UnityEngine.Behaviour b) b._enabled = o.UA != 0; else if (k is UnityEngine.Renderer rd) rd._enabled = true; /* not recorded */ }
     }
-    /// <summary>把原版那边变过的都装进来</summary>
+    /// <summary>Load everything that changed on the original side</summary>
     public readonly List<Torappu.Battle.Buff.BuffContainer> Lists = new();
-    /// <summary>灌完内存，引擎里为了快而记着的东西全部作废</summary>
+    /// <summary>After loading memory, everything the engine caches for speed is invalid</summary>
     public void Forget() { UnityEngine._World2D.Forget(); foreach (var l in Lists) l._Forget(); }
     public void Sync()
     {
@@ -90,11 +90,11 @@ public sealed unsafe class Heap
         while (true) { while (todo.TryDequeue(out var o)) FillOne(o); if (done == boxes.Count) break; for (; done < boxes.Count; done++) boxes[done].C.Box.Read(boxes[done], this); }
         foreach (var o in boxes) try { o.C.Box.Load(o, this); } catch (NoImpl e) { NoKeys[o.C.Name] = $"0x{e.Rva:x}"; } boxes.Clear(); foreach (var o in Changed) o.Known = false; Changed.Clear();
     }
-    /// <summary>只装 Get 新要来的对象，别的一概不碰（跑到一半从样本取资源用）</summary>
+    /// <summary>Load only the objects newly requested by Get and touch nothing else (used when fetching assets from the sample mid-run)</summary>
     public void Fresh() { int done = 0; while (true) { while (todo.TryDequeue(out var o)) FillOne(o); if (done == boxes.Count) break; for (; done < boxes.Count; done++) boxes[done].C.Box.Read(boxes[done], this); } foreach (var o in boxes) o.C.Box.Load(o, this); boxes.Clear(); }
-    /// <summary>C# 这边被改乱了：全部按原版那边重装</summary>
-    public int Repairs; public bool KeepBound; /* 整局跑：新造的对象认过就一直是那一个 */ public int AliveN => alive.Count; public double RepairMs, CompareMs;
-    /// <summary>全部重装：摆样子会动到池里还没人用的东西，从静态字段走不到它们</summary>
+    /// <summary>The C# side was messed up: reload everything from the original side</summary>
+    public int Repairs; public bool KeepBound; /* full run: once a new object is matched, it stays matched */ public int AliveN => alive.Count; public double RepairMs, CompareMs;
+    /// <summary>Reload everything: setting up a sample can touch unused pool entries that static fields cannot reach</summary>
     public void RepairAll() { foreach (var o in Img.Values) if (o.Cs != null && !ReferenceEquals(o.Cs, None) && !o.Stale && o.C.Kind != 5 && !Quiet(o.C)) { o.Stale = true; stale.Add(o); } Repair(); }
     public void Repair() { var t = System.Diagnostics.Stopwatch.GetTimestamp(); Repairs++; Repair0(); RepairMs += System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds; }
     void Repair0()
@@ -102,8 +102,8 @@ public sealed unsafe class Heap
         if (!KeepBound) foreach (var o in bound) { addr.Remove(o.Cs); o.Cs = null; } else born.AddRange(bound); bound.Clear(); if (Epoch - liveAt > 400 || liveAt == 0) Alive();
         foreach (var l in new[] { alive, born }) foreach (var o in l) if (o.Cs != null && !ReferenceEquals(o.Cs, None) && !o.Stale && o.C.Kind != 5) { o.Stale = true; stale.Add(o); } foreach (var k in stat.Keys) staleStat.Add(k); Sync();
     }
-    readonly List<Obj> alive = new(), born = new(); int liveAt, mark; /* born：算过“活的”以后才造出来的 */ static readonly System.Text.RegularExpressions.Regex Table = new(@"(DB|Database|Table)$");
-    // 数据表（几十万个对象）不会被战斗逻辑改，出错重装时跳过它们
+    readonly List<Obj> alive = new(), born = new(); int liveAt, mark; /* born: created after the "alive" set was computed */ static readonly System.Text.RegularExpressions.Regex Table = new(@"(DB|Database|Table)$");
+    // Data tables (hundreds of thousands of objects) are never changed by battle logic; skip them when reloading after an error
     void Alive()
     {
         liveAt = Math.Max(1, Epoch); alive.Clear(); mark++; var q = new Queue<Obj>(); void Add(ulong a) { if (a != 0 && Img.TryGetValue(a, out var o) && o.Mark != mark) { o.Mark = mark; if (o.C.Kind == 5) return; if (Quiet(o.C)) return; alive.Add(o); if (!IsDataOf(o.C)) q.Enqueue(o); } }
@@ -118,9 +118,9 @@ public sealed unsafe class Heap
         born.RemoveAll(o => o.Mark == mark || o.C.Kind == 5 || IsDataOf(o.C) || Quiet(o.C));
         if (Environment.GetEnvironmentVariable("CHECK_ALIVE") != null) foreach (var g in alive.GroupBy(x => x.C.Name).OrderByDescending(x => x.Count()).Take(60)) Console.Error.WriteLine($"活 {g.Count()} {g.Key}");
     }
-    // ---------- 比 ----------
+    // ---------- comparing ----------
     (long, long)? note; int elem = -1; Obj cur; readonly Queue<Obj> look = new(); readonly List<Obj> bound = new(); public readonly List<string> Diffs = new(); public int Compared; string where = ""; NCls curStatic; public string Root(string s) => where = s;
-    public readonly List<(ulong a, ulong b)> Inner = new(); // 传引用的结构体在原版里的位置：我们传的是副本，对象上那一段不比
+    public readonly List<(ulong a, ulong b)> Inner = new(); // Where a by-reference struct lives in the original: we pass a copy, so that part of the object is not compared
     bool InInner(int leaf)
     {
         if (Inner.Count == 0 || cur == null) return false; long off = 0; var c = cur.C; var l = c.Kind is 3 or 4 ? G.Classes[(int)c.Elem].L : c.L; if (c.Kind is 3 or 4) off = 32 + (long)Math.Max(elem, 0) * c.Size; else if (c.Kind == 1) off = 16; if (leaf >= 0 && l != null && leaf < l.L.Count) off += l.L[leaf].Off; ulong x = cur.Addr + (ulong)off; foreach (var (a, b) in Inner) if (x >= a && x < b) return true; return false;
@@ -133,14 +133,14 @@ public sealed unsafe class Heap
         if (cs == null) { if (ReferenceEquals(o.Cs, None) || h.Quiet(c) || h.M.Clr(c) is not { } w || h.LeafType(leaf) is { } ft && !ft.IsAssignableFrom(w)) return; if (Environment.GetEnvironmentVariable("CHECK_BODY") != null) Console.WriteLine($"我们是空，原版 {a:x} {c.CName} 配着 {(o.Cs as UnityEngine.Component)?._go?._name}#{(o.Cs as UnityEngine.Object)?._id}"); Bad(h, leaf); return; }
         if (c.Kind == 5) { if (cs is not string s || s.Length != BitConverter.ToInt32(o.Raw, 16) || !MemoryMarshal.AsBytes(s.AsSpan()).SequenceEqual(o.Raw.AsSpan(20, s.Length * 2))) Bad(h, leaf); return; }
         if (c.Kind == 6) { if (cs is not Delegate d || !h.Fn.Equal(o, d)) Bad(h, leaf); return; }
-        if (cs is Torappu.Battle.MountPoint && !ReferenceEquals(o.Cs, cs) && h.M.Clr(c) == cs.GetType() && (o.Cs != null || h.addr.ContainsKey(cs))) { var (keep, cur, el, from, fl, fs) = (o.Cs, h.cur, h.elem, o.From, o.FromLeaf, o.FromStatic); o.Cs = cs; o.From = cur; o.FromLeaf = el >= 0 ? -10 - el : leaf; o.FromStatic = cur == null ? h.curStatic : null; h.CmpOne(o); (o.Cs, h.cur, h.elem, o.From, o.FromLeaf, o.FromStatic) = (keep, cur, el, from, fl, fs); return; } // 挂点是随用随建的小对象，画面代码也会建，两边不一定共用同一个；内容（谁的、哪个点）要一样
-        if (c.Kind == 3 && cs is Array { Length: 0 } && BitConverter.ToInt32(o.Raw, 24) == 0) return; // 空数组两边各有各的公共实例
+        if (cs is Torappu.Battle.MountPoint && !ReferenceEquals(o.Cs, cs) && h.M.Clr(c) == cs.GetType() && (o.Cs != null || h.addr.ContainsKey(cs))) { var (keep, cur, el, from, fl, fs) = (o.Cs, h.cur, h.elem, o.From, o.FromLeaf, o.FromStatic); o.Cs = cs; o.From = cur; o.FromLeaf = el >= 0 ? -10 - el : leaf; o.FromStatic = cur == null ? h.curStatic : null; h.CmpOne(o); (o.Cs, h.cur, h.elem, o.From, o.FromLeaf, o.FromStatic) = (keep, cur, el, from, fl, fs); return; } // Mount points are small objects created on demand, also by visual code, so the two sides may not share the same one; the content (whose, which point) must match
+        if (c.Kind == 3 && cs is Array { Length: 0 } && BitConverter.ToInt32(o.Raw, 24) == 0) return; // Each side has its own shared instance of the empty array
         if (o.Cs == null || ReferenceEquals(o.Cs, None)) { if (h.addr.ContainsKey(cs) || h.M.Clr(c) is { } t && t != cs.GetType() || c.Kind == 3 && cs is Array { Rank: 1 } arr && arr.Length != BitConverter.ToInt32(o.Raw, 24)) { if (Environment.GetEnvironmentVariable("CHECK_BODY") != null) Console.WriteLine($"原版是新的：{a:x} {c.CName} 内 {(o.C.Kind == 0 && o.UGo != 0 && h.Img.TryGetValue(o.UGo, out var g8) ? g8.UId.ToString() : "")}，我们 {(cs as UnityEngine.Component)?._go?._name}#{(cs as UnityEngine.Object)?._id} uid {(cs as Torappu.Battle.Entity)?.instanceUid} 配着 {(h.addr.TryGetValue(cs, out var a9) ? a9.ToString("x") + " " + (h.Img.TryGetValue(a9, out var o9) ? h.Path(o9) : "") : "无")}"); Bad(h, leaf); return; } o.Cs = cs; h.addr[cs] = (ulong)a; h.bound.Add(o); }
         else if (!ReferenceEquals(o.Cs, cs)) { if (c.Kind is 1 or 2 && cs.GetType() == o.Cs.GetType()) { var keep = o.Cs; o.Cs = cs; h.CmpOne(o); o.Cs = keep; return; } if (Environment.GetEnvironmentVariable("CHECK_BODY") != null) Console.WriteLine($"指的不是同一个：原版 {a:x} {c.CName} {h.Path(o)} 配着 {(o.Cs as UnityEngine.Component)?._go?._name}#{(o.Cs as UnityEngine.Object)?._id} uid {(o.Cs as Torappu.Battle.Entity)?.instanceUid}，我们 {(cs as UnityEngine.Component)?._go?._name}#{(cs as UnityEngine.Object)?._id} uid {(cs as Torappu.Battle.Entity)?.instanceUid} 配着 {(h.addr.TryGetValue(cs, out var a9) ? a9.ToString("x") + " " + (h.Img.TryGetValue(a9, out var o9) ? h.Path(o9) : "") : "无")}"); Bad(h, leaf); return; }
         if (o.Seen == h.Epoch || h.Quiet(c) || h.IsDataOf(c) && !o.Known) return; o.Seen = h.Epoch; o.From = h.cur; o.FromLeaf = leaf; o.FromStatic = h.cur == null ? h.curStatic : null; if (h.elem >= 0) o.FromLeaf = -10 - h.elem; h.look.Enqueue(o);
     }
     public Type want; Type LeafType(int leaf) { if (want != null) return want; if (leaf < 0) return cur != null && cur.C.Kind is 3 or 4 && cur.Cs != null ? cur.Cs.GetType().GetElementType() : null; var l = cur == null ? curStatic?.StL : cur.C.Kind is 3 or 4 ? G.Classes[(int)cur.C.Elem].L : cur.C.L; return leaf >= 0 && l != null && leaf < l.L.Count ? l.L[leaf].Path[^1].FieldType : null; }
-    /// <summary>仗打到一半新造的 Unity 对象，编号两边各编各的（我们从 -10 亿往下）：只要一一对得上就算同一个</summary>
+    /// <summary>Unity objects created during the battle are numbered separately on each side (ours go down from -1 billion): they count as the same as long as they map one to one</summary>
     readonly Dictionary<int, int> ids = new(), idsBack = new(); public bool SameId(int mine, int his) { if (Environment.GetEnvironmentVariable("CHECK_BODY") != null) Console.WriteLine($"编号 我们 {mine} 原版 {his} 记着 {(ids.TryGetValue(mine, out int y) ? y : 0)} 反 {(idsBack.TryGetValue(his, out int z) ? z : 0)}"); if (mine > -1000000000 || his > -1000 && his < 0 || his == 0) return false; if (ids.TryGetValue(mine, out int x)) return x == his; if (!idsBack.TryAdd(his, mine)) return false; ids[mine] = his; return true; }
     bool Quiet(NCls c) { if (!c.Looked) { c.Looked = true; c.Quiet = IsQuiet(c); c.Data = IsData(c); } return c.Quiet; }
     bool IsDataOf(NCls c) { Quiet(c); return c.Data; }
@@ -161,15 +161,15 @@ public sealed unsafe class Heap
         void No(string what, object a, object b) { if (Diffs.Count < Most) Diffs.Add($"{Path(o)}.{what} 原版 {a}，我们 {b}"); }
         if (o.UKind == 2 && o.Cs is UnityEngine.Transform t)
         {
-            if (KeepBound && t._go is not null && t._go._components.Exists(c => c is Spine.Unity.BoneFollower)) return; /* 跟着骨头走的点，不算姿势 */ var f = o.UF; if (f[0] != t._lp.x || f[1] != t._lp.y || f[2] != t._lp.z) No("localPosition", $"({f[0]:R},{f[1]:R},{f[2]:R})", $"({t._lp.x:R},{t._lp.y:R},{t._lp.z:R})"); if (f[3] != t._lr.x || f[4] != t._lr.y || f[5] != t._lr.z || f[6] != t._lr.w) No("localRotation", $"({f[3]:R},{f[4]:R},{f[5]:R},{f[6]:R})", $"({t._lr.x:R},{t._lr.y:R},{t._lr.z:R},{t._lr.w:R})"); if (f[7] != t._ls.x || f[8] != t._ls.y || f[9] != t._ls.z) No("localScale", $"({f[7]:R},{f[8]:R},{f[9]:R})", $"({t._ls.x:R},{t._ls.y:R},{t._ls.z:R})");
-            if (Img.TryGetValue(o.UParent, out var q) && (q.Cs == null || ReferenceEquals(q.Cs, None)) && t._parent is not null && !addr.ContainsKey(t._parent)) { q.Cs = t._parent; addr[t._parent] = o.UParent; bound.Add(q); } /* 仗打到一半才有的父物体，第一次见先配上 */
+            if (KeepBound && t._go is not null && t._go._components.Exists(c => c is Spine.Unity.BoneFollower)) return; /* points that follow bones; poses are not computed */ var f = o.UF; if (f[0] != t._lp.x || f[1] != t._lp.y || f[2] != t._lp.z) No("localPosition", $"({f[0]:R},{f[1]:R},{f[2]:R})", $"({t._lp.x:R},{t._lp.y:R},{t._lp.z:R})"); if (f[3] != t._lr.x || f[4] != t._lr.y || f[5] != t._lr.z || f[6] != t._lr.w) No("localRotation", $"({f[3]:R},{f[4]:R},{f[5]:R},{f[6]:R})", $"({t._lr.x:R},{t._lr.y:R},{t._lr.z:R},{t._lr.w:R})"); if (f[7] != t._ls.x || f[8] != t._ls.y || f[9] != t._ls.z) No("localScale", $"({f[7]:R},{f[8]:R},{f[9]:R})", $"({t._ls.x:R},{t._ls.y:R},{t._ls.z:R})");
+            if (Img.TryGetValue(o.UParent, out var q) && (q.Cs == null || ReferenceEquals(q.Cs, None)) && t._parent is not null && !addr.ContainsKey(t._parent)) { q.Cs = t._parent; addr[t._parent] = o.UParent; bound.Add(q); } /* a parent that only appeared during the battle; pair it on first sight */
             if (!ReferenceEquals(q?.Cs, t._parent) && o.UParent != 0) No("parent", Way(q?.Cs as UnityEngine.Transform), Way(t._parent));
         }
         else if (o.UKind == 1 && o.Cs is UnityEngine.GameObject g) { if (o.UA != 0 != g._active) No("activeSelf", o.UA != 0, g._active); else if (o.UB != 0 != g._inHierarchy) No("activeInHierarchy", o.UB != 0, g._inHierarchy); }
         else if (o.UKind == 3 && o.Cs is UnityEngine.Behaviour b && o.UA != 0 != b._enabled) No("enabled", o.UA != 0, b._enabled);
         if (KeepBound && o.UKind == 3 && o.Cs is Torappu.Battle.BObject { _go: not null } e) Body(e._go, o.UGo, 0);
     }
-    /// <summary>实体、弹道自己的物体，和下面带碰撞体的子物体：位置、朝向、开关也要比，不然转错了方向看不出来</summary>
+    /// <summary>The object of an entity or projectile, and its children with colliders: position, facing and active state are compared too, otherwise a wrong turn would go unnoticed</summary>
     void Body(UnityEngine.GameObject g, ulong a, int deep)
     {
         if (a == 0 || g is null || !Img.TryGetValue(a, out var o) || o.UKind != 1) return; Same(this, g, (long)a, -1); if (!ReferenceEquals(o.Cs, g)) { if (Environment.GetEnvironmentVariable("CHECK_BODY") != null) Console.WriteLine($"物体对不上 {Path(cur)}：原版 {a:x} 已配 {(o.Cs as UnityEngine.GameObject)?.name}#{(o.Cs as UnityEngine.Object)?.GetInstanceID()}，我们 {g.name}#{g.GetInstanceID()} 已配 {(addr.TryGetValue(g, out var q9) ? q9.ToString("x") : "无")}"); return; } if (o.UParent != 0) Same(this, g._transform, (long)o.UParent, -1);
@@ -178,14 +178,14 @@ public sealed unsafe class Heap
         for (int i = 0; i < t.UComps.Length; i++) { var c = g._transform._children[i]; if (Solid(c, 0) && Img.TryGetValue(t.UComps[i], out var q)) Body(c._go, q.UGo, deep + 1); }
     }
     static bool Solid(UnityEngine.Transform t, int deep) { if (t?._go == null) return false; foreach (var c in t._go._components) if (c is UnityEngine.Collider2D) return true; if (deep < 3 && t._children != null) foreach (var c in t._children) if (Solid(c, deep + 1)) return true; return false; }
-    /// <summary>从静态变量、参数、返回值出发，把两边走一遍</summary>
+    /// <summary>Walk both sides starting from static fields, arguments and return values</summary>
     public void Compare(Action roots, bool everything) { var t = System.Diagnostics.Stopwatch.GetTimestamp(); Compare0(roots, everything); CompareMs += System.Diagnostics.Stopwatch.GetElapsedTime(t).TotalMilliseconds; }
     List<Obj> deep; static readonly System.Text.RegularExpressions.Regex DeepRe = new(Environment.GetEnvironmentVariable("CHECK_DEEP") ?? @"BackwardEnumerator"); int deepAt;
-    /// <summary>有些对象改了又改回原样，原版那边看不出动过。这几类小对象每次都单独比一遍</summary>
+    /// <summary>Some objects are changed and then changed back, which does not show on the original side. These small kinds are compared separately every time</summary>
     void Deep() { if (deep == null || deepAt != Img.Count) { deepAt = Img.Count; deep = Img.Values.Where(o => o.C.Kind == 0 && DeepRe.IsMatch(o.C.Name)).ToList(); } where = "池子"; foreach (var o in deep) if (o.Cs != null && !ReferenceEquals(o.Cs, None) && !o.Stale) CmpOne(o); }
     void Compare0(Action roots, bool everything)
     {
-        Epoch++; Diffs.Clear(); Compared = 0; look.Clear(); bound.Clear(); cur = null; elem = -1; roots(); where = "静态"; if (everything) { var keep = IsData; } foreach (var (id, raw) in stat) { var c = G.Classes[(int)id]; if (M.Clr(c) == null || M.Clr(c).ContainsGenericParameters || Quiet(c) || c.CName == "Torappu.GlobalTemp" /* 临时借用的数组，GetAttachedColliders 按内存地址排，不能拿它认新东西 */) continue; M.CompileStatic(c); if (raw.Length < c.StNeed) throw new Exception($"{c.CName} 的静态区不够长"); curStatic = c; cur = null; fixed (byte* p = raw) c.StCmp((nint)p, this); curStatic = null; }
+        Epoch++; Diffs.Clear(); Compared = 0; look.Clear(); bound.Clear(); cur = null; elem = -1; roots(); where = "静态"; if (everything) { var keep = IsData; } foreach (var (id, raw) in stat) { var c = G.Classes[(int)id]; if (M.Clr(c) == null || M.Clr(c).ContainsGenericParameters || Quiet(c) || c.CName == "Torappu.GlobalTemp" /* a temporarily borrowed array; GetAttachedColliders sorts by memory address, so it cannot be used to match new objects */) continue; M.CompileStatic(c); if (raw.Length < c.StNeed) throw new Exception($"{c.CName} 的静态区不够长"); curStatic = c; cur = null; fixed (byte* p = raw) c.StCmp((nint)p, this); curStatic = null; }
         while (look.TryDequeue(out var o)) CmpOne(o); if (Diffs.Count == 0) Deep(); while (look.TryDequeue(out var o2)) CmpOne(o2); if (Diffs.Count == 0) bound.Clear();
     }
     public string PathOf(Obj o) => Path(o); public void Elem(int i) => elem = i;
@@ -212,7 +212,7 @@ public sealed unsafe class Heap
     }
     static string Way(UnityEngine.Transform t) { if (t is null) return "空"; string s = ""; for (int i = 0; i < 4 && t is not null; i++, t = t._parent) s = t._go?._name + "#" + t._id + "/" + s; return s; }
     string Show(object v) => v switch { null => "空", string s => "\"" + s + "\"", float f => f.ToString("R"), double f => f.ToString("R"), Torappu.FP f => (f._serializedValue / 4294967296.0).ToString("R"), Delegate d => "委托 " + d.Method.Name, _ => v.GetType().IsPrimitive || v.GetType().IsEnum ? v.ToString() : Short(v.GetType().FullName) + (addr.TryGetValue(v, out var a) ? "@" + Path(Img[a]) : "@新") };
-    // ---------- 单个值 ----------
+    // ---------- single values ----------
     public object Boxed(Type t, byte* p, byte code, NCls c)
     {
         if (code is 0x0e or 0x12 or 0x1c or 0x1d or 0x14 || c != null && c.Kind is 0 or 3 or 4 or 5 or 6 && code is 0x15 or 0x12) return Get(*(ulong*)p); if (t == null || !t.IsValueType) return null;

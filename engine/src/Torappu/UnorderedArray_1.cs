@@ -22,7 +22,7 @@ public partial class UnorderedArray<T> : IEnumerable<T>, IEnumerable
     public UnorderedArray<T>.Enumerator GetEnumerator() { return new Enumerator(m_items, count); }
     IEnumerator<T> IEnumerable<T>.GetEnumerator() { return GetEnumerator(); }
     IEnumerator IEnumerable.GetEnumerator() { return GetEnumerator(); }
-    protected UnorderedArray() { } // 占位：给子类和读快照用
+    protected UnorderedArray() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct Enumerator : IEnumerator<T>, IEnumerator, IDisposable
     {

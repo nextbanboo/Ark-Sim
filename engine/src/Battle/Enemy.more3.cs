@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class Enemy
 {
@@ -32,7 +32,7 @@ partial class Enemy
             [Rva(0xb12a80)] public override bool CheckSwitchOut(int nextState) { return !data.isPalsying||(uint)nextState<=0xe&&(0x6330>>nextState&1)!=0||nextState==0xa; }
             [Rva(0xb12fb0)] public void _PlayShaking() { m_beforePos=data.graphicTransform.localPosition;m_tween=DG.Tweening.TweenSettingsExtensions.SetLoops(DG.Tweening.TweenSettingsExtensions.SetTarget(DG.Tweening.ShortcutExtensions.DOShakePosition(data.graphicTransform,5f,SHAKE_STRENGTH,10,90f,false,true,DG.Tweening.ShakeRandomnessMode.Full),data),-1); }
             [Rva(0xb13220)] public PalsyState() {  }
-            static PalsyState() { } // .cctor 0xb131d0：静态数据从原版内存导入
+            static PalsyState() { } // .cctor 0xb131d0: static data is imported from original memory
         }
 
         public partial class FallDownState : BasicState

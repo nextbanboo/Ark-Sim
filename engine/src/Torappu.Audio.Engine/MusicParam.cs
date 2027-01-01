@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Audio.Engine;
 
 public partial struct MusicParam {
-} // 空壳：不翻译
+} // Empty shell: not translated

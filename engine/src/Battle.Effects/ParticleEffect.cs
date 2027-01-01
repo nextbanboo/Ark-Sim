@@ -118,7 +118,7 @@ public partial class ParticleEffect : Effect
     [Rva(0x12c9920)] public override void OnFinish() {
         base.OnFinish(); if (particleSystem == null) DLog.LogError(HGString.Format("particleSystem.Stop called but particleSystem is null. Use empty effect instead. name: [{0}]", name));
         for (int i = 0; i < CollectionExtensions.SafeCount(_inactiveOnFinish); i++) GameObjectUtil.SetActiveIfNecessary(_inactiveOnFinish[i].gameObject, false);
-        // 粒子本身和 ParticleEffectManager（同屏特效太多时少放几个）只管画面，不做
+        // The particles themselves and ParticleEffectManager (which spawns fewer effects when there are too many) are visual only, skipped
     }
     [Rva(0x12c8bb0)] public override void DoPlay() { base.DoPlay(); }
     [Rva(0x12c95a0)] public override void OnBeforePlay() {
@@ -140,7 +140,7 @@ public partial class ParticleEffect : Effect
     [Rva(0x12c8ad0)] public override void Awake() { base.Awake(); m_particleSystem = GetComponentInChildren<ParticleSystem>(true); }
     [Rva(0x12c9e80)] public override void OnRecycle() { base.OnRecycle(); m_restartOnNextResume = false; }
     [Rva(0x12ca440)] [Visual] public ParticleEffect() { }
-    static ParticleEffect() { } // .cctor 0x12ca3b0：静态数据从原版内存导入
+    static ParticleEffect() { } // .cctor 0x12ca3b0: static data is imported from original memory
 
     public enum RotateType
     {
@@ -168,7 +168,7 @@ public partial class ParticleEffect : Effect
         [Rva(0x552860)] [Visual] public __CheckIfAlive_d__77(int __1__state) { this.__1__state = __1__state; }
         [Rva(0x527f60)] [Visual] void IDisposable.Dispose() { }
         [Rva(0x12d84a0)] public bool MoveNext() {
-            // 原版等的是现实时间、看粒子放完没有。这里和取证用的原版引擎一样：按游戏时间等；不循环的特效第一次检查就算放完
+            // The original waits on real time and checks whether the particles finished. Here it matches the original engine used for sampling: wait on game time; non-looping effects count as finished at the first check
             switch (__1__state)
             {
                 case 0: __1__state = -1; if (__4__this._maxLifetime < 0f) break; __2__current = new WaitForSeconds(__4__this._maxLifetime); __1__state = 2; return true;
@@ -179,6 +179,6 @@ public partial class ParticleEffect : Effect
             if (__4__this.particleSystem == null) return false; __2__current = s_checkIfAliveWait; __1__state = 1; return true;
         }
         [Rva(0x12d8670)] [Visual] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __CheckIfAlive_d__77() { } // 占位：给子类和读快照用
+        protected __CheckIfAlive_d__77() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

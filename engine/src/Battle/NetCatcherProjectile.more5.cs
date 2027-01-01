@@ -31,7 +31,7 @@ partial class NetCatcherProjectile
             if(state==1||state==3)__1__state=-1;return false;
         }
         [Rva(0x97c000)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _DoLink_d__29() { } // 占位：给子类和读快照用
+        protected _DoLink_d__29() { } // Placeholder: for subclasses and for loading snapshots
     }
 }
 
@@ -83,6 +83,6 @@ partial class NetCatcherProjectile
         }
         static bool End(NetCatcherProjectile owner) { if(owner.GetEffectFollowTarget()!=null&&!owner.m_linkTarget.Lock().alive){owner.m_isFirstPart=false;owner.currentTime=owner.m_lifeTime-(FP)owner._secondPartTime;return false;}owner.StopMe();return false; }
         [Rva(0x97ccb0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoPull_d__33() { } // 占位：给子类和读快照用
+        protected __DoPull_d__33() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

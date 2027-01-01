@@ -121,8 +121,8 @@ public partial class DialogController : Scheduler.IWavePlugin
     [Rva(0xd4a790)] [Visual] public bool _WaveAfterBattle_b__97_1() { return default; }
 
     public partial class DialogControllerGameModePlugin {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial struct SignalWithSource {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

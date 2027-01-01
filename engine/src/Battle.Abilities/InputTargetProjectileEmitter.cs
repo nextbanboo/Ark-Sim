@@ -97,6 +97,6 @@ public partial class InputTargetProjectileEmitter : AbstractProjectileEmitter
         }
         [Rva(0x10a8060)] public void __m__Finally1() { throw new NoImpl(0x10a8060); }
         [Rva(0x10a7f80)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoCast_d__14() { } // 占位：给子类和读快照用
+        protected __DoCast_d__14() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

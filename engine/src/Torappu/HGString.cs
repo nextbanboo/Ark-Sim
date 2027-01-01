@@ -53,5 +53,5 @@ public partial class HGString
     [Rva(0x6a80ea0)] public static string FormatLog(string format, object arg0, object arg1, object arg2, object arg3) { throw new NoImpl(0x6a80ea0); }
     [Rva(0x6a82cf0)] public static void _CatchException(Exception e) { throw new NoImpl(0x6a82cf0); }
     [Rva(0x6a830f0)] public HGString() { throw new NoImpl(0x6a830f0); }
-    static HGString() { } // .cctor 0x6a82e90：静态数据从原版内存导入
+    static HGString() { } // .cctor 0x6a82e90: static data is imported from original memory
 }

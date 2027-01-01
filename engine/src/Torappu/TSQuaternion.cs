@@ -17,7 +17,7 @@ public partial struct TSQuaternion
     {
         [Rva(0x6a675e0)] get { throw new NoImpl(0x6a675e0); }
     }
-    static TSQuaternion() { } // .cctor 0x6a67550：静态数据从原版内存导入
+    static TSQuaternion() { } // .cctor 0x6a67550: static data is imported from original memory
     [Rva(0x445c910)] public TSQuaternion(FP x, FP y, FP z, FP w) : this() { throw new NoImpl(0x445c910); }
     [Rva(0x445c910)] public void Set(FP new_x, FP new_y, FP new_z, FP new_w) { throw new NoImpl(0x445c910); }
     [Rva(0x6a66c30)] public void SetFromToRotation(TSVector3 fromDirection, TSVector3 toDirection) { throw new NoImpl(0x6a66c30); }

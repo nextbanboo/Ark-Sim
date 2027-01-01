@@ -6,7 +6,7 @@ namespace il2 {
 IL2_API(X)
 #undef X
 HMODULE GA; static FILE* lf;
-// 日志只写文件（标准输出留给对外接口），每行前面是启动以来的毫秒数
+// The log only goes to a file (stdout is reserved for the interface); each line starts with milliseconds since startup
 void log(const char* f, ...) { static std::mutex mu; std::lock_guard<std::mutex> g(mu); static DWORD t0 = GetTickCount(); char b[8192]; va_list v; va_start(v, f); vsnprintf(b, sizeof b, f, v); va_end(v); if (!lf) lf = fopen(getenv("ARK_LOG") ? getenv("ARK_LOG") : "arksim.log", "w"); if (lf) { fprintf(lf, "%7lu %s\n", GetTickCount() - t0, b); fflush(lf); } }
 void fail(const char* f, ...) { char b[8192]; va_list v; va_start(v, f); vsnprintf(b, sizeof b, f, v); va_end(v); throw std::runtime_error(b); }
 void load(HMODULE ga) { GA = ga;

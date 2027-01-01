@@ -81,8 +81,8 @@ public sealed partial class OrderedDictionary<TKey, TValue> : IDictionary<TKey, 
     IEnumerator IEnumerable.GetEnumerator() { throw new NoImpl(0x0); }
 
     public partial class KeyCollection {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class ValueCollection {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

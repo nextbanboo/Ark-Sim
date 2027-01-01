@@ -8,5 +8,5 @@ namespace Torappu.UI;
 public partial class UIAssetLoader {
 
     public partial class Assets {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

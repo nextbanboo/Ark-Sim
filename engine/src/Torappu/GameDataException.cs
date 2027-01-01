@@ -8,5 +8,5 @@ namespace Torappu;
 public sealed partial class GameDataException : Exception
 {
     [Rva(0x1ad9870)] public GameDataException(string message) { throw new NoImpl(0x1ad9870); }
-    protected GameDataException() { } // 占位：给子类和读快照用
+    protected GameDataException() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -26,5 +26,5 @@ public partial class BattleSpineOutlineManager
     [Rva(0x1e39f30)] public void DisableOutlineByAnimator(Torappu.Battle.UnitAnimator animator) { if (animator == null || !m_options.ContainsKey(animator)) return; m_options[animator].isEnabled = false; }
     [Rva(0x1e3a950)] public BattleOutlineConfig _GetOutlineConfig() { throw new NoImpl(0x1e3a950); }
     [Rva(0x1e3acb0)] public BattleSpineOutlineManager() { throw new NoImpl(0x1e3acb0); }
-    static BattleSpineOutlineManager() { } // .cctor 0x1e3abf0：静态数据从原版内存导入
+    static BattleSpineOutlineManager() { } // .cctor 0x1e3abf0: static data is imported from original memory
 }

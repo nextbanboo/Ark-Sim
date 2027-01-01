@@ -46,7 +46,7 @@ public static partial class TweenManager
     public static int _maxPooledTweenerId;
     public static bool _despawnAllCalledFromUpdateLoopCallback;
 
-    static TweenManager() { } // .cctor 0x452bce0：静态数据从原版内存导入
+    static TweenManager() { } // .cctor 0x452bce0: static data is imported from original memory
     public static TweenerCore<T1, T2, TPlugOptions> GetTweener<T1, T2, TPlugOptions>() where TPlugOptions : struct, DG.Tweening.Plugins.Options.IPlugOptions
     {
         if (totPooledTweeners > 0)

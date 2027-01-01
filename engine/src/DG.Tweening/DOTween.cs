@@ -154,5 +154,5 @@ public partial class DOTween
         return null;
     }
     [Rva(0x52acc0)] public DOTween() { }
-    static DOTween() { } // .cctor 0x44ed5e0：静态数据从原版内存导入
+    static DOTween() { } // .cctor 0x44ed5e0: static data is imported from original memory
 }

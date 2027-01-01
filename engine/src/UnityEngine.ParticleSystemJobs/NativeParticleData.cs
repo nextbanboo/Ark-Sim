@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.ParticleSystemJobs;
 
 public partial struct NativeParticleData {
-} // 空壳：不翻译
+} // Empty shell: not translated

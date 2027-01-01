@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.ObjectPool;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class PoolManager
 {
@@ -77,6 +77,6 @@ partial class PoolManager
             return true;
         }
         [Rva(0x2acb4b0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __WaitForFixedSeconds_d__45() { } // 占位：给子类和读快照用
+        protected __WaitForFixedSeconds_d__45() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -32,7 +32,7 @@ public partial class AuraAbilityRealCheck : AuraAbility
         [Rva(0xfccdc0)] public override void OnRealEnter(Entity target) { throw new NoImpl(0xfccdc0); }
         [Rva(0xfccee0)] public override void OnRealExit(Entity target) { throw new NoImpl(0xfccee0); }
         [Rva(0xfcd170)] public void _UpdateCheckTarget() { throw new NoImpl(0xfcd170); }
-        protected TargetEnterExitRealCheckHandler() { } // 占位：给子类和读快照用
+        protected TargetEnterExitRealCheckHandler() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial struct Options
         {

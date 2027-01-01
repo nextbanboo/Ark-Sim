@@ -161,6 +161,6 @@ public partial class NetCatcherProjectile : LinkProjectile
             return true;
         }
         [Rva(0x97c2b0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _DoLink_SecondPart_d__30() { } // 占位：给子类和读快照用
+        protected _DoLink_SecondPart_d__30() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

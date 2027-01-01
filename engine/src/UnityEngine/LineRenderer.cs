@@ -43,5 +43,5 @@ public sealed partial class LineRenderer : Renderer
     [Rva(0x6ea2af0)] [Visual] public void SetPosition(int index, Vector3 position) { }
     [Rva(0x6ea29c0)] [Visual] public Vector3 GetPosition(int index) { return default; }
     [Rva(0x6ea2b40)] [Visual] public void SetPositions(Vector3[] positions) { }
-    protected LineRenderer() { } // 占位：给子类和读快照用
+    protected LineRenderer() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -40,13 +40,13 @@ public partial class BaseAssetLoader : IDisposable
     [Rva(0x6ac4bf0)] [Visual] public EditorInterface CreateEditorInterface() { return default; }
 
     public partial class AssetWrapper {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class AssetGroupRecord {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class UnloadManager {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial interface IAssets
     {
@@ -67,5 +67,5 @@ public partial class BaseAssetLoader : IDisposable
     }
 
     public partial class EditorInterface {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

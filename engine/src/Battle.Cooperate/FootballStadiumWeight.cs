@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.Cooperate;
 
 public partial class FootballStadiumWeight {
-} // 空壳：不翻译
+} // Empty shell: not translated

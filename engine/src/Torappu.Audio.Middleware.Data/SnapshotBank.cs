@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Audio.Middleware.Data;
 
 public partial class SnapshotBank {
-} // 空壳：不翻译
+} // Empty shell: not translated

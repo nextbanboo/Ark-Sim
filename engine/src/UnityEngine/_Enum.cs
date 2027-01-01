@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 namespace UnityEngine;
-/// <summary>枚举换成整数，不装箱</summary>
+/// <summary>Enum to integer without boxing</summary>
 public static class _Enum
 {
     static class Of<T> { public static readonly bool Plain = typeof(T).IsEnum && System.Enum.GetUnderlyingType(typeof(T)) == typeof(int); }

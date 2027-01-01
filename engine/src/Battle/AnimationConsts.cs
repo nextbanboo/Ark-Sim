@@ -31,5 +31,5 @@ public static partial class AnimationConsts
     public const string ON_ACTIVATE_EFFECT_EVENT = "OnActivateEffect";
     public const string ON_DEACTIVATE_EFFECT_EVENT = "OnDeactivateEffect";
 
-    static AnimationConsts() { } // .cctor 0x67f9d0：静态数据从原版内存导入
+    static AnimationConsts() { } // .cctor 0x67f9d0: static data is imported from original memory
 }

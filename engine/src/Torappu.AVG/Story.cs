@@ -37,8 +37,8 @@ public partial class Story
     [Rva(0x42c5280)] [Visual] public Story() { }
 
     public partial struct StoryParam {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial struct StoryOutPut {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

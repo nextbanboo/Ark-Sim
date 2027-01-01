@@ -71,7 +71,7 @@ public partial class Context
         snap.modifier = m_modifier._Dup(); snap.projectile = m_projectile._Dup(); snap.tile = m_tile._Dup();
         snap.mainTarget = m_mainTarget._Dup(); snap.atkInfo = m_atkInfo._Dup(); snap.mainBuff = m_mainBuff._Dup();
         return snap; }
-    /// <summary>增益跑动作那一下：BeginChangeGard、换掉增益/来源/目标/格子、TakeSnapshot 三步并成一步，各栈只压一次，压完的样子一样。同样用 ChangeGuard.Dispose 收</summary>
+    /// <summary>Running a buff action: BeginChangeGard, replacing buff/source/target/tile, and TakeSnapshot merged into one step. Each stack is pushed once and ends up in the same state. Also released with ChangeGuard.Dispose</summary>
     internal void _Enter(Buff buff, Entity source, Entity target, bool setTarget, Tile tile, bool setTile, out Snapshot snap)
     {
         snap.source = m_source._Put(source); snap.target = setTarget ? m_target._Put(target) : m_target._Dup(); snap.buff = m_buff._Put(buff);
@@ -106,7 +106,7 @@ public partial class Context
         public void Push(T obj) { base.Push(new ObjectPtr<T>(obj)); }
         public T Pop() { return Count < 1 ? null : base.Pop().Lock(); }
         public T Peek() { return Count < 1 ? null : base.Peek().Lock(); }
-        // 下面三个省掉白查的有效性：再压一份顶上的、换掉顶上的、扔掉顶上的
+        // The next three avoid redundant validity checks: push a copy of the top, replace the top, drop the top
         public T _Dup() { ObjectPtr<T> p = default; if (Count > 0) { p = base.Peek(); if (!p.isValid) p = default; } base.Push(p); return p.obj; }
         public T _Put(T v) { var p = new ObjectPtr<T>(v); base.Push(p); return p.obj != null && p.isValid ? p.obj : null; }
         public void _Swap(T v) { if (Count > 0) base.Pop(); Push(v); }

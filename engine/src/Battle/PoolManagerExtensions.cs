@@ -34,6 +34,6 @@ public static partial class PoolManagerExtensions
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x694a30)] public bool MoveNext() { switch(__1__state){case 0:__1__state=-1;__2__current=AsyncUtil.WaitForFixedSeconds(delay);__1__state=1;return true;case 1:__1__state=-1;if(!ObjectExtensions.IsDestroyedOrNull(comp)){if(comp is Torappu.ObjectPool.IReusable r)r.OnRecycle();pool.BattleOnly_RawRecycle(comp.gameObject);}break;}return false; }
         [Rva(0x694b60)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __RecycleAsync_d__3() { } // 占位：给子类和读快照用
+        protected __RecycleAsync_d__3() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

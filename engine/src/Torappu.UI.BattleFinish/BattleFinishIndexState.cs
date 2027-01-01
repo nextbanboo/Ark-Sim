@@ -8,5 +8,5 @@ namespace Torappu.UI.BattleFinish;
 public partial class BattleFinishIndexState {
 
     public partial interface IPlugin {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

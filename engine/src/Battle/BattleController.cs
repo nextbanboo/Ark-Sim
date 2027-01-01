@@ -778,7 +778,7 @@ public partial class BattleController : SingletonMonoBehaviour<BattleController>
                 tile.ClearCharacterIfExistsBeforeReplace(character);
         }
         bool ok = force || tile.CheckBuildable(data, spawnManually);
-        if (ok) spawnDetailsTracker.isSpawnOperationSucceed = true; // 参考漏了这句，机器码 0x653cc5
+        if (ok) spawnDetailsTracker.isSpawnOperationSucceed = true; // Missing from the reference; see machine code at 0x653cc5
         if (ok && tile.OnEntityWillBuild(character, direction, spawnManually))
         {
             character.BuildAt(characterCard, tile, direction);
@@ -900,7 +900,7 @@ DLog.LogError(string.Format("[SKIN] Missing fake projectile: {0} or {1}",logicKe
     }
     [Rva(0x654ff0)] public Torappu.Battle.Effects.Effect CreateEffectOn(string key, Transform parent) { throw new NoImpl(0x654ff0); }
     [Rva(0x66ad70)] public void ThrowEffect(ObjectPtr<Torappu.Battle.Effects.Effect> effect) { if(effect.isValid)effect.Lock().transform.parentInternal=factory.effectFolder; }
-    [Rva(0x6644d0)] public static void PlayAudioAtPos(string signal, string key, Vector3 worldPosition, Entity bindTo) { /* 只放声音 */ }
+    [Rva(0x6644d0)] public static void PlayAudioAtPos(string signal, string key, Vector3 worldPosition, Entity bindTo) { /* sound only */ }
     [Rva(0x673980)] public static void _PlayBattleCharFX(string signal, string key, Vector3 worldPosition, Torappu.CharWord.VoiceQuery query) { throw new NoImpl(0x673980); }
     [Rva(0x673b60)] [Visual] public void _PlayBattleFinishAudio(GameResult result) { }
     [Rva(0x669ca0)] public static CoroutineId StartBattleCoroutine(MonoBehaviour mono, IEnumerator routine) { if(!isDeterministic)return (CoroutineId)mono.StartCoroutine(routine);if(hasInstance)return (CoroutineId)instance.m_coroutineSimulator.StartCoroutine(mono,routine);DLog.LogError("[BattleController] Failed to start coroutine since BattleController is invalid.");return CoroutineId.NULL; }
@@ -1037,7 +1037,7 @@ DLog.LogError(string.Format("[SKIN] Missing fake projectile: {0} or {1}",logicKe
     [Rva(0x650cc0)] public static TargetingPoolRef<PriorityQueue<FilterUtil.WeightedTarget<Entity>>> AllocateEntityWeightQueue_DISPOSE(out PriorityQueue<FilterUtil.WeightedTarget<Entity>> result) { return s_entityWeightQueuePool.Allocate(out result); }
     [Rva(0x651350)] public static TargetingPoolRef<PriorityQueue<FilterUtil.WeightedTarget<Tile>>> AllocateTileWeightQueue_DISPOSE(out PriorityQueue<FilterUtil.WeightedTarget<Tile>> result) { return s_tileWeightQueuePool.Allocate(out result); }
     [Rva(0x674e60)] public static void _ResetTargetingPools() { throw new NoImpl(0x674e60); }
-    static BattleController() { } // .cctor 0x6765c0：静态数据从原版内存导入
+    static BattleController() { } // .cctor 0x6765c0: static data is imported from original memory
     [Rva(0x66b490)] public void _StartGame_b__400_0() { throw new NoImpl(0x66b490); }
     [Rva(0x66b850)] public void __InitRunes_b__583_0(RuneData runeData) { throw new NoImpl(0x66b850); }
     [Rva(0x66b850)] public void __InitRunes_b__583_1(RuneData runeData) { throw new NoImpl(0x66b850); }
@@ -1079,7 +1079,7 @@ DLog.LogError(string.Format("[SKIN] Missing fake projectile: {0} or {1}",logicKe
         [Rva(0x692530)] public void Tick(FP playTime) { throw new NoImpl(0x692530); }
         [Rva(0x6924a0)] public void Cancel() { throw new NoImpl(0x6924a0); }
         [Rva(0x692910)] public bool _TryExecuteOperation(BattleLogger.LogItem log, ref int indexInReadyLogsQueue) { throw new NoImpl(0x692910); }
-        protected ReplayController() { } // 占位：给子类和读快照用
+        protected ReplayController() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial struct Options
         {
@@ -1087,7 +1087,7 @@ DLog.LogError(string.Format("[SKIN] Missing fake projectile: {0} or {1}",logicKe
             public bool retryFailedLogs;
             public bool manualTrigSkill;
 
-            static Options() { } // .cctor 0x6d2760：静态数据从原版内存导入
+            static Options() { } // .cctor 0x6d2760: static data is imported from original memory
         }
     }
 
@@ -1128,7 +1128,7 @@ DLog.LogError(string.Format("[SKIN] Missing fake projectile: {0} or {1}",logicKe
                     return false;
             }
         }
-        protected PlayerOperationQueue() { } // 占位：给子类和读快照用
+        protected PlayerOperationQueue() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial struct TargetUnion
         {
@@ -1204,7 +1204,7 @@ DLog.LogError(string.Format("[SKIN] Missing fake projectile: {0} or {1}",logicKe
         public TargetingCollectionPool(Action<T> reset) { throw new NoImpl(0x0); }
         public TargetingPoolRef<T> Allocate(out T result) { if (Torappu.Config.DynamicConfig.instance.enableListPool) { result = m_pool.Get(); return new TargetingPoolRef<T> { m_pool = m_pool, m_collection = result }; } result = new T(); return default; }
         public void Reset() { throw new NoImpl(0x0); }
-        protected TargetingCollectionPool() { } // 占位：给子类和读快照用
+        protected TargetingCollectionPool() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial struct TargetingPoolRef<T> : IDisposable where T : class, new()
@@ -1225,7 +1225,7 @@ DLog.LogError(string.Format("[SKIN] Missing fake projectile: {0} or {1}",logicKe
         public static Comparison<PlayerSide> __9__607_0;
         public static Comparison<BattlePlayerData> __9__609_0;
 
-        static __c() { } // .cctor 0x6d3d50：静态数据从原版内存导入
+        static __c() { } // .cctor 0x6d3d50: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0x6d37f0)] public int _MarkAllPlayerActive_b__323_0(PlayerSide a, PlayerSide b) { throw new NoImpl(0x6d37f0); }
         [Rva(0x6d37f0)] public int _MarkPlayerActive_b__324_0(PlayerSide a, PlayerSide b) { throw new NoImpl(0x6d37f0); }

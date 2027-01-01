@@ -73,7 +73,7 @@ public partial class ProjectileEffect : Effect
     [Rva(0x12eb580)] public override void OnRecycle() { base.OnRecycle(); ClearTrailRenderers(); for (int i = 0; i < CollectionExtensions.SafeCount(_inactiveOnHit); i++) if (_inactiveOnHit[i] != null) GameObjectUtil.SetActiveIfNecessary(_inactiveOnHit[i].gameObject, false); }
     [Rva(0x12eaba0)] public override void DoPlay() { base.DoPlay(); }
     [Rva(0x12ead10)] public override void OnBeforePlay() {
-        base.OnBeforePlay(); // 中间几段转角度的只管画面，不做
+        base.OnBeforePlay(); // The steps in between that rotate things are visual only, skipped
         for (int i = 0; i < _inactiveOnFinish.Length; i++) if (_inactiveOnFinish[i] != null) GameObjectUtil.SetActiveIfNecessary(_inactiveOnFinish[i].gameObject, true);
         for (int i = 0; i < CollectionExtensions.SafeCount(_inactiveOnHit); i++) if (_inactiveOnHit[i] != null) GameObjectUtil.SetActiveIfNecessary(_inactiveOnHit[i].gameObject, true);
         ClearTrailRenderers();

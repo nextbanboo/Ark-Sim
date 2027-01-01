@@ -117,6 +117,6 @@ public partial class RangedAttack : AbstractBasicAttack, IOnPrefabUpdated
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xf9ca80)] public bool MoveNext() { var a=__4__this; switch(__1__state){case 0:__1__state=-1;if(!a.waitForProjectileInvalid){__2__current=new EasyToStartAbility._OnWaitForPostDelay_d__21(0){__4__this=a};__1__state=1;}else{__2__current=AsyncUtil.WaitWhileForFixedSeconds(a._CheckProjectileValid,Consts.LARGE_TIME);__1__state=2;}return true;case 2:__1__state=-1;a.m_projectiles.Clear();if(a._fireAttackFinishWhenProjectileInvalid)a.owner.eventPool.Emit(Entity.Event.ON_ATTACK_FINISHED_EVENT,a);FP remaining=a.m_cachedDuration-(BattleController.fixedPlayTime-a.m_realStartTime);if(a._waitForAnimEndWhenProjectileInvalid){__2__current=a.WaitForNextEvent(Entity.Event.ON_ABILITY_ANIM_END_EVENT,TSMath.Max(remaining,(FP)a._minPostDelayWhenProjectileInvalid));__1__state=3;return true;}if(MathUtil.GT(remaining,(FP)0)){__2__current=AsyncUtil.WaitForFixedSeconds(remaining);__1__state=4;return true;}return false;case 1:case 3:case 4:__1__state=-1;return false;default:return false;} }
         [Rva(0xf9ce50)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPostDelay_d__51() { } // 占位：给子类和读快照用
+        protected _OnWaitForPostDelay_d__51() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

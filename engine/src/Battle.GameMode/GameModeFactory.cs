@@ -334,8 +334,8 @@ public static partial class GameModeFactory
         [Rva(0xc9b410)] public bool CheckContainsEnemy(string enemyId) { throw new NoImpl(0xc9b410); }
         [Rva(0xca2030)] public void ResetTargetEnemies(string enemyId) { throw new NoImpl(0xca2030); }
         [Rva(0xc9b750)] public bool CheckPlayerDead(PlayerSide side) { throw new NoImpl(0xc9b750); }
-        static CooperateGameMode() { } // .cctor 0xca7140：静态数据从原版内存导入
-        protected CooperateGameMode() { } // 占位：给子类和读快照用
+        static CooperateGameMode() { } // .cctor 0xca7140: static data is imported from original memory
+        protected CooperateGameMode() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial class CooperateFootballModeManager : CooperateSubMode
         {
@@ -641,7 +641,7 @@ public static partial class GameModeFactory
             [Rva(0xcdc950)] public void _LogWaterForceData(int level) { throw new NoImpl(0xcdc950); }
             [Rva(0xcdac40)] public override void OnModeDestroy() { throw new NoImpl(0xcdac40); }
             [Rva(0xcdccd0)] public CooperateSailBoatModeManager() { throw new NoImpl(0xcdccd0); }
-            static CooperateSailBoatModeManager() { } // .cctor 0xcdcc20：静态数据从原版内存导入
+            static CooperateSailBoatModeManager() { } // .cctor 0xcdcc20: static data is imported from original memory
 
             public partial struct BoatSize
             {
@@ -723,7 +723,7 @@ public static partial class GameModeFactory
             [Rva(0xcd3730)] public static float _WrapAxis(float v, float c, float half) { throw new NoImpl(0xcd3730); }
             [Rva(0xcd2970)] public void OnModeDestroy() { throw new NoImpl(0xcd2970); }
             [Rva(0xcd38c0)] public CooperateBoatItemsController() { throw new NoImpl(0xcd38c0); }
-            static CooperateBoatItemsController() { } // .cctor 0xcd3810：静态数据从原版内存导入
+            static CooperateBoatItemsController() { } // .cctor 0xcd3810: static data is imported from original memory
 
             public partial class UnderWaterItem
             {
@@ -795,7 +795,7 @@ public static partial class GameModeFactory
             [Rva(0xccf110)] public void _LogBoatTouchBound() { throw new NoImpl(0xccf110); }
             [Rva(0xcce420)] public void OnModeDestroy() { throw new NoImpl(0xcce420); }
             [Rva(0xcd0020)] public BoatMoveController() { throw new NoImpl(0xcd0020); }
-            static BoatMoveController() { } // .cctor 0xccffb0：静态数据从原版内存导入
+            static BoatMoveController() { } // .cctor 0xccffb0: static data is imported from original memory
         }
     }
 
@@ -1001,7 +1001,7 @@ public static partial class GameModeFactory
         [Rva(0xce7ec0)] public virtual void OnPredefinedCharacterLocated(Character character) { }
         [Rva(0xce6ac0)] public virtual PlayerSide GetPlayerSideOnMap(Entity target, Tile locateTile) { return (PlayerSide)target.mapLayer; }
         [Rva(0xce8dc0)] public DefaultGameMode(ref GameModeMeta meta) { throw new NoImpl(0xce8dc0); }
-        protected DefaultGameMode() { } // 占位：给子类和读快照用
+        protected DefaultGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class SandboxGameMode : DefaultGameMode, IViewRangeFogCtrl, ISandboxGameMode
@@ -1147,7 +1147,7 @@ public static partial class GameModeFactory
         [Rva(0xd28a60)] public bool CheckHasResource(Entity target, bool checkIsFull) { throw new NoImpl(0xd28a60); }
         [Rva(0xd28960)] public bool CheckHasFoodBuff(Entity target) { throw new NoImpl(0xd28960); }
         [Rva(0xd2b210)] public int _SortDeck_b__73_0(Deck.Card lhs, Deck.Card rhs) { throw new NoImpl(0xd2b210); }
-        protected SandboxGameMode() { } // 占位：给子类和读快照用
+        protected SandboxGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class SandboxV3BuildGameMode : DefaultGameMode
@@ -1219,7 +1219,7 @@ public static partial class GameModeFactory
         [Rva(0xd2cda0)] public void Reset() { throw new NoImpl(0xd2cda0); }
         [Rva(0xd2c470)] public override bool CheckRenderInvisible(Entity entity, BattleRenderInvisibleMask mask) { throw new NoImpl(0xd2c470); }
         [Rva(0xd2d200)] public int _SortDeck_b__30_0(Deck.Card lhs, Deck.Card rhs) { throw new NoImpl(0xd2d200); }
-        protected SandboxV3BuildGameMode() { } // 占位：给子类和读快照用
+        protected SandboxV3BuildGameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class SandboxV3GameMode : DefaultGameMode, IGameMode, ISandboxGameMode
@@ -1311,6 +1311,6 @@ public static partial class GameModeFactory
         [Rva(0xd2e050)] public bool CheckHasResource(Entity entity, bool checkIsFull) { throw new NoImpl(0xd2e050); }
         [Rva(0xd2df90)] public bool CheckHasFoodBuff(Entity target) { throw new NoImpl(0xd2df90); }
         [Rva(0xd300b0)] public int _SortDeck_b__51_0(Deck.Card lhs, Deck.Card rhs) { throw new NoImpl(0xd300b0); }
-        protected SandboxV3GameMode() { } // 占位：给子类和读快照用
+        protected SandboxV3GameMode() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

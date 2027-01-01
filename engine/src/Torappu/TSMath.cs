@@ -38,5 +38,5 @@ public sealed partial class TSMath
     [Rva(0x6a5dd20)] public static FP Lerp(FP value1, FP value2, FP amount) { return value1 + (value2-value1)*amount; }
     [Rva(0x6a5dff0)] public static FP SmoothStep(FP value1, FP value2, FP amount) { throw new NoImpl(0x6a5dff0); }
     [Rva(0x52acc0)] public TSMath() { }
-    static TSMath() { } // .cctor 0x6a5e150：静态数据从原版内存导入
+    static TSMath() { } // .cctor 0x6a5e150: static data is imported from original memory
 }

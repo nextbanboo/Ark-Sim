@@ -497,7 +497,7 @@ public abstract partial class Unit : Entity, IEffectSource, IProjectileSource, I
         [Rva(0xb3c8a0)] public RangeIdHitRangeProvider(ObjectPtr<Unit> owner) { m_owner = owner; }
         [Rva(0xb3c530)] public bool IsInHitRange(HitRangeOption option) { var owner=m_owner.Lock();if(owner==null)return true;var id=owner.hitRangeId;if(string.IsNullOrEmpty(id))return true;if(!RangeDB.instance.TryGetValue(id,out var r)){DLog.LogError(string.Format("HitRangeId [{0}] not found",id));return true;}return r.grids.Contains(GridPosition.RotateVector(option.pos-owner.gridPosition,owner.direction,r.direction)); }
         [Rva(0xb3c810)] public bool IsTargetIn(HitRangeOption option) { return true; }
-        protected RangeIdHitRangeProvider() { } // 占位：给子类和读快照用
+        protected RangeIdHitRangeProvider() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __c__DisplayClass293_0

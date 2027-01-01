@@ -26,7 +26,7 @@ public partial class SkeletonJson
     [Rva(0x6450f70)] public static bool GetBoolean(Dictionary<string, object> map, string name, bool defaultValue) { throw new NoImpl(0x6450f70); }
     [Rva(0x6451610)] public static string GetString(Dictionary<string, object> map, string name, string defaultValue) { throw new NoImpl(0x6451610); }
     [Rva(0x645b3e0)] public static float ToColor(string hexString, int colorIndex, int expectedLength) { throw new NoImpl(0x645b3e0); }
-    protected SkeletonJson() { } // 占位：给子类和读快照用
+    protected SkeletonJson() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial class LinkedMesh
     {
@@ -37,6 +37,6 @@ public partial class SkeletonJson
         public bool inheritDeform;
 
         [Rva(0x644c910)] public LinkedMesh(MeshAttachment mesh, string skin, int slotIndex, string parent, bool inheritDeform) { throw new NoImpl(0x644c910); }
-        protected LinkedMesh() { } // 占位：给子类和读快照用
+        protected LinkedMesh() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

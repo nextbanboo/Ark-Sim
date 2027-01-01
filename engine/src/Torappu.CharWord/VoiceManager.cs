@@ -8,5 +8,5 @@ namespace Torappu.CharWord;
 public partial class VoiceManager {
 
     public partial struct PlayResult {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

@@ -25,7 +25,7 @@ public partial class EventParams : ParamBlackboard
         public static __c __9;
         public static Action<EventParams> __9__2_0;
 
-        static __c() { } // .cctor 0xd6aa90：静态数据从原版内存导入
+        static __c() { } // .cctor 0xd6aa90: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0xd6a690)] public void _get_scopeReusableStack_b__2_0(EventParams item) { if(item!=null)BattleController.instance.levelScriptManager.m_eventParamsPool.Recycle(item); }
     }

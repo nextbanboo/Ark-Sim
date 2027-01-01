@@ -27,5 +27,5 @@ public partial class CharWordData : ICharWordData
     [Rva(0x5222c0)] public string GetVoiceId() { return voiceId; }
     [Rva(0xb7e9c0)] public string GetVoiceAsset() { return voiceAsset; }
     [Rva(0x24668d0)] public CharWordData() { throw new NoImpl(0x24668d0); }
-    static CharWordData() { } // .cctor 0x24666a0：静态数据从原版内存导入
+    static CharWordData() { } // .cctor 0x24666a0: static data is imported from original memory
 }

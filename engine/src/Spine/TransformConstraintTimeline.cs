@@ -37,5 +37,5 @@ public partial class TransformConstraintTimeline : CurveTimeline
     [Rva(0x6437740)] public TransformConstraintTimeline(int frameCount) { throw new NoImpl(0x6437740); }
     [Rva(0x642fd70)] public void SetFrame(int frameIndex, float time, float rotateMix, float translateMix, float scaleMix, float shearMix) { throw new NoImpl(0x642fd70); }
     [Rva(0x6437320)] public override void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x6437320); }
-    protected TransformConstraintTimeline() { } // 占位：给子类和读快照用
+    protected TransformConstraintTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -8,5 +8,5 @@ namespace Torappu.Setting;
 public partial class SettingConstVars {
 
     public enum SettingType {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

@@ -29,5 +29,5 @@ public partial class SpData
     [Rva(0x257ba60)] public static SpData CreateFrom(LevelData.EnemyData.ESpData eSpData, Blackboard blackboard) { throw new NoImpl(0x257ba60); }
     [Rva(0x257bc10)] public SpData Duplicate() { throw new NoImpl(0x257bc10); }
     [Rva(0x257c090)] public SpData() { throw new NoImpl(0x257c090); }
-    static SpData() { } // .cctor 0x257c010：静态数据从原版内存导入
+    static SpData() { } // .cctor 0x257c010: static data is imported from original memory
 }

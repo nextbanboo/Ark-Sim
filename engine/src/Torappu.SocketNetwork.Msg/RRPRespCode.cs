@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.SocketNetwork.Msg;
 
 public enum RRPRespCode {
-} // 空壳：不翻译
+} // Empty shell: not translated

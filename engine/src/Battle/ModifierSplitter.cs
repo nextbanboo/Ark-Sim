@@ -19,7 +19,7 @@ public abstract partial class ModifierSplitter
     public abstract void OnBeforeApply(KeyValuePair<Modifier, Torappu.Battle.Action.Nodes.ApplyModifier> pair);
     public abstract void OnAfterApply();
     public abstract KeyValuePair<Modifier, Torappu.Battle.Action.Nodes.ApplyModifier> CreateModifierPair(ref Modifier modifier);
-    protected ModifierSplitter() { } // 占位：给子类和读快照用
+    protected ModifierSplitter() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct Options
     {

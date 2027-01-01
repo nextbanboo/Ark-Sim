@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngineInternal;
 
 public enum LightmapType {
-} // 空壳：不翻译
+} // Empty shell: not translated

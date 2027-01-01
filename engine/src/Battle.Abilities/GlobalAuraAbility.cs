@@ -110,7 +110,7 @@ public partial class GlobalAuraAbility : AbilityStandard, IAuraAbilityControl
     }
     [Rva(0xfdc980)] public void _OnMapLayerChanged(object arg) { throw new NoImpl(0xfdc980); }
     [Rva(0xfdc8c0)] public void _OnDisappearChanged(object arg) { throw new NoImpl(0xfdc8c0); }
-    /// <summary>在不在 m_targetMap 里。键是结构体，字典每比一次都要装箱，所以先按引用扫一遍键</summary>
+    /// <summary>Whether it is in m_targetMap. The key is a struct and the dictionary boxes on every comparison, so scan the keys by reference first</summary>
     bool _Holds(Entity target) { if (m_targetMap.Count == 0) return false; ObjectPtr<Entity> p = target; foreach (var k in m_targetMap.Keys) if (ReferenceEquals(k.obj, target) && k == p) return true; return m_targetMap.ContainsKey(p); }
     [Rva(0xfda480)] public virtual bool DealTarget(Entity target) { if(target==null||!target.alive||_Holds(target)||!VerityTarget(target)||(_selfOption==AuraAbility.SelfOption.EXCLUDE&&target==owner))return false;var ids=new List<uint>();target.AddBuffsToIdList(ids,_buffs,owner,this,blackboard,null,null);m_targetMap.Add(target,ids);m_targetList.Add(target);return true; }
     [Rva(0xfdcf80)] public void _OnUnitBornOrRallyPointReborn(object arg) {

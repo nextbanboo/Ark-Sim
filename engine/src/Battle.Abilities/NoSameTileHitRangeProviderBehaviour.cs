@@ -24,6 +24,6 @@ public partial class NoSameTileHitRangeProviderBehaviour : AbilityStandard.Behav
         [Rva(0x1089870)] public NoSameTileHitRangeProvider(NoSameTileHitRangeProviderBehaviour behaviour) { throw new NoImpl(0x1089870); }
         [Rva(0x1089550)] public bool IsInHitRange(Entity.HitRangeOption option) { throw new NoImpl(0x1089550); }
         [Rva(0x10897e0)] public bool IsTargetIn(Entity.HitRangeOption option) { throw new NoImpl(0x10897e0); }
-        protected NoSameTileHitRangeProvider() { } // 占位：给子类和读快照用
+        protected NoSameTileHitRangeProvider() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

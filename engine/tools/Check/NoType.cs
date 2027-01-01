@@ -1,4 +1,4 @@
-// 骨架里没有的类型，拿来当字典的键时要占住位置，不能丢
+// Types missing from the skeleton still need a slot when used as dictionary keys, so they must not be dropped
 using System.Reflection;
 namespace Check;
 public sealed class NoType : TypeDelegator

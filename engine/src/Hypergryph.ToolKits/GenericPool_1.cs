@@ -14,8 +14,8 @@ public static partial class GenericPool<T> where T : class, new()
     public static T Get() { return _Pool().Get() as T; }
     public static void Release(T obj) { _Pool().Release(obj); }
     public static int InactiveObjectCount() { throw new NoImpl(0x0); }
-    static GenericPool() { } // .cctor 0x4c0d030：静态数据从原版内存导入
-    // 原版快照那一刻还没用过的池子，内存里没有，第一次用时照静态构造函数造一个
+    static GenericPool() { } // .cctor 0x4c0d030: static data is imported from original memory
+    // Pools that the original had not used at snapshot time are not in memory; create them on first use, as the static constructor does
     static ObjectPool _Pool() { return s_Pool ??= new ObjectPool(new Func<object>((__c.__9 ??= new __c()).__cctor_b__6_0), 0, null, null); }
 
     public partial struct Ref : IDisposable

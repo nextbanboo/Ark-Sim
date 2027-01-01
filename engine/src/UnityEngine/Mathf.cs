@@ -77,5 +77,5 @@ public partial struct Mathf
     [Rva(0x6ebf770)] public static bool LineIntersection(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4, ref Vector2 result) { throw new NoImpl(0x6ebf770); }
     [Rva(0x6ebf860)] public static bool LineSegmentIntersection(Vector2 p1, Vector2 p2, Vector2 p3, Vector2 p4, ref Vector2 result) { throw new NoImpl(0x6ebf860); }
     [Rva(0x6ebffe0)] public static long RandomToLong(System.Random r) { throw new NoImpl(0x6ebffe0); }
-    static Mathf() { } // .cctor 0x6ec0620：静态数据从原版内存导入
+    static Mathf() { } // .cctor 0x6ec0620: static data is imported from original memory
 }

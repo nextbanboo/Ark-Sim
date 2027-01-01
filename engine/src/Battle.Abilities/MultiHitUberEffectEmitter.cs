@@ -21,7 +21,7 @@ public partial class MultiHitUberEffectEmitter : UberEffectEmitter
     [Rva(0x1076b70)] [Visual] public override void Init(AbilityStandard ability) { }
     [Rva(0x10777b0)] [Visual] public override void OnCastStart() { }
     [Rva(0x1076eb0)] [Visual] public override void OnCastFinish(Ability.FinishReason reason) { }
-    // 特效不做；随机挑特效那一步会用掉一个战斗随机数，要照着用
+    // Effects are skipped. Picking a random effect consumes one battle random number, so that must still happen
     [Rva(0x1077210)] public override void OnCastOnTarget(Entity target)
     {
         if (!BattleController.instance.gameMode.CheckRenderInvisible(target, (BattleRenderInvisibleMask)2)) return;

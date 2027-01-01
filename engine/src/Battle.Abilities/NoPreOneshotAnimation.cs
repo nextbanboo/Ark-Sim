@@ -40,6 +40,6 @@ public partial class NoPreOneshotAnimation : AbilityStandard.Behaviour
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x10595f0)] public bool MoveNext() { var b=__4__this;if(__1__state==0){__1__state=-1;__2__current=AsyncUtil.WaitForFixedSeconds(b.owner.PlayAnimation(b.m_anim,true,b.playbackSpeed,false));__1__state=1;return true;}if(__1__state!=1)return false;__1__state=-1;if(!string.IsNullOrEmpty(b._endAnim))b.owner.PlayAnimation(b._endAnim,false,b.playbackSpeed,false);return false; }
         [Rva(0x1059780)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _DoPlayAnimation_d__10() { } // 占位：给子类和读快照用
+        protected _DoPlayAnimation_d__10() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

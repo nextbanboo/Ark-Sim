@@ -21,8 +21,8 @@ public partial class SendMouseEvents
     [Rva(0x6f2dd40)] [Visual] public static void SetMouseMoved() { }
     [Rva(0x6f2c860)] [Visual] public static void DoSendMouseEvents(int skipRTCameras) { }
     [Rva(0x6f2d3a0)] [Visual] public static void SendEvents(int i, HitInfo hit) { }
-    static SendMouseEvents() { } // .cctor 0x6f2e000：静态数据从原版内存导入
-    protected SendMouseEvents() { } // 占位：给子类和读快照用
+    static SendMouseEvents() { } // .cctor 0x6f2e000: static data is imported from original memory
+    protected SendMouseEvents() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct HitInfo
     {

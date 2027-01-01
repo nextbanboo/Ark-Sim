@@ -23,5 +23,5 @@ public partial struct PtrObjRef<T> : IEquatable<PtrObjRef<T>> where T : class, I
     public override int GetHashCode() { return unchecked((int)instanceUid); }
     public static bool operator ==(PtrObjRef<T> left, PtrObjRef<T> right) { return left.Equals(right); }
     public static bool operator !=(PtrObjRef<T> left, PtrObjRef<T> right) { return !(left == right); }
-    static PtrObjRef() { } // .cctor 0x0：静态数据从原版内存导入
+    static PtrObjRef() { } // .cctor 0x0: static data is imported from original memory
 }

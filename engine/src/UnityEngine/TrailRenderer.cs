@@ -32,5 +32,5 @@ public sealed partial class TrailRenderer : Renderer
         [Rva(0x6ebaf40)] [Visual] set { }
     }
     [Rva(0x6ebad60)] [Visual] public void Clear() { }
-    protected TrailRenderer() { } // 占位：给子类和读快照用
+    protected TrailRenderer() { } // Placeholder: for subclasses and for loading snapshots
 }

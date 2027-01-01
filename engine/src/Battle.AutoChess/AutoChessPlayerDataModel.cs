@@ -8,5 +8,5 @@ namespace Torappu.Battle.AutoChess;
 public partial class AutoChessPlayerDataModel {
 
     public partial class ScenePlayerData {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

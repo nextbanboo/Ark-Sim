@@ -47,13 +47,13 @@ public partial class AutoChessCameraPlugin : CameraController.Plugin
     [Rva(0xc4ebe0)] public bool _NeedPlayerIndexOffset(PositionType pos) { throw new NoImpl(0xc4ebe0); }
     [Rva(0xc4e0d0)] public int _GetPositionAreaCode(PositionType pos) { throw new NoImpl(0xc4e0d0); }
     [Rva(0xc50310)] public AutoChessCameraPlugin() { throw new NoImpl(0xc50310); }
-    static AutoChessCameraPlugin() { } // .cctor 0xc50270：静态数据从原版内存导入
+    static AutoChessCameraPlugin() { } // .cctor 0xc50270: static data is imported from original memory
 
     public enum PositionType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial struct Param {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class CameraSettings
     {

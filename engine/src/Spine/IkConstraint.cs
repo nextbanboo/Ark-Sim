@@ -66,5 +66,5 @@ public partial class IkConstraint : IUpdatable
     [Rva(0x3fcf850)] public override string ToString() { throw new NoImpl(0x3fcf850); }
     [Rva(0x643ab80)] public static void Apply(Bone bone, float targetX, float targetY, bool compress, bool stretch, bool uniform, float alpha) { throw new NoImpl(0x643ab80); }
     [Rva(0x643b0c0)] public static void Apply(Bone parent, Bone child, float targetX, float targetY, int bendDir, bool stretch, float softness, float alpha) { throw new NoImpl(0x643b0c0); }
-    protected IkConstraint() { } // 占位：给子类和读快照用
+    protected IkConstraint() { } // Placeholder: for subclasses and for loading snapshots
 }

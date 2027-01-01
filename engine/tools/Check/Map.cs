@@ -1,10 +1,10 @@
-// 原版类型 → C# 类型；每个类的字段铺平成"叶子"，再现场生成填写和比较的代码
+// Original type to C# type. Flatten each class into "leaves", then generate code to fill and compare them
 using System.Reflection; using System.Reflection.Emit; using System.Runtime.CompilerServices; using System.Text;
 namespace Check;
 
 public unsafe delegate void Fill(object o, byte* raw, Heap h); public unsafe delegate void Cmp(object o, byte* raw, Heap h);
 public unsafe delegate void SFill(ref byte o, byte* raw, Heap h); public unsafe delegate void SCmp(ref byte o, byte* raw, Heap h);
-public sealed class Leaf { public FieldInfo[] Path; public int Off, Size, Kind; public NCls Cls; public string Name; } // Kind：0 数字（按大小搬） 1 引用 2 没用 3 委托或引用但类型没收
+public sealed class Leaf { public FieldInfo[] Path; public int Off, Size, Kind; public NCls Cls; public string Name; } // Kind: 0 number (copied by size), 1 reference, 2 unused, 3 delegate or reference whose type was not captured
 public sealed class Leaves { public List<Leaf> L = new(); public List<string> Skipped = new(); }
 public sealed class Map
 {
@@ -23,7 +23,7 @@ public sealed class Map
     static string Dotted(Type t) { var s = t.Name.Split('`')[0]; for (var o = t.DeclaringType; o != null; o = o.DeclaringType) s = o.Name.Split('`')[0] + "." + s; for (; t.DeclaringType != null; t = t.DeclaringType) { } return string.IsNullOrEmpty(t.Namespace) ? s : t.Namespace + "." + s; }
     public static string San(string s) { var b = new StringBuilder(s.Length); foreach (char c in s) b.Append(char.IsAsciiLetterOrDigit(c) || c == '_' ? c : '_'); return b.ToString(); }
     static string SanDots(string s) { var b = new StringBuilder(s.Length); foreach (char c in s) b.Append(char.IsAsciiLetterOrDigit(c) || c is '_' or '.' ? c : '_'); return b.ToString(); }
-    /// <summary>il2cpp 的类型写法（点分全名、尖括号泛型）→ C# 类型；骨架里没有的返回 null</summary>
+    /// <summary>il2cpp type notation (dotted full name, generics in angle brackets) to C# type; null when missing from the skeleton</summary>
     public Type ByName(string n)
     {
         if (byName.TryGetValue(n, out var t)) return t; byName[n] = null; t = Resolve(n); byName[n] = t; return t;
@@ -47,15 +47,15 @@ public sealed class Map
         if (c.CName.StartsWith("System.Collections.Generic.") && c.CName.Contains('+')) return c.T = Inner(c);
         return c.T = ByName(c.Name);
     }
-    Type Inner(NCls c) // Dictionary`2+Entry 这类：参数跟外层一样
+    Type Inner(NCls c) // Cases like Dictionary`2+Entry: same arguments as the outer type
     {
         var p = c.CName["System.Collections.Generic.".Length..].Split('+'); if (!Sys.TryGetValue(p[0], out var o)) return null; int i = Open(c.Name); if (i < 0) return null; var a = Split(c.Name[(i + 1)..^1]).Select(ByName).ToArray(); if (a.Any(x => x == null)) return null; var t = o.GetNestedType(p[1], Own); return t?.MakeGenericType(a);
     }
-    /// <summary>最近的、骨架里有的父类</summary>
+    /// <summary>Nearest base class that exists in the skeleton</summary>
     public Type Nearest(NCls c) { for (; c != null; c = c.Parent == 0 ? null : g.Classes[(int)c.Parent]) { var t = Clr(c); if (t != null && t != typeof(object) && t != typeof(ValueType)) return t; } return typeof(object); }
     public FieldInfo Field(NCls c, NFld f, bool st = false)
     {
-        var d = Clr(f.Decl == 0 ? c : g.Classes[(int)f.Decl]); if (d == null) return null; var me = Clr(c); if (!st && me != null && !d.IsAssignableFrom(me)) { Odd($"{me} 在原版里是 {d} 的子类，骨架里不是"); return null; } /* 不是父子关系还照着父类的位置写，会写坏内存 */ return d.GetField(f.Name, Own) ?? d.GetField(San(f.Name), Own);
+        var d = Clr(f.Decl == 0 ? c : g.Classes[(int)f.Decl]); if (d == null) return null; var me = Clr(c); if (!st && me != null && !d.IsAssignableFrom(me)) { Odd($"{me} 在原版里是 {d} 的子类，骨架里不是"); return null; } /* writing at the base class layout without an actual inheritance relation would corrupt memory */ return d.GetField(f.Name, Own) ?? d.GetField(San(f.Name), Own);
     }
     public Leaves Of(NCls c, bool st)
     {
@@ -64,7 +64,7 @@ public sealed class Map
     static int Prim(int c) => c switch { 2 or 4 or 5 => 1, 3 or 6 or 7 => 2, 8 or 9 or 12 => 4, 10 or 11 or 13 or 0x18 or 0x19 => 8, _ => 0 };
     void Add(Leaves r, NCls c, NFld f, List<FieldInfo> path, int off, string pre, bool st = false)
     {
-        var name = pre + Nice(f.Name); if (f.Name is "_version" or "version" or "m_version" && (f.Decl == 0 ? c : g.Classes[(int)f.Decl]).CName.StartsWith("System.Collections.Generic.")) return; /* 版本号只用来发现边遍历边改，两边基础库的加法不一样 */ var fi = Field(c, f, st); if (fi == null || fi.IsLiteral) { r.Skipped.Add(name); return; }
+        var name = pre + Nice(f.Name); if (f.Name is "_version" or "version" or "m_version" && (f.Decl == 0 ? c : g.Classes[(int)f.Decl]).CName.StartsWith("System.Collections.Generic.")) return; /* the version number only detects modification during iteration, and the two base libraries increment it differently */ var fi = Field(c, f, st); if (fi == null || fi.IsLiteral) { r.Skipped.Add(name); return; }
         var p = new List<FieldInfo>(path) { fi }; int at = off + f.Off; int z = Prim(f.Code); var t = f.Type == 0 ? null : g.Classes[(int)f.Type]; if (t == null && f.Type != 0) throw new Exception($"{c.CName}.{f.Name} 的类型 {f.Type} 不在文件里（共 {g.Classes.Count}）");
         if (z > 0) { r.L.Add(new Leaf { Path = p.ToArray(), Off = at, Size = z, Kind = Math.Min(z, SizeOf(fi.FieldType)) == z && !HasRefs(fi.FieldType) ? 0 : 9, Name = name }); if (HasRefs(fi.FieldType)) Odd($"{c.CName}.{f.Name} 原版是数字，骨架里是 {fi.FieldType}"); return; }
         if (f.Code is 0x11 or 0x15 && t.Kind is 1 or 2 && t.Kind != 0)
@@ -77,13 +77,13 @@ public sealed class Map
     }
     public static string Nice(string n) => n.EndsWith(">k__BackingField") ? n[1..n.IndexOf('>')] : n;
     static readonly MethodInfo RefM = typeof(RuntimeHelpers).GetMethod("IsReferenceOrContainsReferences"); static readonly Dictionary<Type, bool> hasRefs = new();
-    /// <summary>里面有没有引用：有引用的东西绝不能整块照抄原版内存，那里面是原版的地址</summary>
+    /// <summary>Whether it contains references: anything with references must never be block-copied from original memory, because those are original addresses</summary>
     public static bool HasRefs(Type t) { if (!t.IsValueType) return true; if (!hasRefs.TryGetValue(t, out bool b)) hasRefs[t] = b = (bool)RefM.MakeGenericMethod(t).Invoke(null, null); return b; }
     static readonly HashSet<string> odd = new(); public static void Odd(string s) { if (Environment.GetEnvironmentVariable("CHECK_LOST") != null && odd.Add(s)) Console.WriteLine("和骨架对不上：" + s); }
     static readonly MethodInfo SizeM = typeof(Unsafe).GetMethod("SizeOf"); static readonly Dictionary<Type, int> sizes = new();
     public static int SizeOf(Type t) { if (!t.IsValueType) return 8; if (!sizes.TryGetValue(t, out int n)) sizes[t] = n = (int)SizeM.MakeGenericMethod(t).Invoke(null, null); return n; }
 
-    // ---------- 生成代码 ----------
+    // ---------- generating code ----------
     static readonly MethodInfo HGet = typeof(Heap).GetMethod("Ref"), HSame = typeof(Heap).GetMethod("Same"), HBad = typeof(Heap).GetMethod("Bad");
     static void Load(ILGenerator il, Leaf l, bool st, bool value)
     {

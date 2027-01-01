@@ -47,7 +47,7 @@ public sealed partial class Rigidbody2D : Component
     [Rva(0x6f3ae90)] public void Sleep() { _Need(0x6f3ae90); _asleep = true; _velocity = default; _angular = 0f; }
     [Rva(0x6f3aed0)] public void WakeUp() { _Need(0x6f3aed0); _asleep = false; }
     [Rva(0x6f3ad20)] public void AddForce(Vector2 force, ForceMode2D mode)
-    { // 引擎里 0xb61440
+    { // 0xb61440 in the engine
         _Need(0x6f3ad20); if (_type != 0 || !_go._inHierarchy || !_simulated) return; _asleep = false;
         if (mode == ForceMode2D.Force) _force = new Vector2(force.x + _force.x, force.y + _force.y);
         else { float inv = 1f / _mass; _velocity = new Vector2(force.x * inv + _velocity.x, force.y * inv + _velocity.y); }

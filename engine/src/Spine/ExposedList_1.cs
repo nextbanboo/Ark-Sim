@@ -111,7 +111,7 @@ public partial class ExposedList<T> : IEnumerable<T>, IEnumerable
     public bool TrueForAll(Predicate<T> match) { throw new NoImpl(0x0); }
     IEnumerator<T> IEnumerable<T>.GetEnumerator() { throw new NoImpl(0x0); }
     IEnumerator IEnumerable.GetEnumerator() { throw new NoImpl(0x0); }
-    static ExposedList() { } // .cctor 0x0：静态数据从原版内存导入
+    static ExposedList() { } // .cctor 0x0: static data is imported from original memory
 
     public partial struct Enumerator : IEnumerator<T>, IEnumerator, IDisposable
     {

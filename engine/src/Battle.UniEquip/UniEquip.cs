@@ -14,5 +14,5 @@ public partial class UniEquip
         [Rva(0xf502a0)] get { return m_eData; }
     }
     [Rva(0xf50220)] public UniEquip(BattleUniEquipData data) { throw new NoImpl(0xf50220); }
-    protected UniEquip() { } // 占位：给子类和读快照用
+    protected UniEquip() { } // Placeholder: for subclasses and for loading snapshots
 }

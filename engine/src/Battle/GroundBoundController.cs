@@ -27,5 +27,5 @@ public partial class GroundBoundController
     [Rva(0xb24c60)] public void _OnExit() { throw new NoImpl(0xb24c60); }
     [Rva(0xb245b0)] public void _Detach() { if (m_subscribed && m_owner != null && m_owner.attributes != null) m_owner.attributes.onAbnormalFlagDirty -= _OnAbnormalFlagDirty; m_subscribed = false; }
     [Rva(0xb24df0)] public GroundBoundController() { }
-    static GroundBoundController() { } // .cctor 0xb24db0：静态数据从原版内存导入
+    static GroundBoundController() { } // .cctor 0xb24db0: static data is imported from original memory
 }

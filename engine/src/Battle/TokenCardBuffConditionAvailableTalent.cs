@@ -45,6 +45,6 @@ public partial class TokenCardBuffConditionAvailableTalent : CardHoldTalent
         [Rva(0x9f7410)] public bool _NeedMarkNotAllow(Deck.Card card) { throw new NoImpl(0x9f7410); }
         [Rva(0x9f6fd0)] public void AttachNotAllowCardBuffIfNot(Deck.Card card) { throw new NoImpl(0x9f6fd0); }
         [Rva(0x9f70a0)] public void DetachNotAllowCardBuffIfNot(Deck.Card card) { throw new NoImpl(0x9f70a0); }
-        protected ConditionBuildableModifier() { } // 占位：给子类和读快照用
+        protected ConditionBuildableModifier() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

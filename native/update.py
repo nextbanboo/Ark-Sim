@@ -1,8 +1,8 @@
-"""游戏更新以后看改了什么。
+"""See what changed after a game update.
 
-  python update.py save       把现在的数据存一份（saved/ 里，约几 MB）。prepare.py 之前跑，或者装好以后随时跑
-  python update.py            和最近存的一份比，列出新的、改了的干员、技能、敌人、关卡
-  python update.py -v         改了的每一项都列出来（不写只列前几项）
+  python update.py save       store the current data (in saved/, a few MB). Run it before prepare.py, or any time after installing
+  python update.py            compare with the latest one and list new and changed operators, skills, enemies and stages
+  python update.py -v         list every change (only the first few by default)
 """
 import argparse
 import datetime
@@ -19,7 +19,7 @@ TABLES = {"character": "干员", "skill": "技能", "enemy": "敌人数值", "ra
 
 
 def collect(ask):
-    """把会影响战斗的数据全读出来"""
+    """Read all data that affects battles"""
     data = {t: ask({"op": "table", "name": t})["data"] for t in TABLES}
     data["enemy"] = {e["key"]: e["value"] for e in data["enemy"]["enemies"]}
     data["handbook"] = {e["id"]: e for e in ask({"op": "enemies"})["enemies"]}
@@ -27,7 +27,7 @@ def collect(ask):
     data["stage"] = {s["id"]: s for s in stages}
     data["contract"] = {c["id"]: c for c in ask({"op": "contracts"})["contracts"]}
     data["level"] = {}
-    for s in stages:  # 主线的地图和出怪
+    for s in stages:  # Maps and waves of the main stages
         if s["id"].startswith("main_") and s["difficulty"] == "NORMAL":
             level = ask({"op": "level", "stage": s["id"]}).get("level")
             data["level"][s["id"]] = hashlib.md5(json.dumps(level, sort_keys=True).encode()).hexdigest()
@@ -46,7 +46,7 @@ def flat(x, at=""):
 
 
 def names(d):
-    """编号 → 给人看的名字"""
+    """Id to readable name"""
     n = {i: c.get("name") for t in ("character", "token") for i, c in d[t].items()}
     n |= {i: s["levels"][-1].get("name") for i, s in d["skill"].items() if s.get("levels")}
     n |= {i: e.get("name") for i, e in d["handbook"].items()}

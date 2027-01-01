@@ -117,6 +117,6 @@ public abstract partial class LinkProjectile : Projectile
             return true;
         }
         [Rva(0x961030)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _DoLink_d__46() { } // 占位：给子类和读快照用
+        protected _DoLink_d__46() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -26,7 +26,7 @@ public partial class Headb2S3HighlandAOE : Headb2AttackHighlandAOEBase
     [Rva(0x62cb50)] public void _StopCoroutine() { m_isRunning=false;if(m_propagationCoroutine!=null){StopCoroutine(m_propagationCoroutine);m_propagationCoroutine=null;} }
     [Rva(0x62ca40)] public IEnumerator _PropagateEffect(List<Tile> initialTiles, int times) { return new __PropagateEffect_d__16(0){__4__this=this,initialTiles=initialTiles,times=times}; }
     [Rva(0x62cde0)] public Headb2S3HighlandAOE() { throw new NoImpl(0x62cde0); }
-    static Headb2S3HighlandAOE() { } // .cctor 0x62cd40：静态数据从原版内存导入
+    static Headb2S3HighlandAOE() { } // .cctor 0x62cd40: static data is imported from original memory
 
     public sealed partial class __PropagateEffect_d__16 : IEnumerator<object>, IEnumerator, IDisposable
     {
@@ -51,6 +51,6 @@ public partial class Headb2S3HighlandAOE : Headb2AttackHighlandAOEBase
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x633f10)] public bool MoveNext() { var h=__4__this;switch(__1__state){case 0:__1__state=-1;__2__current=AsyncUtil.WaitForFixedSeconds(h._firstIntervalTime);__1__state=1;return true;case 1:__1__state=-1;_currentTiles_5__2=new HashSet<Tile>(initialTiles);_currentTriggered_5__3=new HashSet<Tile>();_round_5__4=0;break;case 2:__1__state=-1;if(!h.m_isRunning)return false;var next=new HashSet<Tile>();foreach(var t in _currentTiles_5__2){if(t==null||(int)t.heightType!=1)continue;foreach(var n in h._GetNeighborTiles(t))if(t!=null&&(int)t.heightType==1&&n!=null&&!_currentTriggered_5__3.Contains(n))next.Add(n);}if(next.Count==0)goto Finished;_currentTiles_5__2=next;_round_5__4++;break;default:return false;}if(_round_5__4>=times)goto Finished;if(!h.m_isRunning)return false;foreach(var t in _currentTiles_5__2){if(t==null||(int)t.heightType!=1||!_currentTriggered_5__3.Add(t))continue;if(h.owner!=null&&h.owner.alive)BattleController.instance.CreateEffect(h._tileEffectKey,t.effectHolder,null,true,1f);h._TriggerAOEFromTile(t,h.owner,h.m_headb2S3Ability.blackboard);}__2__current=AsyncUtil.WaitForFixedSeconds(h._intervalTime);__1__state=2;return true;Finished:h.m_isRunning=false;h.m_propagationCoroutine=null;return false; }
         [Rva(0x6346c0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __PropagateEffect_d__16() { } // 占位：给子类和读快照用
+        protected __PropagateEffect_d__16() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

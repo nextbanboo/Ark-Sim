@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.UI;
 
 public partial class ScrollRect {
-} // 空壳：不翻译
+} // Empty shell: not translated

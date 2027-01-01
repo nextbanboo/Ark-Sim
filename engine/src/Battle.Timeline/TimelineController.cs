@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.Timeline;
 
 public partial class TimelineController {
-} // 空壳：不翻译
+} // Empty shell: not translated

@@ -1,5 +1,5 @@
-// 把游戏里的类型写成一份清单（类、字段、方法、参数、常量，全名），给 C# 核心生成骨架和读内存快照用。
-// 一行一条，制表符分隔：C 类 / I 接口 / G 泛型参数 / F 字段 / M 方法。嵌套类用 + 连接。
+// Writes the game's types to a list (classes, fields, methods, parameters, constants, full names), used to generate the C# skeleton and to read memory snapshots.
+// One per line, tab separated: C class / I interface / G generic parameter / F field / M method. Nested classes are joined with +.
 #include "il2.h"
 #include "query.h"
 #include <cstring>
@@ -8,7 +8,7 @@ using namespace il2; using J = nlohmann::json;
 #define Y(r,n,a) static auto n = (r(*)a)GetProcAddress(GA, "il2cpp_" #n);
 static std::string clean(std::string s) { std::string r; for (char c : s) { if (c == '\t') r += "\\t"; else if (c == '\n') r += "\\n"; else if (c == '\r') r += "\\r"; else if (c == '\\') r += "\\\\"; else r += c; } return r; }
 static std::string tn(T t) { char* s = type_get_name(t); std::string r = s; il2::free(s); return r; }
-static std::string gen(O arr) { // 泛型参数：名字:属性:约束,约束
+static std::string gen(O arr) { // Generic parameter: name:attributes:constraint,constraint
   std::string r; if (!arr) return r; int n = array_length(arr); static M at = mth(cls("System.Type"), "get_GenericParameterAttributes", 0), co = mth(cls("System.Type"), "GetGenericParameterConstraints", 0);
   for (int i = 0; i < n; i++) { O t = ((O*)((char*)arr + 32))[i]; if (i) r += ";"; r += text(call(t, "get_Name")); int a = 0; try { a = unbox<int>(call(t, "get_GenericParameterAttributes")); } catch (std::exception&) { a = -1; } r += ":" + std::to_string(a) + ":";
     try { O c = call(t, "GetGenericParameterConstraints"); for (int j = 0; c && j < (int)array_length(c); j++) { if (j) r += ","; r += show(((O*)((char*)c + 32))[j]); } } catch (std::exception& e) { r += "?"; } }

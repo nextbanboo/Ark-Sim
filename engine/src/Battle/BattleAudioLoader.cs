@@ -34,5 +34,5 @@ public partial class BattleAudioLoader : MonoBehaviour
     [Rva(0x966840)] [Visual] public void _PreloadSpineEventSignal(string signal, string id, Unit unit) { }
     [Rva(0x964170)] [Visual] public void OnDestroy() { }
     [Rva(0x966e90)] [Visual] public BattleAudioLoader() { }
-    static BattleAudioLoader() { } // .cctor 0x966e00：静态数据从原版内存导入
+    static BattleAudioLoader() { } // .cctor 0x966e00: static data is imported from original memory
 }

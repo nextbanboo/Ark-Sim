@@ -122,8 +122,8 @@ public partial class SandboxCatchedAnimalManager : GlobalEnvSystem.EnvManager
     [Rva(0xf46040)] public SandboxCatchedAnimalManager() { throw new NoImpl(0xf46040); }
 
     public partial struct CatchedAnimalInfo {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class SandboxCatchedAnimalTileBuildableChecker {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Rendering;
 
 public partial class BaseSceneEffect {
-} // 空壳：不翻译
+} // Empty shell: not translated

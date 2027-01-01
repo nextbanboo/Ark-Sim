@@ -13,7 +13,7 @@ public partial class Blackboard : List<Blackboard.DataPair>
     [Rva(0x237b470)] public Blackboard(IList<DataPair> another, float scale, IList<string> certainKeys, bool isCertain, bool isScaleDeltaToOne) { for(int i=0;i<another.Count;i++){var d=another[i]; if(string.IsNullOrEmpty(d.valueStr) && certainKeys!=null && certainKeys.Contains(d.key)) d.value=isScaleDeltaToOne?(d.value-1f)*scale+1f:d.value*scale; Add(d);} }
     [Rva(0x237a750)] public void Reset(IList<DataPair> another) { Clear(); if (another != null) AddRange(another); }
     [Rva(0x2378aa0)] public void Assign(IList<DataPair> another) { if(another==null)return; if(Count==0){AddRange(another);return;} for(int i=0;i<another.Count;i++)_AssignInternal(another[i]); }
-    /// <summary>键名不分大小写比。运行时开着 Globalization.Invariant，string.Compare(…, true) 就是按序号不分大小写，这里先比长度和引用，不走 CompareInfo</summary>
+    /// <summary>Compare key names ignoring case. With Globalization.Invariant on, string.Compare(…, true) is an ordinal case-insensitive compare; check length and reference first here and avoid CompareInfo</summary>
     static bool _Same(string a, string b) => ReferenceEquals(a, b) || a != null && b != null && a.Length == b.Length && string.Equals(a, b, System.StringComparison.OrdinalIgnoreCase);
     [Rva(0x2379000)] public void Assign(string key, float value) { var item = new DataPair(key.ToLower(), value); for (int i = 0; i < Count; ++i) if (_Same(this[i].key, key)) { this[i] = item; return; } Add(item); }
     [Rva(0x237a650)] public void RemoveKey(string key) { for (int i = Count - 1; i >= 0; --i) if (_Same(this[i].key, key)) { RemoveAt(i); return; } }

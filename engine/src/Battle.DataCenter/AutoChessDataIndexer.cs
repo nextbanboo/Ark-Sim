@@ -55,7 +55,7 @@ public partial class AutoChessDataIndexer
         public bool isExtraChess;
 
         [Rva(0xbd6f70)] public BondChessInfo(string chessId, bool isExtraChess) { throw new NoImpl(0xbd6f70); }
-        protected BondChessInfo() { } // 占位：给子类和读快照用
+        protected BondChessInfo() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class CharBondIndexer

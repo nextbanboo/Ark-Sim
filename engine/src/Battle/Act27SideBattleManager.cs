@@ -94,7 +94,7 @@ public partial class Act27SideBattleManager : GlobalEnvSystem.EnvManager
     [Rva(0x7b08f0)] public bool _IsTileSideChangeBlockedByRetainedEntity(Tile tile, MechanismSideType targetSideType) { throw new NoImpl(0x7b08f0); }
     [Rva(0x7b0ed0)] public void _ResetPaintableTilesToNoneForLoop() { throw new NoImpl(0x7b0ed0); }
     [Rva(0x7b1720)] public Act27SideBattleManager() { throw new NoImpl(0x7b1720); }
-    static Act27SideBattleManager() { } // .cctor 0x7b1630：静态数据从原版内存导入
+    static Act27SideBattleManager() { } // .cctor 0x7b1630: static data is imported from original memory
 
     public partial struct Act27SideMechanismConfig
     {
@@ -124,7 +124,7 @@ public partial class Act27SideBattleManager : GlobalEnvSystem.EnvManager
         [Rva(0x7b5520)] public void StartAllyProtect(float duration) { throw new NoImpl(0x7b5520); }
         [Rva(0x7b5480)] public void ClearAllyProtect() { throw new NoImpl(0x7b5480); }
         [Rva(0x7b5490)] public bool IsAllyProtectedFromEnemyPaint() { throw new NoImpl(0x7b5490); }
-        protected Act27SideTileData() { } // 占位：给子类和读快照用
+        protected Act27SideTileData() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class Act27SideEntityData

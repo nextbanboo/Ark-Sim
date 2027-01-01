@@ -39,7 +39,7 @@ public partial class Skin
     [Rva(0x645c090)] public void Clear() { throw new NoImpl(0x645c090); }
     [Rva(0x52e660)] public override string ToString() { return name; }
     [Rva(0x645bdf0)] public void AttachAll(Skeleton skeleton, Skin oldSkin) { throw new NoImpl(0x645bdf0); }
-    protected Skin() { } // 占位：给子类和读快照用
+    protected Skin() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct SkinEntry
     {
@@ -70,6 +70,6 @@ public partial class Skin
         [Rva(0x645b720)] bool IEqualityComparer<SkinEntry>.Equals(SkinEntry e1, SkinEntry e2) { throw new NoImpl(0x645b720); }
         [Rva(0x645b760)] int IEqualityComparer<SkinEntry>.GetHashCode(SkinEntry e) { throw new NoImpl(0x645b760); }
         [Rva(0x52acc0)] public SkinEntryComparer() { }
-        static SkinEntryComparer() { } // .cctor 0x645b7c0：静态数据从原版内存导入
+        static SkinEntryComparer() { } // .cctor 0x645b7c0: static data is imported from original memory
     }
 }

@@ -7,5 +7,5 @@ namespace UnityEngine;
 
 public partial class PhysicMaterial : Object
 {
-    protected PhysicMaterial() { } // 占位：给子类和读快照用
+    protected PhysicMaterial() { } // Placeholder: for subclasses and for loading snapshots
 }

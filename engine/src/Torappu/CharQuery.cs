@@ -20,5 +20,5 @@ public partial struct CharQuery
     [Rva(0x2684950)] public static CharQuery FromSkin(CharSkinData skinData) { throw new NoImpl(0x2684950); }
     [Rva(0x2684820)] public static CharQuery FromSkinId(string skinId) { throw new NoImpl(0x2684820); }
     [Rva(0x2684a80)] public override string ToString() { throw new NoImpl(0x2684a80); }
-    static CharQuery() { } // .cctor 0x527f60：静态数据从原版内存导入
+    static CharQuery() { } // .cctor 0x527f60: static data is imported from original memory
 }

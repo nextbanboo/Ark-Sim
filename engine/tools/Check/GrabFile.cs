@@ -1,33 +1,33 @@
-// 读取证文件（native 的 grab 写出来的）：类、方法、内存变化、每次调用的入口和出口
+// Reads sample files (written by grab in native): classes, methods, memory changes, entry and exit of every call
 using System.Text;
 namespace Check;
 
 public sealed class NFld { public string Name; public byte Code; public uint Type; public int Off; public bool Static; public uint Decl; }
 public sealed class NCls
 {
-    public uint Id, Parent, Elem; public string Name, CName; public byte Kind, Unity; public bool Follow; public int Size; public NFld[] F, S; // Kind：0 类 1 结构 2 枚举 3 数组 4 二维数组 5 字符串 6 委托
-    public Type T; public bool Mapped; public int Need, StNeed; /* 内容至少要有这么多字节 */ public Leaves L; public Fill Fill; public Cmp Cmp; public SFill SFill; public SCmp SCmp; public Action<nint, Heap> StFill; public Action<nint, Heap> StCmp; public Leaves StL; public bool Quiet, Data, Looked; public IBox Box;
+    public uint Id, Parent, Elem; public string Name, CName; public byte Kind, Unity; public bool Follow; public int Size; public NFld[] F, S; // Kind: 0 class, 1 struct, 2 enum, 3 array, 4 two-dimensional array, 5 string, 6 delegate
+    public Type T; public bool Mapped; public int Need, StNeed; /* the content needs at least this many bytes */ public Leaves L; public Fill Fill; public Cmp Cmp; public SFill SFill; public SCmp SCmp; public Action<nint, Heap> StFill; public Action<nint, Heap> StCmp; public Leaves StL; public bool Quiet, Data, Looked; public IBox Box;
 }
 public sealed class NMth { public uint Id, Cls, Rva; public string Name, Ret; public string[] P; public bool Static; public System.Reflection.MethodBase M; public bool Looked; }
-public struct NArg { public byte Kind, Code; public uint Cls; public byte[] Raw; public ulong Addr; } // Kind 1：传的是地址，Raw 是那里的内容
+public struct NArg { public byte Kind, Code; public uint Cls; public byte[] Raw; public ulong Addr; } // Kind 1: an address was passed, and Raw is the content there
 public sealed class Obj
 {
-    public ulong Addr; public NCls C; public byte[] Raw; public object Cs; public int Seen; public bool Stale, Known; public int Rows, Cols; public (ulong t, uint m)[] Del; public Obj Owner; // Owner：字典、集合的底层数组改了，要连它一起重填
-    public byte UKind, UA, UB; public int UId; /* 实例编号 */ public int ULayer; public ulong UGo, UParent; public ulong[] UComps; /* 物体：组件；变换：子节点 */ public float[] UF; public string Nm; /* Unity 对象的名字 */ public Obj From; public NCls FromStatic; public int FromLeaf, Mark; public bool UStale; public (string Name, float Len)[] UClips; /* Animation 的片段 */ public byte[] UCam, UPhys; /* 相机的矩阵、碰撞体和刚体 */
+    public ulong Addr; public NCls C; public byte[] Raw; public object Cs; public int Seen; public bool Stale, Known; public int Rows, Cols; public (ulong t, uint m)[] Del; public Obj Owner; // Owner: when the backing array of a dictionary or set changes, its owner is refilled with it
+    public byte UKind, UA, UB; public int UId; /* instance id */ public int ULayer; public ulong UGo, UParent; public ulong[] UComps; /* object: components; transform: children */ public float[] UF; public string Nm; /* name of the Unity object */ public Obj From; public NCls FromStatic; public int FromLeaf, Mark; public bool UStale; public (string Name, float Len)[] UClips; /* clips of the Animation */ public byte[] UCam, UPhys; /* camera matrices, colliders and bodies */
 }
 public sealed class GrabFile
 {
     readonly byte[] d; int p; public readonly List<NCls> Classes = new() { null }; public readonly Dictionary<uint, NMth> Methods = new();
     public GrabFile(string path) { d = path.EndsWith(".gz") ? Unzip(path) : File.ReadAllBytes(path); if (Encoding.ASCII.GetString(d, 0, 8) != "ARKGRAB2") throw new Exception("不是取证文件：" + path); p = 8; }
     static byte[] Unzip(string path) { using var z = new System.IO.Compression.GZipStream(File.OpenRead(path), System.IO.Compression.CompressionMode.Decompress); var m = new MemoryStream(200 << 20); z.CopyTo(m); return m.ToArray(); }
-    readonly Dictionary<uint, NArg[]> open = new(); // 还没返回的调用
-    /// <summary>只看有哪些样本，按先后：(样本号, 函数地址, 是进还是出)</summary>
+    readonly Dictionary<uint, NArg[]> open = new(); // Calls that have not returned yet
+    /// <summary>Only list which samples there are, in order: (sample id, function address, entry or exit)</summary>
     public static List<(uint id, uint rva, bool enter)> Scan(string path) { var g = new GrabFile(path); var r = new List<(uint, uint, bool)>(); while (g.Next(null)) if (g.Tag == 'E') r.Add((g.Sample, g.Rva, true)); else if (g.Tag == 'X') r.Add((g.Sample, 0, false)); return r; }
     public bool End => p >= d.Length;
     byte B() => d[p++]; ushort U2() { var v = BitConverter.ToUInt16(d, p); p += 2; return v; } int I4() { var v = BitConverter.ToInt32(d, p); p += 4; return v; } uint U4() => (uint)I4(); ulong U8() { var v = BitConverter.ToUInt64(d, p); p += 8; return v; } float R4() { var v = BitConverter.ToSingle(d, p); p += 4; return v; }
     string S() { int n = U2(); var s = Encoding.UTF8.GetString(d, p, n); p += n; return s; } byte[] Raw(int n) { var r = new byte[n]; Buffer.BlockCopy(d, p, r, 0, n); p += n; return r; }
     public char Tag; public uint Sample, Mth, Rva; public int Frame, Nth; public float[] Time; public int FrameCount; public NArg[] Args; public byte RetCode; public uint RetCls; public byte[] Ret; public List<byte[]> OutArgs = new();
-    /// <summary>读到下一个入口、出口或起始标记为止，把路上的内存变化交给 heap。没有了返回 false</summary>
+    /// <summary>Read up to the next entry, exit or start marker, handing memory changes on the way to heap. Returns false when there is nothing left</summary>
     public bool Next(Heap h)
     {
         while (p < d.Length)
@@ -63,7 +63,7 @@ public sealed class GrabFile
                     for (int i = 0; i < Args.Length; i++) { Args[i].Kind = B(); Args[i].Cls = U4(); Args[i].Code = B(); int z = U2(); Args[i].Addr = Args[i].Kind == 1 ? U8() : 0; Args[i].Raw = Raw(z); }
                     open[Sample] = Args; return true;
                 case 'X': Tag = 'X'; Sample = U4(); RetCode = B(); RetCls = U4(); Ret = Raw(U2()); OutArgs.Clear(); open.Remove(Sample, out Args); foreach (var a in Args) if (a.Kind == 1) OutArgs.Add(Raw(U2())); return true;
-                case 'Y': Raw(I4()); break; // 2D 物理的几张表，逐函数核对用不着
+                case 'Y': Raw(I4()); break; // Lists of 2D physics, not needed when checking function by function
                 case '.': Tag = '.'; return true;
                 default: throw new Exception($"取证文件在 {p - 1} 处看不懂：{(int)t}");
             }

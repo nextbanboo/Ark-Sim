@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Google.FlatBuffers;
 
 public partial class FlatBufferBuilder {
-} // 空壳：不翻译
+} // Empty shell: not translated

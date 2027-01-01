@@ -11,7 +11,7 @@ public partial class CullingGroup
     public StateChanged m_OnStateChanged;
 
     [Rva(0x6e99780)] [Visual] public static void SendEvents(CullingGroup cullingGroup, nint eventsPtr, int count) { }
-    protected CullingGroup() { } // 占位：给子类和读快照用
+    protected CullingGroup() { } // Placeholder: for subclasses and for loading snapshots
 
     public delegate void StateChanged(CullingGroupEvent sphere);
 }

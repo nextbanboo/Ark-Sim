@@ -3,26 +3,26 @@ using System.Collections.Generic;
 
 namespace UnityEngine;
 
-// Unity 对象在引擎里的那一半，这里用普通字段存。只有逻辑用得到的部分。
+// The engine-side half of Unity objects, stored in plain fields here. Only the parts logic needs.
 public partial class Object
 {
     public static int s_nextId = -1000000000; public string _name = ""; public int _id;
-    /// <summary>新造一个活着的对象</summary>
+    /// <summary>Create a new live object</summary>
     public static T _Make<T>(T o) where T : Object { o.m_CachedPtr = 1; o._id = s_nextId--; return o; }
     public static bool _Alive(Object o) => o is not null && o.m_CachedPtr != 0;
     sealed class _Raw { public byte First; }
-    // 一个类是不是 Unity 物体，问过一次就记着，省得每次沿父类一路找上去
+    // Whether a class is a Unity object is asked once and cached, to avoid walking up the base classes every time
     static readonly long[] _isType = new long[512]; static readonly bool[] _isUnity = new bool[512];
-    /// <summary>空的，或者是已经销毁的 Unity 物体</summary>
+    /// <summary>Null, or a Unity object that was already destroyed</summary>
     public static bool _Gone(object o)
     {
-        if (o is null) return true; long k = System.Runtime.CompilerServices.Unsafe.Add(ref System.Runtime.CompilerServices.Unsafe.As<byte, long>(ref System.Runtime.CompilerServices.Unsafe.As<_Raw>(o).First), -1); /* 对象头里的类型指针 */ int i = (int)(k >> 3 ^ k >> 12) & 511; if (_isType[i] != k) { _isUnity[i] = o is Object; _isType[i] = k; }
+        if (o is null) return true; long k = System.Runtime.CompilerServices.Unsafe.Add(ref System.Runtime.CompilerServices.Unsafe.As<byte, long>(ref System.Runtime.CompilerServices.Unsafe.As<_Raw>(o).First), -1); /* the type pointer in the object header */ int i = (int)(k >> 3 ^ k >> 12) & 511; if (_isType[i] != k) { _isUnity[i] = o is Object; _isType[i] = k; }
         return _isUnity[i] && System.Runtime.CompilerServices.Unsafe.As<Object>(o).m_CachedPtr == 0;
     }
 }
 public sealed partial class GameObject
 {
-    public bool _active = true, _inHierarchy = true; public int _layer; public int _ears; /* 有没有脚本收碰撞消息：0 没查过，8 查过，低三位是进、留、出 */ public string _tag = "Untagged"; public Transform _transform; public List<Component> _components = new();
+    public bool _active = true, _inHierarchy = true; public int _layer; public int _ears; /* whether any script receives collision messages: 0 not checked, 8 checked; the low three bits are enter, stay, exit */ public string _tag = "Untagged"; public Transform _transform; public List<Component> _components = new();
     internal void _Refresh(bool parentActive)
     {
         bool now = parentActive && _active; if (now == _inHierarchy) return; _inHierarchy = now; if (_transform?._children != null) foreach (var c in _transform._children) c._go?._Refresh(now); _Life.Active?.Invoke(this, now);
@@ -34,8 +34,8 @@ public partial class Component { public GameObject _go; }
 public partial class Behaviour { public bool _enabled = true; }
 public partial class Camera
 {
-    // UnityPlayer.dll 2021.3.39f1 0x306bd0、0x2a9de0、0x2acc40。矩阵开局从原版拿，打仗时相机不动
-    float[] _rect, _eye, _clip; int[] _pixel; // 样本里没录相机时是空的，用到就算「等」
+    // UnityPlayer.dll 2021.3.39f1 0x306bd0, 0x2a9de0, 0x2acc40. The matrix is taken from the original at the start; the camera does not move in battle
+    float[] _rect, _eye, _clip; int[] _pixel; // Empty when the sample has no camera; using it then counts as "waiting"
     public void _Setup(byte[] raw) { System.Buffer.BlockCopy(raw, 0, _rect = new float[4], 0, 16); System.Buffer.BlockCopy(raw, 16, _pixel = new int[4], 0, 16); System.Buffer.BlockCopy(raw, 32, _eye = new float[16], 0, 64); System.Buffer.BlockCopy(raw, 96, _clip = new float[16], 0, 64); }
     Vector3 _ToScreen(Vector3 p)
     {
@@ -48,8 +48,8 @@ public partial class Camera
 public partial class Renderer { public bool _enabled = true; }
 public partial class Transform
 {
-    public int _ver; /* 最后一次改动的编号（_World2D.Edits） */ public int _rv; /* 最后一次改旋转、缩放或换父物体的编号 */ internal _Trs.Mat _m; internal int _mok; /* 记住的 Local 矩阵，_mok 等于 _Trs.Epoch 才作数 */ public bool _spot; /* 自己或底下有人的位置被记着 */ public bool _phys; /* 自己或底下挂过碰撞体、刚体。只加不减 */ public Transform _parent; public List<Transform> _children; public Vector3 _lp, _ls = new Vector3 { x = 1, y = 1, z = 1 }; public Quaternion _lr = new Quaternion { w = 1 };
-    // UnityPlayer.dll 2021.3.39f1 0x54d6f0：一层一层往上走，每层先缩放、再转、再平移，每次乘法都舍入到 float
+    public int _ver; /* id of the last change (_World2D.Edits) */ public int _rv; /* id of the last change to rotation, scale or parent */ internal _Trs.Mat _m; internal int _mok; /* cached Local matrix, valid only while _mok equals _Trs.Epoch */ public bool _spot; /* the position of this or something below it is being remembered */ public bool _phys; /* this or something below it has held a collider or body. Only ever increases */ public Transform _parent; public List<Transform> _children; public Vector3 _lp, _ls = new Vector3 { x = 1, y = 1, z = 1 }; public Quaternion _lr = new Quaternion { w = 1 };
+    // UnityPlayer.dll 2021.3.39f1 0x54d6f0: walk up level by level, each scaling, then rotating, then translating, rounding every multiplication to float
     static Vector3 Rot(in Quaternion q, in Vector3 v)
     {
         float x = q.x, y = q.y, z = q.z, w = q.w;
@@ -65,15 +65,15 @@ public partial class Transform
     static Quaternion Conj(in Quaternion q) => new Quaternion { x = -q.x, y = -q.y, z = -q.z, w = q.w };
     public static Vector3 _Up(Transform t, Vector3 p) { for (; t is not null; t = t._parent) p = Add(Rot(t._lr, Mul(p, t._ls)), t._lp); return p; }
     public static Vector3 _Down(Transform t, Vector3 p) { if (t is null) return p; p = _Down(t._parent, p); p = Rot(Conj(t._lr), Sub(p, t._lp)); return new Vector3 { x = p.x * Inv(t._ls.x), y = p.y * Inv(t._ls.y), z = p.z * Inv(t._ls.z) }; }
-    // 0x54b340、0x54a950、0x546a40。方向不受缩放大小影响，只在父物体缩放是负数时翻过来
+    // 0x54b340, 0x54a950, 0x546a40. Directions are not affected by the size of the scale; they only flip when a parent's scale is negative
     static Vector3 Flip(in Vector3 v, in Vector3 s) => new Vector3 { x = s.x < 0f ? -v.x : v.x, y = s.y < 0f ? -v.y : v.y, z = s.z < 0f ? -v.z : v.z };
     static Vector3 _UpVec(Transform t, Vector3 v) { for (; t is not null; t = t._parent) v = Rot(t._lr, Mul(v, t._ls)); return v; }
     static Vector3 _UpDir(Transform t, Vector3 v) { v = Rot(t._lr, v); for (t = t._parent; t is not null; t = t._parent) v = Rot(t._lr, Flip(v, t._ls)); return v; }
     static Vector3 _DownDir(Transform t, Vector3 v, bool flip) { if (t._parent is not null) v = _DownDir(t._parent, v, true); v = Rot(Conj(t._lr), v); return flip ? Flip(v, t._ls) : v; }
-    // 写进去的值和原来一位不差，就当没写：同步那边本来也只会算出同样的东西
+    // Writing a bit-identical value counts as no write: the sync would compute the same thing anyway
     internal static bool _Same(in Vector3 a, in Vector3 b) => BitConverter.SingleToInt32Bits(a.x) == BitConverter.SingleToInt32Bits(b.x) && BitConverter.SingleToInt32Bits(a.y) == BitConverter.SingleToInt32Bits(b.y) && BitConverter.SingleToInt32Bits(a.z) == BitConverter.SingleToInt32Bits(b.z);
     internal static bool _Same(in Quaternion a, in Quaternion b) => BitConverter.SingleToInt32Bits(a.x) == BitConverter.SingleToInt32Bits(b.x) && BitConverter.SingleToInt32Bits(a.y) == BitConverter.SingleToInt32Bits(b.y) && BitConverter.SingleToInt32Bits(a.z) == BitConverter.SingleToInt32Bits(b.z) && BitConverter.SingleToInt32Bits(a.w) == BitConverter.SingleToInt32Bits(b.w);
-    Vector3 _wp; int _wseen = -1; // 上次算出来的世界位置，和算的时候改动编号到几了
+    Vector3 _wp; int _wseen = -1; // The world position computed last time, and the change id at that point
     Vector3 _World() { if (_parent is null) return _lp; if (_wseen >= _World2D.Floor && !_World2D.Since(this, _wseen)) return _wp; _wp = _Up(_parent, _lp); _wseen = _World2D.Edits; return _wp; }
     void _Lp(Vector3 v) { if (_Same(_lp, v)) return; _World2D.Edit(this); _lp = v; }
     internal void _Move(Vector3 world) => _Lp(_Trs.V3(_Trs.PosDown(_parent, _Trs.Of(world))));
@@ -85,20 +85,20 @@ public partial class Time
     public static float _time, _dt, _fdt = 1f / 30f, _scale = 1f, _ftime; public static int _frame;
     public static void Set(float[] v, int frame) { _time = v[0]; _dt = v[1]; _fdt = v[2]; _scale = v[3]; _ftime = v[4]; _frame = frame; }
 }
-/// <summary>主循环（host/Loop.cs）接在这里：物体开关、脚本开关、协程。单独核对一个函数时没有主循环，都是空的</summary>
+/// <summary>The main loop (host/Loop.cs) plugs in here: toggling objects and scripts, coroutines. Empty when a single function is checked, since there is no main loop</summary>
 public static class _Life
 {
     public static Action<GameObject, bool> Active; public static Action<Behaviour, bool> Enabled; public static Func<MonoBehaviour, System.Collections.IEnumerator, Coroutine> Start; public static Action<MonoBehaviour, Coroutine> Stop; public static Action<MonoBehaviour, System.Collections.IEnumerator> StopIt; public static Action<MonoBehaviour> StopAll; public static Action<string> Log;
     public static Func<Object, Transform, bool, Vector3?, Quaternion?, Object> Clone; public static Action<Object, float, bool> Destroy; public static Action<GameObject, string, object, bool, SendMessageOptions> Message; public static Func<GameObject, Type, Component> AddComponent;
 }
-/// <summary>GetComponent 一家。顺序照 Unity：先自己（按挂上去的先后），再按子物体顺序往下；不含未激活时整棵跳过</summary>
+/// <summary>The GetComponent family. Order follows Unity: itself first (in the order added), then children in order; when inactive ones are excluded the whole subtree is skipped</summary>
 internal static class _Comp
 {
     internal enum Way { Here, Down, Up }
-    internal static T[] Arr<T>(List<T> l) => l.Count == 0 ? new T[0] : l.ToArray(); // List.ToArray 空的时候给的是大家共用的一个
-    /// <summary>装进别人给的列表：装不下就换一个正好那么长的数组</summary>
+    internal static T[] Arr<T>(List<T> l) => l.Count == 0 ? new T[0] : l.ToArray(); // List.ToArray returns one shared instance when empty
+    /// <summary>Fill the caller's list: if it does not fit, switch to an array of exactly the needed length</summary>
     internal static void Fill<T>(GameObject g, Way way, bool inactive, List<T> to) { var r = new List<T>(); All(g, typeof(T), way, inactive, r); to.Clear(); if (to.Capacity < r.Count) to.Capacity = r.Count; to.AddRange(r); }
-    // 往下找（0x635570）：自己这一层开没开都算，孩子只看它自己的开关；往上找（0x6353c0）：每一层都要真的在场
+    // Searching down (0x635570): this level counts whether or not it is active, and children are judged only by their own flag. Searching up (0x6353c0): every level must really be active
     static bool Walk<T>(GameObject g, Type t, Way way, bool inactive, List<T> r, bool one)
     {
         for (; g is not null; g = g._transform?._parent?._go)
@@ -114,7 +114,7 @@ internal static class _Comp
     public static void All<T>(GameObject g, Type t, Way way, bool inactive, List<T> r) { r.Clear(); Walk(g, t, way, inactive, r, false); }
     public static T First<T>(GameObject g, Type t, Way way, bool inactive) { var r = new List<T>(1); Walk(g, t, way, inactive, r, true); return r.Count > 0 ? r[0] : default; }
 }
-/// <summary>片段名和时长在引擎那一半里，由样本或资源表灌进来</summary>
+/// <summary>Clip names and lengths live in the engine half and are filled in from the sample or asset table</summary>
 public sealed partial class AnimationClip { public float _length; }
 public sealed partial class Animation
 {

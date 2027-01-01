@@ -108,6 +108,6 @@ public partial class VortexMultiHitBehaviour : SelectorHitBehaviour, IEffectSour
         return false;
     }
         [Rva(0xe2c860)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoPull_d__5() { } // 占位：给子类和读快照用
+        protected __DoPull_d__5() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -196,5 +196,5 @@ public static partial class AudioSignals
     public const string ON_ACT55SIDE_BATTLE_BOSS_BGM_BLKSNK = "ON_ACT55SIDE_BGM_BLKSNK";
     public const string ON_ACT55SIDE_BATTLE_BOSS_BGM_HLYSTP = "ON_ACT55SIDE_BGM_HLYSTP";
 
-    static AudioSignals() { } // .cctor 0x685f30：静态数据从原版内存导入
+    static AudioSignals() { } // .cctor 0x685f30: static data is imported from original memory
 }

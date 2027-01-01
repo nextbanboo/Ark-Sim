@@ -1,4 +1,4 @@
-// 让 battle_inspector 的记录代码直接用本宿主的 il2cpp 封装。
+// Lets the recording code of battle_inspector use this host's il2cpp wrapper directly.
 #pragma once
 #include "../il2.h"
 #include <cstring>

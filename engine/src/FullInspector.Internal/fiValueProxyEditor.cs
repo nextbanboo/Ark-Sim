@@ -6,4 +6,4 @@ using UnityEngine;
 namespace FullInspector.Internal;
 
 public partial class fiValueProxyEditor {
-} // 空壳：不翻译
+} // Empty shell: not translated

@@ -1,21 +1,21 @@
-"""自动找少人方案。
+"""Search for small-squad strategies.
 
-  python solve.py 1-7                                默认名单，最多 2 人
-  python solve.py 1-7 4-4 -n 3 --roster 名单.json    自己的干员，几关一起
+  python solve.py 1-7                                default roster, at most 2 operators
+  python solve.py 1-7 4-4 -n 3 --roster roster.json  your own operators, several stages at once
   python solve.py 爱国者之死 --runes char_cost_2 enemy_movespeed_2
-  python solve.py --all main_0 -n 3 -o 方案           编号以 main_0 开头的主线全跑一遍，跑过的会跳过，最后出一张表
-  python solve.py --add 我的方案.json -o 方案         把手写的方案（一局或一行一局）复查 10 个种子，过了就收进文件夹
-  python solve.py --check 方案                        把文件夹里存的方案全部重打一遍，看还过不过
+  python solve.py --all main_0 -n 3 -o plans         every main stage whose id starts with main_0; finished ones are skipped, and a table comes at the end
+  python solve.py --add mine.json -o plans           re-check hand-written plans (one, or one per line) with 10 seeds and store those that pass
+  python solve.py --check plans                      replay every stored plan and see whether it still passes
 
-名单是一个 JSON 数组，每项是名字，或 {"name": "银灰", "skill": 3, "level": 80, …}，写法和 mcp_server.py 的编队一样。强的写前面，会先试。
+The roster is a JSON array. Each item is a name, or {"name": "银灰", "skill": 3, "level": 80, …} written like a squad entry in mcp_server.py. Put strong operators first; they are tried first.
 
-做法：
-1. 每个干员单独上场，把范围能盖住敌人路线最久的格子和朝向先试 6 个、再 12 个、再 24 个，记下漏了哪几只怪。
-2. 一个人就不漏，直接是答案。否则几万种两人组合按"两个人单独打都漏的有几只"排队（在 4-4 上试过 300 组，和真打的结果排名相关 0.95），从最有希望的开始真打。
-   两个人不行就用同样的办法推算三个人、四个人的，先找到一个能过的。
-3. 剩下的时间拿来减人：最好的几组挪一挪站位、换个朝向、换个先后；还漏几只的动中途的操作：没事做的人撤了换个地方再放，倒下的再放一次，技能留到漏的那几只来的时候，晚一点再上场。每次只从改动的地方接着打，所以很快。
-4. 找到的方案换 10 个随机种子再打，看稳不稳（实机每局种子不同）。
-部署费用够就放，技能开始打到人了、技力好了就放。没找到不等于做不到，可以拿最接近的那组再细调。
+Method:
+1. Each operator goes in alone. The tiles and facings whose range covers the enemy routes longest are tried, 6 at first, then 12, then 24, and the enemies that leaked are noted.
+2. If one operator does not leak, that is an answer. Otherwise tens of thousands of pairs are ranked by "how many enemies leak for both on their own" (on 4-4, 300 pairs gave a rank correlation of 0.95 with real results), and the most promising are played first.
+   If two are not enough, three and four are estimated the same way until one works.
+3. The remaining time goes into using fewer operators. The best squads try other positions, facings and orders. Those that still leak a few try changes during the battle: withdraw someone idle and redeploy elsewhere, redeploy the fallen, keep a skill for the leaking enemies, deploy later. Only the part after the change is played, so this is fast.
+4. Plans found are replayed with 10 more random seeds to see how stable they are (the real game uses a new seed every time).
+Operators are deployed as soon as there is enough DP, and skills are used when ready once the operator is hitting something. Finding nothing does not mean it is impossible; take the closest one and adjust it by hand.
 """
 import argparse
 import collections
@@ -29,12 +29,12 @@ import mcp_server as M
 from arksim import Stop, read_jobs
 
 ROSTER = ["莫菲丝", "隐德来希", "斥罪", "左乐", "结城理", "珊比", "赤刃明霄陈", "泥岩", "重岳", "死芒", "棘刺", "赫拉格", "贝洛内", "余", "机械师", "维什戴尔", "忍冬", "老鲤", "帕拉斯", "归溟幽灵鲨", "圣聆初雪", "凛御银灰", "百炼嘉维尔", "阿斯卡纶", "耀骑士临光", "锏", "娜仁图亚", "空弦"]
-SEEDS = 10  # 最后换几个种子复查
+SEEDS = 10  # Finally, re-check with several seeds
 LONG = 40000
 
 
 def turn(dr, dc, d):
-    """范围表是朝右写的，转到别的朝向"""
+    """Ranges are written facing right; rotate them to another facing"""
     return {"RIGHT": (dr, dc), "LEFT": (-dr, -dc), "UP": (dc, -dr), "DOWN": (-dc, dr)}[d]
 
 
@@ -44,7 +44,7 @@ def deploy(pick):
 
 
 def team(picks, steps=None):
-    """一种打法：谁上场、开始放在哪；操作的先后"""
+    """A strategy: who goes in and where they start, then the order of actions"""
     return {"pick": list(picks), "steps": steps or [deploy(p) for p in picks]}
 
 
@@ -57,7 +57,7 @@ def who(t):
 
 
 def score(c):
-    """越小越好：漏几只；一样多时看漏的那几只还剩多少血；再看谁先打完"""
+    """Smaller is better: enemies leaked, then the health those had left, then which finishes first"""
     return len(c["leak"]), c["rest"], c["ticks"]
 
 
@@ -70,11 +70,11 @@ class Solver:
             raise M.Bad("名单里有重复的干员")
         self.info = {o["id"]: o for o in M.all_operators()}
         self.scout = M.scout(self.stage["id"], self.runes)
-        self.foes = self.number(self.scout["run"]["enemies"])  # 怪的编号：第几只某某
-        self.walks = frozenset(i for i, e in self.foes if e["end"] == "REACH_EXIT")  # 没人管的话会走进终点的
+        self.foes = self.number(self.scout["run"]["enemies"])  # Enemy id: the n-th enemy of a kind
+        self.walks = frozenset(i for i, e in self.foes if e["end"] == "REACH_EXIT")  # Those that would reach the goal if nobody stopped them
         self.bit = {i: 1 << k for k, (i, _) in enumerate(self.foes)}
-        self.games, self.known, self.weak, self.stuck = 0, {}, set(), set()  # known：打过的打法 → 结果；weak：换种子就过不了的；stuck：细调不动了的人数
-        self.stay = [self.where(e) for _, e in self.foes]  # 每个敌人在每个格子停多久
+        self.games, self.known, self.weak, self.stuck = 0, {}, set(), set()  # known: strategies already played and their results; weak: fail with another seed; stuck: squad sizes where tuning no longer helps
+        self.stay = [self.where(e) for _, e in self.foes]  # How long each enemy stays on each tile
         self.places = {}
 
     def left(self):
@@ -82,7 +82,7 @@ class Solver:
 
     @staticmethod
     def where(e, since=0):
-        """一只怪从某一帧起，在每个格子停多久"""
+        """How long an enemy stays on each tile from a given frame on"""
         t, way = {}, e.get("path") or []
         for a, b in zip(way, way[1:] + [[e["to"], None, None]]):
             n = b[0] - max(a[0], since)
@@ -90,12 +90,12 @@ class Solver:
                 t[a[1], a[2]] = t.get((a[1], a[2]), 0) + n
         return t
 
-    # ---------- 站位 ----------
+    # ---------- positions ----------
     def table(self, u):
         return M.cached("char_" + u["id"], lambda: M.ask({"op": "table", "name": "character", "key": u["id"]})["data"])
 
     def skill(self, u):
-        """带的技能在这个等级的数据"""
+        """Data of the equipped skill at this level"""
         if u["skill_index"] < 0:
             return {}
         s = self.table(u)["skills"][u["skill_index"]]["skillId"]
@@ -103,16 +103,16 @@ class Solver:
         return lv[min(len(lv), u.get("skill_level", 7)) - 1]
 
     def range_of(self, u):
-        """攻击范围：平时的，和开技能时的（有的话）"""
+        """Attack ranges: the normal one, and the one during the skill if any"""
         ids = [self.table(u)["phases"][u["evolve"]].get("rangeId"), self.skill(u).get("rangeId")]
         return [[(g["row"], g["col"]) for g in M.cached("range_" + i, lambda i=i: M.ask({"op": "table", "name": "range", "key": i})["data"])["grids"]] for i in ids if i]
 
     def cover(self, u, place, way):
-        """站在这里朝这边，盖住哪些格子（一层是平时的，一层是技能的）"""
+        """Which tiles are covered from here with this facing (one layer normal, one for the skill)"""
         return [{(place[0] + a, place[1] + b) for a, b in (turn(*g, way) for g in cells)} for cells in self.range_of(u)]
 
     def spots(self, u, stay=None):
-        """能放的格子和朝向，按敌人在范围里待的时间排。stay：只看这些敌人（不写就是全部）"""
+        """Possible tiles and facings, sorted by how long enemies stay in range. stay: only consider these enemies (all by default)"""
         if stay is None and u["id"] in self.places:
             return self.places[u["id"]]
         d = self.scout["level"]["mapData"]
@@ -129,13 +129,13 @@ class Solver:
                     for s in self.stay if stay is None else stay:
                         n = sum(f for p, f in s.items() if p in area)
                         if block and (r, c) in s:
-                            n += 240  # 能挡住，会多待一会儿
+                            n += 240  # Can block it, so it stays a little longer
                         seen += n > 0
                         total += min(n, 300) * (1 if k == 0 else 0.4)
                 if seen:
                     found.append((total, (r, c), way))
         found.sort(key=lambda x: -x[0])
-        first, rest, used = [], [], collections.Counter()  # 每格先各取一个朝向，再取第二个，免得全挤在一处
+        first, rest, used = [], [], collections.Counter()  # Take one facing per tile first and the second ones later, so they do not crowd into one place
         for s, p, way in found:
             used[p] += 1
             (first if used[p] == 1 else rest if used[p] == 2 else []).append((p, way))
@@ -147,7 +147,7 @@ class Solver:
             self.places[u["id"]] = out
         return out
 
-    # ---------- 打 ----------
+    # ---------- playing ----------
     def job(self, t, squad=None, seed=1, real=False, limit=0):
         acts = ([] if real else [{"op": "set_life", "value": 9999}]) + t["steps"]
         acts += [{"op": "skill", "unit": u["id"], "auto": True, "busy": True} for u, _, _ in t["pick"] if u["skill_index"] >= 0]
@@ -164,7 +164,7 @@ class Solver:
 
     @staticmethod
     def number(enemies):
-        """给怪编号：某种怪的第几只。返回 (编号, 那只怪) 的列表"""
+        """Number the enemies: the n-th of each kind. Returns a list of (id, enemy)"""
         n, out = collections.Counter(), []
         for e in sorted(enemies, key=lambda e: (e["from"], e["uid"])):
             out.append(((e["id"], n[e["id"]]), e))
@@ -172,17 +172,17 @@ class Solver:
         return out
 
     def judge(self, t, r):
-        """从结果里看漏了哪几只"""
+        """Work out from the result which enemies leaked"""
         hp = self.scout["run"]["panels"]
         seen = dict(self.number(r.get("enemies", [])))
         leak = {i for i, e in seen.items() if e["end"] == "REACH_EXIT"}
-        if r["result"] == "EMPTY":  # 人都没了就不往下打了：还没出来的、还活着的都会走进去
+        if r["result"] == "EMPTY":  # With nobody left there is no point in going on: everything alive or still to come will walk in
             leak |= {i for i in self.walks if i not in seen or seen[i]["end"] == "ALIVE"}
-        hurt = {i: min(1, (seen[i]["taken"] if i in seen else 0) / max(1, hp.get(i[0], {}).get("hp", 1))) for i in leak}  # 漏的各打掉了几成血
+        hurt = {i: min(1, (seen[i]["taken"] if i in seen else 0) / max(1, hp.get(i[0], {}).get("hp", 1))) for i in leak}  # Share of health removed from each leaked enemy
         return {"pick": t["pick"], "steps": t["steps"], "full": r["result"] != "LEAK", "leak": frozenset(leak), "bits": sum(self.bit.get(i, 0) for i in leak), "hurt": hurt, "rest": round(sum(max(0.02, 1 - h) for h in hurt.values()), 2), "win": r["result"] == "WIN", "ticks": r["ticks"]}
 
     def play(self, teams, limit=0):
-        """打一批没打过的打法，记下各漏了哪几只。limit：漏到这么多只就不打了。到时间就停"""
+        """Play a set of strategies not played before and note what leaked. limit: stop a battle at this many leaks. Ends when time is up"""
         todo = [t for t in {key(t): t for t in teams}.values() if key(t) not in self.known]
         jobs = [self.job(t, self.squad_for(who(t)), limit=limit) for t in todo]
         order = sorted(range(len(jobs)), key=lambda i: json.dumps(jobs[i]["squad"]))
@@ -198,7 +198,7 @@ class Solver:
         return [self.known[key(t)] for t in teams if key(t) in self.known]
 
     def squad_for(self, ids):
-        """同一批里尽量共用编队，因为换编队要重新加载。名单 4 人一组，用到的几组合起来，凑满三组"""
+        """Share squads within a batch where possible, since a new squad means reloading. The roster is split into groups of 4, and the groups needed are merged, up to three"""
         groups = {i // 4 for i, u in enumerate(self.team) if u["id"] in ids}
         for g in range(-(-len(self.team) // 4)):
             if len(groups) < 3:
@@ -206,13 +206,13 @@ class Solver:
         return [u for i, u in enumerate(self.team) if i // 4 in groups][:12]
 
     def verify(self, t):
-        """只带这几个人、正常生命、一只不漏，换几个种子打"""
+        """Play with only these operators, normal life points and no leaks, over several seeds"""
         rs = M.pool().run([self.job(t, seed=s, real=True) for s in range(1, SEEDS + 1)])
         self.games += SEEDS
         good = [r for r in rs if r.get("result") == "WIN" and not r["leaks"] and not r.get("engine_errors")]
         return len(good), (good or rs)[0]
 
-    # ---------- 找 ----------
+    # ---------- searching ----------
     def names(self, c):
         return "＋".join(self.info[u["id"]]["name"] for u, _, _ in c["pick"])
 
@@ -220,29 +220,29 @@ class Solver:
         return c["full"] and c["win"] and not c["leak"] and self.fine(c)
 
     def fine(self, c):
-        """不是那种换个种子就过不了的"""
+        """Not one of those that fail with another seed"""
         return key(c) not in self.weak
 
     def wave(self, old, a, b):
-        """每个干员单独试第 a 到第 b 个站位，一段一段给出结果。逐轮淘汰：第二轮留一半，第三轮留三分之一；几乎一只也打不到的不留"""
+        """Try positions a to b for each operator on its own, giving results piece by piece. Eliminate round by round: half stay for the second, a third for the third; those that can barely hit anything are dropped"""
         best = {}
         for c in old:
             i = c["pick"][0][0]["id"]
             best[i] = min(best.get(i, 10 ** 9), len(c["leak"]))
         keep = [u for u in sorted(self.team, key=lambda u: best.get(u["id"], 0)) if not a or best.get(u["id"], 0) < 0.97 * len(self.foes)]
         keep = keep[:len(keep) if not a else max(6, len(self.team) // (2 if a < 12 else 3))]
-        size = 99 if a else 8  # 名单里强的在前面。简单的关前几个人就够了，不用全试
+        size = 99 if a else 8  # Strong ones come first in the roster. On easy stages the first few are enough, no need to try everyone
         for i in range(0, len(keep), size):
             yield self.play([team([(u, p, way)]) for u in keep[i:i + size] for p, way in self.spots(u)[a:b]])
 
     def join(self, a, b):
-        """a 那组加上 b 这一个人"""
+        """Group a plus the single operator b"""
         plain = len(a["steps"]) == len(a["pick"])
         n = len(a["pick"])
         return team(self.order(a["pick"] + b["pick"])) if plain else team(a["pick"] + b["pick"], a["steps"][:n] + b["steps"] + a["steps"][n:])
 
     def guess(self, bases, singles, keep):
-        """给每个已有的打法配一个人，按预计漏的只数排。预计 = 两边都漏的那些；一样多时看两边打掉的血加起来还差多少"""
+        """Add one operator to each existing strategy and sort by expected leaks. Expected = those that leak on both sides; on a tie, how much health remains after adding up the damage from both"""
         pairs = []
         for x, a in enumerate(bases):
             ids, cells, bits = who(a), {p for _, p, _ in a["pick"]}, a["bits"]
@@ -261,7 +261,7 @@ class Solver:
             a, b = bases[x], singles[y]
             k = frozenset(json.dumps(s, sort_keys=True) for s in a["steps"] + b["steps"])
             group = who(a) | who(b)
-            if k in seen or per[group] >= 4:  # 同样几个人的不同站位先只试最好的几种
+            if k in seen or per[group] >= 4:  # For the same operators in different positions, try only the best few first
                 continue
             seen.add(k)
             per[group] += 1
@@ -272,7 +272,7 @@ class Solver:
         return out
 
     def order(self, picks):
-        """先放谁：敌人先走进谁的范围就先放谁，差不多时先放便宜的"""
+        """Whom to deploy first: whoever's range the enemy enters first, and the cheaper one when close"""
         def need(x):
             u, p, way = x
             k = (u["id"], p, way)
@@ -284,7 +284,7 @@ class Solver:
         return sorted(picks, key=need)
 
     def polish(self, best, singles, limit, rounds=4, width=16):
-        """最好的几组：每次只动一个人的站位或朝向，或者换先后"""
+        """The best few squads: change one operator's position or facing at a time, or swap the order"""
         by = collections.defaultdict(list)
         for c in singles:
             by[c["pick"][0][0]["id"]].append(c)
@@ -317,9 +317,9 @@ class Solver:
             best = better
         return best
 
-    # ---------- 动中途的操作 ----------
+    # ---------- changes during the battle ----------
     def moves(self, c):
-        """这种打法还能动哪里。先打一遍看清楚：漏的那几只什么时候在哪，每个人什么时候在场上"""
+        """What else can be changed in this strategy. Play it once to see when and where the leaking enemies are and when each operator is on the field"""
         j = self.job(c, self.squad_for(who(c)))
         del j["stop"]["empty"]
         r = M.pool().run([dict(j, paths=True)])[0]
@@ -330,7 +330,7 @@ class Solver:
         if not missed:
             return []
         done = [e[0] for e in r["events"] if e[1] in ("deploy", "withdraw", "hold", "free")]
-        steps = [(done[i] if i < len(done) else LONG, s) for i, s in enumerate(c["steps"])]  # 每一步实际是第几帧做的
+        steps = [(done[i] if i < len(done) else LONG, s) for i, s in enumerate(c["steps"])]  # The frame each step actually happened
         end, out = max(e["to"] for e in missed), []
 
         def put(*new, drop=None):
@@ -342,7 +342,7 @@ class Solver:
                 continue
             now = mine[-1]
             back = int(30 * self.table(u)["phases"][u["evolve"]]["attributesKeyFrames"][-1]["data"].get("respawnTime", 70))
-            # 换个地方：倒下的再放一次；还在的，到某个时候撤了再放
+            # Another place: redeploy the fallen; withdraw those still there at some point and redeploy
             off = [now["to"]] if now["end"] != "ALIVE" and now["to"] >= 0 else [t for t in range(now["from"] + 300, end - back - 90, max(150, (end - back - 90 - now["from"] - 300) // 7 or 1))]
             for t in off:
                 stay = [self.where(e, t + back + 60) for e in missed]
@@ -350,7 +350,7 @@ class Solver:
                     if q not in {x for k, (_, x, _) in enumerate(c["pick"]) if k != n}:
                         again = (t + back, deploy((u, q, w)))
                         put(again) if now["end"] != "ALIVE" else put((t, {"op": "withdraw", "unit": u["id"], "at": {"tick": t}}), again)
-            # 技能留着：漏的那几只走进范围的时候再放
+            # Keep the skill until the leaking enemies enter the range
             here = (now["at"][0], now["at"][1])
             face = next((s["direction"] for _, s in reversed(steps) if s["op"] == "deploy" and s["unit"] == u["id"]), way)
             area = set().union(*self.cover(u, here, face))
@@ -360,7 +360,7 @@ class Solver:
                     for h, f in itertools.product((8, 15, 25, 35, 50), (0, 1, 3, 6)):
                         t0, t1 = max(now["from"] + 1, a - 30 * h), a + 30 * f
                         put((t0, {"op": "hold", "unit": u["id"], "at": {"tick": t0}}), (t1, {"op": "free", "unit": u["id"], "at": {"tick": t1}}))
-            # 晚点上场
+            # Deploy later
             first = next((s for s in steps if s[1]["op"] == "deploy" and s[1]["unit"] == u["id"]), None)
             if first and first[0] < LONG and "at" not in first[1]:
                 for d in (5, 10, 20, 35, 50, 70, 100):
@@ -369,7 +369,7 @@ class Solver:
         return out
 
     def mend(self, best, rounds=6):
-        """漏得不多的几组，动中途的操作，一步一步改好。有一批里变好了就从新的接着改"""
+        """For squads that leak only a few, change actions during the battle and improve step by step. When a batch brings an improvement, continue from it"""
         best = sorted(best, key=score)
         for _ in range(rounds):
             if not best or self.left() < 0 or any(self.clean(c) for c in best):
@@ -385,7 +385,7 @@ class Solver:
                 if any(self.clean(x) for x in got):
                     break
             better, seen = [], collections.Counter()
-            for x in sorted(got + best, key=score):  # 同样几个人的最多留两种
+            for x in sorted(got + best, key=score):  # Keep at most two for the same operators
                 seen[who(x)] += 1
                 if seen[who(x)] <= 2:
                     better.append(x)
@@ -395,17 +395,17 @@ class Solver:
         return best
 
     def solve(self, most=2, spots=24, tries=400):
-        """先求有：一个人不行就按推算试两个、三个……找到为止。再求少：剩下的时间拿来减人"""
+        """First find any: if one operator is not enough, try two, three and so on by estimate until something works. Then reduce: the remaining time is spent on using fewer operators"""
         s = self.stage
         self.say(f"{s['code']} {s['name']}：{len(self.foes)} 只怪，名单 {len(self.team)} 人")
         singles, got, found, self.closest = [], {n: [] for n in range(1, most + 1)}, [], None
         cuts = sorted({min(n, spots) for n in (6, 12, 24, spots)})
-        few = max(3, len(self.foes) // 8)  # 漏这么几只还有救
+        few = max(3, len(self.foes) // 8)  # With only this many leaks there is still hope
 
-        def fewer():  # 还能往下减到几个人
+        def fewer():  # How few operators might still work
             return len(found[0]["pick"]) - 1 if found else most
 
-        def take(n, cs):  # 收下打完的，看有没有不漏的
+        def take(n, cs):  # Collect what has finished and see whether any had no leaks
             nonlocal found
             new = self.check([c for c in cs if self.clean(c)])
             all_ = {key(c): c for c in got[n] + cs if c["full"] and self.fine(c)}
@@ -427,18 +427,18 @@ class Solver:
                 best = {c["pick"][0][0]["id"]: c for c in reversed(got[1])}
                 self.say("一个人：" + "，".join(f"{self.info[i]['name']} 漏 {len(c['leak'])}" for i, c in sorted(best.items(), key=lambda x: score(x[1]))[:8]) + f"；打了 {self.games} 局")
             base = sorted(singles, key=score)
-            for n in range(2, fewer() + 1):  # 只靠推算挑，不等少一个人的打完
+            for n in range(2, fewer() + 1):  # Choose by estimate alone, without waiting for the smaller squads to finish
                 base = self.guess(base[:400], singles, tries)
                 real = {who(c): c for c in reversed(got[n])}
                 if base and take(n, self.play(base[:48 if n == 2 else 24], few + 6)):
                     break
                 if self.left() < 0:
                     break
-                base = sorted([real.get(who(t), t) for t in base] + got[n][:20], key=lambda c: (len(c["leak"]), c["rest"]) if "leak" in c else c["think"])  # 真打过的用真的
+                base = sorted([real.get(who(t), t) for t in base] + got[n][:20], key=lambda c: (len(c["leak"]), c["rest"]) if "leak" in c else c["think"])  # Use the real result where there is one
         for n in range(2, most + 1):
             if got[n]:
                 self.say(f"{n} 个人：最好漏 {len(got[n][0]['leak'])}（{self.names(got[n][0])}）")
-        while self.left() > 0 and fewer() > 0:  # 细调：已经有答案的，从少一个人的开始；还没有的，先调漏得最少的
+        while self.left() > 0 and fewer() > 0:  # Tuning: if there is an answer already, start with one operator fewer; otherwise start with the one that leaks least
             sizes = [n for n in range(fewer(), 0, -1) if got[n] and len(got[n][0]["leak"]) <= few and n not in self.stuck]
             if not sizes:
                 break
@@ -461,7 +461,7 @@ class Solver:
 
     @staticmethod
     def apart(cs):
-        """每组人只取最好的一种"""
+        """Keep only the best one for each squad"""
         out, seen = [], set()
         for c in sorted(cs, key=score):
             if who(c) not in seen:
@@ -470,7 +470,7 @@ class Solver:
         return out
 
     def check(self, wins, keep=5):
-        """复查不漏的方案，按稳不稳排；同一组人只留一种"""
+        """Re-check plans without leaks and sort by stability; keep one per squad"""
         out, seen, bad = [], set(), 0
         for c in sorted(wins, key=lambda c: (len(c["steps"]), c["ticks"])):
             if who(c) in seen:
@@ -486,20 +486,20 @@ class Solver:
                 break
         return sorted(out, key=lambda x: -x["stable"])
 
-    # ---------- 说 ----------
+    # ---------- describing ----------
     def tell(self, f):
-        """给人看的步骤"""
+        """Steps for people to read"""
         return f"{len(f['pick'])} 人，{SEEDS} 个种子过了 {f['stable']} 个：" + describe(f["job"], f["result"])
 
     def report(self, found):
-        """存档用"""
+        """For storing"""
         c = self.closest
         near = {"漏": len(c["leak"]), "人": self.names(c), "方案": self.job(c)} if c and not found else None
         return {"关卡": self.stage["id"], "代号": self.stage["code"], "名字": self.stage["name"], "怪": len(self.foes), "打了几局": self.games, "用时": round(time.time() - self.began), "找到": [{"人数": len(f["pick"]), "说明": self.tell(f), "几个种子能过": f["stable"], "方案": f["job"]} for f in found], "最接近": near}
 
 
 def describe(job, result):
-    """把一局说成人能照做的步骤。时间是这一局打出来的，实机差几秒没关系"""
+    """Describe a battle as steps a person can follow. Times come from this battle; being off by seconds in the real game is fine"""
     say = {"deploy": lambda e: f"{M.name_of(e[2])} 放 ({e[3][0]},{e[3][1]}) 朝{M.ARROW[e[4]]}", "withdraw": lambda e: f"撤 {M.name_of(e[2])}", "skill": lambda e: f"{M.name_of(e[2])} 开技能",
            "hold": lambda e: f"{M.name_of(e[2])} 的技能先留着", "free": lambda e: f"{M.name_of(e[2])} 的技能照常放"}
     auto = {a["unit"]: a.get("busy") for a in job["actions"] if a["op"] == "skill" and a.get("auto")}
@@ -511,14 +511,14 @@ def describe(job, result):
 
 
 def tried(job):
-    """正常生命、一只不漏，换 10 个种子打。返回过了几个，和第一局过了的结果"""
+    """Normal life points, no leaks, 10 other seeds. Returns how many passed and the first result that passed"""
     rs = M.pool().run([dict(job, seed=s, stop={"tick": LONG, "leak": 1}, detail="brief") for s in range(1, SEEDS + 1)])
     good = [r for r in rs if r.get("result") == "WIN" and not r["leaks"] and not r.get("engine_errors")]
     return len(good), (good or rs)[0]
 
 
 def add(files, folder):
-    """收录手写的方案：过不了一半种子的不收；同一关留人少的，人一样多留更稳的"""
+    """Store hand-written plans. Those passing less than half of the seeds are rejected; per stage keep the one with fewer operators, and the more stable one on a tie"""
     ok = True
     for job in [j for f in files for j in read_jobs(f)]:
         job = {k: v for k, v in job.items() if k in ("stage", "squad", "actions", "runes")}
@@ -540,7 +540,7 @@ def add(files, folder):
 
 
 def check(folder):
-    """每关存的第一个方案重打一遍"""
+    """Replay the first stored plan of each stage"""
     bad = total = 0
     for p in sorted(Path(folder).glob("*.json")):
         r = json.loads(p.read_text(encoding="utf-8"))
@@ -555,7 +555,7 @@ def check(folder):
 
 
 def table(folder):
-    """把存下来的结果排成一张表"""
+    """Put the stored results into a table"""
     rows = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(folder).glob("*.json"))]
     lines = ["| 关卡 | 人数 | 打法 | 稳不稳 |", "|---|---|---|---|"]
     for r in rows:

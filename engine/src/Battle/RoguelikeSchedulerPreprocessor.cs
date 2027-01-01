@@ -38,7 +38,7 @@ public partial class RoguelikeSchedulerPreprocessor : Scheduler.SchedulerPreproc
     [Rva(0x98e840)] public override void DoPreprocess(LevelData levelData, int? subIndex) { throw new NoImpl(0x98e840); }
     [Rva(0x98fef0)] public string GetPredefinedTokenKey(LevelData levelData, LevelData.WaveData.FragmentData.ActionData actionData) { throw new NoImpl(0x98fef0); }
     [Rva(0x98e770)] public override void Dispose() { throw new NoImpl(0x98e770); }
-    protected RoguelikeSchedulerPreprocessor() { } // 占位：给子类和读快照用
+    protected RoguelikeSchedulerPreprocessor() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct RoguelikeRetainData
     {
@@ -54,7 +54,7 @@ public partial class RoguelikeSchedulerPreprocessor : Scheduler.SchedulerPreproc
         {
             [Rva(0x98a2c0)] get { throw new NoImpl(0x98a2c0); }
         }
-        static RoguelikeRetainData() { } // .cctor 0x98e720：静态数据从原版内存导入
+        static RoguelikeRetainData() { } // .cctor 0x98e720: static data is imported from original memory
     }
 
     public partial struct RandomGroupKey

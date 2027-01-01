@@ -11,3 +11,8 @@ native/tables/
 native/third_party/
 native/unity-*.zip
 *.bin
+/run/
+/tables/
+*.dll
+*.ab
+*.exe

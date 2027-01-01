@@ -20,5 +20,5 @@ public partial class PlayerPrefs
     [Rva(0x6ec37e0)] [Visual] public static void DeleteKey(string key) { }
     [Rva(0x6ec37b0)] [Visual] public static void DeleteAll() { }
     [Rva(0x6ec39f0)] [Visual] public static void Save() { }
-    protected PlayerPrefs() { } // 占位：给子类和读快照用
+    protected PlayerPrefs() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -41,5 +41,5 @@ public static partial class DateTimeUtil
     [Rva(0x6a3dad0)] public static DateTime GetCurrentCrossDayTime(DateTime fromTime) { throw new NoImpl(0x6a3dad0); }
     [Rva(0x6a3e380)] public static DateTime Min(DateTime d1, DateTime d2) { throw new NoImpl(0x6a3e380); }
     [Rva(0x6a3e3e0)] public static void SetTimeBiasForTestEnv(long biasSeconds) { throw new NoImpl(0x6a3e3e0); }
-    static DateTimeUtil() { } // .cctor 0x6a3e800：静态数据从原版内存导入
+    static DateTimeUtil() { } // .cctor 0x6a3e800: static data is imported from original memory
 }

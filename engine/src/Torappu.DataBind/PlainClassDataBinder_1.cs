@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.DataBind;
 
 public partial class PlainClassDataBinder<T> {
-} // 空壳：不翻译
+} // Empty shell: not translated

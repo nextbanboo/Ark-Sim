@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.Douququ;
 
 public partial class DouququNpcManager {
-} // 空壳：不翻译
+} // Empty shell: not translated

@@ -34,5 +34,5 @@ public partial struct BattleStageInfo
     [Rva(0x6109e0)] public static BattleStageInfo CreateWithApCost(StageData stageData, int ap) { throw new NoImpl(0x6109e0); }
     [Rva(0x610e70)] public static BattleStageInfo Create(StageData stageData) { throw new NoImpl(0x610e70); }
     [Rva(0x610cb0)] public static BattleStageInfo CreateWithAprilFoolStage(AprilFoolStageData stageData) { throw new NoImpl(0x610cb0); }
-    static BattleStageInfo() { } // .cctor 0x611100：静态数据从原版内存导入
+    static BattleStageInfo() { } // .cctor 0x611100: static data is imported from original memory
 }

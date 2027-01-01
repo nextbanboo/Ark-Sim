@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.UI;
 
 public partial struct AttackRangeDescModel {
-} // 空壳：不翻译
+} // Empty shell: not translated

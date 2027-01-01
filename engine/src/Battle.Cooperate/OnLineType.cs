@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.Cooperate;
 
 public enum OnLineType {
-} // 空壳：不翻译
+} // Empty shell: not translated

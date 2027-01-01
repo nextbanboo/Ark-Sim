@@ -45,7 +45,7 @@ public partial class UIDialogueState : Torappu.Battle.UI.UIStateNode
         public static __c __9;
         public static System.Action __9__16_0;
 
-        static __c() { } // .cctor 0xb83130：静态数据从原版内存导入
+        static __c() { } // .cctor 0xb83130: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0xb830c0)] public void _OnInit_b__16_0() { throw new NoImpl(0xb830c0); }
     }

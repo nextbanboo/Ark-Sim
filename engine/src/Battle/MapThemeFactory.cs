@@ -15,6 +15,6 @@ public static partial class MapThemeFactory
     {
         [Rva(0x9052e0)] public DefaultThemeController(MapThemeData data, Map map) { throw new NoImpl(0x9052e0); }
         [Rva(0x905280)] public override void OnInit() { }
-        protected DefaultThemeController() { } // 占位：给子类和读快照用
+        protected DefaultThemeController() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

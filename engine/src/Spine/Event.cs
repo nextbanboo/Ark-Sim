@@ -50,5 +50,5 @@ public partial class Event
     }
     [Rva(0x643a7b0)] public Event(float time, EventData data) { if (data == null) throw new ArgumentNullException("data", "data cannot be null."); this.time = time; this.data = data; }
     [Rva(0x3fcf850)] public override string ToString() { return data.Name; }
-    protected Event() { } // 占位：给子类和读快照用
+    protected Event() { } // Placeholder: for subclasses and for loading snapshots
 }

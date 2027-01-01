@@ -30,5 +30,5 @@ public partial class AVG : SingletonMonoBehaviour<AVG>
     [Rva(0x423c750)] [Visual] public AVG() { }
 
     public partial class PerformanceStoryMiddleware {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

@@ -11,7 +11,7 @@ public abstract partial class UIPluginTalent : BasicTalent
     public ObjectPtr<UnitTalentUIPlugin> m_plugin;
 
     public abstract PluginType type { get; }
-    [Rva(0xa26f50)] public override void DoAttach() { base.DoAttach();owner.eventPool.Once(Entity.Event.ON_FINISH,_OnOwnerFinish); } // 界面小图标不做，天赋本身照样生效
+    [Rva(0xa26f50)] public override void DoAttach() { base.DoAttach();owner.eventPool.Once(Entity.Event.ON_FINISH,_OnOwnerFinish); } // Small UI icons are skipped; the talent itself still works
     public abstract UnitTalentUIPlugin LoadPlugin(string pluginName);
     [Rva(0xa26c80)] [Visual] public virtual UnitTalentUIPlugin CreatePlugin() { return default; }
     [Rva(0xa27210)] public void _OnOwnerFinish(object arg) { FinishPlugin(); }

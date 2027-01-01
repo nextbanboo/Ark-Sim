@@ -94,6 +94,6 @@ public partial struct PlayerDataDelta
         [Rva(0x237e250)] public object FastCloneModel(Newtonsoft.Json.Linq.JToken token, DirtyPath dirty, object model, DataReflectionInfo info) { throw new NoImpl(0x237e250); }
         [Rva(0x237dd80)] public object FastCloneDict(Newtonsoft.Json.Linq.JToken token, DirtyPath dirty, object dict, DataReflectionInfo info) { throw new NoImpl(0x237dd80); }
         [Rva(0x237e8c0)] public bool TryCopyDictValue(object fromDict, object toDict, string strKey, object typedKey, Newtonsoft.Json.Linq.JToken token, in DirtyPath dirty, Torappu.Reflection.DictReflectionInfo dictInfo, DataReflectionInfo valueInfo) { throw new NoImpl(0x237e8c0); }
-        protected IncrementalDelta() { } // 占位：给子类和读快照用
+        protected IncrementalDelta() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

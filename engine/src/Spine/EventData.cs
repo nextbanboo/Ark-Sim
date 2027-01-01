@@ -21,5 +21,5 @@ public partial class EventData
     public float Balance { get; set; }
     [Rva(0x643a710)] public EventData(string name) { throw new NoImpl(0x643a710); }
     [Rva(0x52e660)] public override string ToString() { return name; }
-    protected EventData() { } // 占位：给子类和读快照用
+    protected EventData() { } // Placeholder: for subclasses and for loading snapshots
 }

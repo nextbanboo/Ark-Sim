@@ -49,6 +49,6 @@ public partial class OnPlayEmitter : Effect.Behaviour, IEffectSource, IHookEffec
         [Rva(0x527f60)] [Visual] void IDisposable.Dispose() { }
         [Rva(0x12c6170)] [Visual] public bool MoveNext() { return default; }
         [Rva(0x12c6280)] [Visual] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoEmitWithPreDelay_d__16() { } // 占位：给子类和读快照用
+        protected __DoEmitWithPreDelay_d__16() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

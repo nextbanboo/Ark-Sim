@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.SafeArea.Core;
 
 public partial class SafeAreaImpl {
-} // 空壳：不翻译
+} // Empty shell: not translated

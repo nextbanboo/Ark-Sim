@@ -63,7 +63,7 @@ public partial class BattleVerboseRecorder : IBattleModule
         [Rva(0x765ff0)] public static SourceOrTargetRef Of(Buff buff) { throw new NoImpl(0x765ff0); }
         [Rva(0x766090)] public static uint _MergeGridPos(GridPosition gridPos) { throw new NoImpl(0x766090); }
         [Rva(0x766040)] public static GridPosition SplitGridPos(uint value) { throw new NoImpl(0x766040); }
-        static SourceOrTargetRef() { } // .cctor 0x527f60：静态数据从原版内存导入
+        static SourceOrTargetRef() { } // .cctor 0x527f60: static data is imported from original memory
 
         public enum Type : byte
         {

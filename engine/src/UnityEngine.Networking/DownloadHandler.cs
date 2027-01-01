@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.Networking;
 
 public partial class DownloadHandler {
-} // 空壳：不翻译
+} // Empty shell: not translated

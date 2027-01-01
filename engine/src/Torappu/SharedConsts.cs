@@ -93,7 +93,7 @@ public static partial class SharedConsts
     [Rva(0x6a48cd0)] public static LeftOrRight Opposite(LeftOrRight side) { throw new NoImpl(0x6a48cd0); }
     [Rva(0x6a48ce0)] public static Direction Opposite(Direction dir) { throw new NoImpl(0x6a48ce0); }
     [Rva(0x6a48cb0)] public static Direction OppositeLR(Direction dir) { throw new NoImpl(0x6a48cb0); }
-    static SharedConsts() { } // .cctor 0x6a48d10：静态数据从原版内存导入
+    static SharedConsts() { } // .cctor 0x6a48d10: static data is imported from original memory
 
     public enum LeftOrRight
     {

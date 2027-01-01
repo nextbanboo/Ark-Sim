@@ -20,5 +20,5 @@ public partial class DynamicBindProperty<TProp, TValue> : BindProperty<TValue> w
     public override void LuaDataBinder_AddOrRemove(LuaDataBinder luaDataBinder, bool add) { throw new NoImpl(0x0); }
     public override void Update(DataBindSystem system) { throw new NoImpl(0x0); }
     public DynamicBindProperty() { throw new NoImpl(0x0); }
-    static DynamicBindProperty() { } // .cctor 0x0：静态数据从原版内存导入
+    static DynamicBindProperty() { } // .cctor 0x0: static data is imported from original memory
 }

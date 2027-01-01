@@ -128,5 +128,5 @@ public static partial class MathUtil
     [Rva(0x6a443e0)] public static float OldVertionVector2DotAngle(Vector2 from, Vector2 to) { if(Equals(from, Vector2.zeroVector) || Equals(to, Vector2.zeroVector)) return 90f; float len=(float)Math.Sqrt((to.y*to.y + to.x*to.x)*(from.y*from.y + from.x*from.x)); if(len < 1e-15f) return 0f; float cos=(from.y*to.y+from.x*to.x)/len; if(cos < -1f) cos=-1f; else if(cos > 1f) cos=1f; return (float)Math.Acos(cos)*57.29578f; }
     [Rva(0x6a42b90)] public static Rect Extend(Rect rect, float extendX, float extendY) { throw new NoImpl(0x6a42b90); }
     [Rva(0x44e61e0)] public static uint NextPowerOf2(uint val) { throw new NoImpl(0x44e61e0); }
-    static MathUtil() { } // .cctor 0x6a45120：静态数据从原版内存导入
+    static MathUtil() { } // .cctor 0x6a45120: static data is imported from original memory
 }

@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.Dialog;
 
 public partial class DialogPanel {
-} // 空壳：不翻译
+} // Empty shell: not translated

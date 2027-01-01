@@ -98,7 +98,7 @@ public partial class Act35SideBattleManager : GlobalEnvSystem.EnvManager, IAudio
     [Rva(0x7c1240)] public void _AssignAreaIdsInPrimaryMap(int i, int j, int newId) { throw new NoImpl(0x7c1240); }
     [Rva(0x7c15d0)] public void _AssignSubAreaIdsWithinArea(int i, int j, Area area, int subId) { throw new NoImpl(0x7c15d0); }
     [Rva(0x7c5120)] public Act35SideBattleManager() { throw new NoImpl(0x7c5120); }
-    static Act35SideBattleManager() { } // .cctor 0x7c4fd0：静态数据从原版内存导入
+    static Act35SideBattleManager() { } // .cctor 0x7c4fd0: static data is imported from original memory
 
     public enum GemsType
     {
@@ -138,6 +138,6 @@ public partial class Act35SideBattleManager : GlobalEnvSystem.EnvManager, IAudio
 
         [Rva(0x7c5840)] public Act35SideGemsTileBuildableChecker(Act35SideBattleManager manager) { throw new NoImpl(0x7c5840); }
         [Rva(0x7c5680)] public bool IsCharacterBuildableOnTile(Tile tile, BattleCharacterData sourceData) { throw new NoImpl(0x7c5680); }
-        protected Act35SideGemsTileBuildableChecker() { } // 占位：给子类和读快照用
+        protected Act35SideGemsTileBuildableChecker() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

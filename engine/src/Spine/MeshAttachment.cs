@@ -113,5 +113,5 @@ public partial class MeshAttachment : VertexAttachment, IHasRendererObject
     [Rva(0x64347c0)] public void UpdateUVs() { throw new NoImpl(0x64347c0); }
     [Rva(0x64342a0)] public override Attachment Copy() { throw new NoImpl(0x64342a0); }
     [Rva(0x64345b0)] public MeshAttachment NewLinkedMesh() { throw new NoImpl(0x64345b0); }
-    protected MeshAttachment() { } // 占位：给子类和读快照用
+    protected MeshAttachment() { } // Placeholder: for subclasses and for loading snapshots
 }

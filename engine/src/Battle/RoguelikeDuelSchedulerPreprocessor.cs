@@ -26,5 +26,5 @@ public partial class RoguelikeDuelSchedulerPreprocessor : Roguelike2SchedulerPre
     [Rva(0x98e330)] public RoguelikeDuelSchedulerPreprocessor(Torappu.Battle.Roguelike.RoguelikeInput input, Torappu.Battle.GameMode.GameModeFactory.RoguelikeGameMode gameMode) { throw new NoImpl(0x98e330); }
     [Rva(0x98d420)] public override void DoPreprocess(LevelData levelData, int? subIndex) { throw new NoImpl(0x98d420); }
     [Rva(0x98d340)] public override void Dispose() { throw new NoImpl(0x98d340); }
-    protected RoguelikeDuelSchedulerPreprocessor() { } // 占位：给子类和读快照用
+    protected RoguelikeDuelSchedulerPreprocessor() { } // Placeholder: for subclasses and for loading snapshots
 }

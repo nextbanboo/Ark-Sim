@@ -140,7 +140,7 @@ public partial class Leizi2Talent1Ability : AbstractBasicAttack, BattleAttackRan
         public static __c __9;
         public static Converter<Tile, GridPosition> __9__42_0;
 
-        static __c() { } // .cctor 0xfb5f40：静态数据从原版内存导入
+        static __c() { } // .cctor 0xfb5f40: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0xfb5d60)] public GridPosition _OnCharacterAttackRangeUpdate_b__42_0(Tile tile) { return tile.gridPosition; }
     }
@@ -197,7 +197,7 @@ public partial class Leizi2Talent1Ability : AbstractBasicAttack, BattleAttackRan
         return true;
     }
         [Rva(0xfb6320)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoCastOnAttackRangeTiles_d__49() { } // 占位：给子类和读快照用
+        protected __DoCastOnAttackRangeTiles_d__49() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class __DoCastOnTile_d__50 : IEnumerator<object>, IEnumerator, IDisposable
@@ -232,6 +232,6 @@ public partial class Leizi2Talent1Ability : AbstractBasicAttack, BattleAttackRan
         return true;
     }
         [Rva(0xfb6420)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoCastOnTile_d__50() { } // 占位：给子类和读快照用
+        protected __DoCastOnTile_d__50() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

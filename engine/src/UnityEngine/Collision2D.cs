@@ -35,5 +35,5 @@ public partial class Collision2D
     }
     [Rva(0x6f36cc0)] [Visual] public ContactPoint2D[] GetContacts_Internal() { return default; }
     [Rva(0x6f36ce0)] [Visual] public int GetContacts(ContactPoint2D[] contacts) { return default; }
-    protected Collision2D() { } // 占位：给子类和读快照用
+    protected Collision2D() { } // Placeholder: for subclasses and for loading snapshots
 }

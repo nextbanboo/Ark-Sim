@@ -127,7 +127,7 @@ public partial class AuraAbility : AbilityStandard, IAuraAbilityControl
         [Rva(0xfcc520)] public override void OnRealEnter(Entity target) { if (!m_options.checkAndEnterFunc(target)) m_invalidTarget.Add(target); }
         [Rva(0xfcc5d0)] public override void OnRealExit(Entity target) { m_options.exitFunc(target);m_invalidTarget.Remove(target); }
         [Rva(0xfcc990)] public void _UpdateInvalidTarget() { throw new NoImpl(0xfcc990); }
-        protected TargetEnterExitHandler() { } // 占位：给子类和读快照用
+        protected TargetEnterExitHandler() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial struct Options
         {

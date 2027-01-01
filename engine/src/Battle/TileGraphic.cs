@@ -44,7 +44,7 @@ public partial class TileGraphic : MonoBehaviour
     [Rva(0x95f520)] public virtual void SetLitState(int litLevel) { throw new NoImpl(0x95f520); }
     [Rva(0x95f780)] public virtual void SetLitStrength(float strength) { throw new NoImpl(0x95f780); }
     [Rva(0x95fbf0)] public TileGraphic() { throw new NoImpl(0x95fbf0); }
-    static TileGraphic() { } // .cctor 0x95fb80：静态数据从原版内存导入
+    static TileGraphic() { } // .cctor 0x95fb80: static data is imported from original memory
 
     public enum HighlightType
     {

@@ -157,7 +157,7 @@ public partial class AudioManager : PersistentSingleton<AudioManager>, ISingleto
     [Rva(0x19c1e60)] [Visual] public Torappu.Audio.Engine.AudioAssetRefCollection _EnsureAudioAssetsRefCache(string persistTag) { return default; }
     [Rva(0x19c3fa0)] [Visual] public void _StopChannelsWithAssets(Torappu.Audio.Engine.AudioAssetRefCollection assetsRef) { }
     [Rva(0x19c4a50)] [Visual] public AudioManager() { }
-    static AudioManager() { } // .cctor 0x19c4940：静态数据从原版内存导入
+    static AudioManager() { } // .cctor 0x19c4940: static data is imported from original memory
 
     public partial struct AudioFadeParam
     {
@@ -169,7 +169,7 @@ public partial class AudioManager : PersistentSingleton<AudioManager>, ISingleto
         public float fadeoutDuration;
 
         [Rva(0x19bd3e0)] public void SetCommonDuration(float duration) { throw new NoImpl(0x19bd3e0); }
-        static AudioFadeParam() { } // .cctor 0x19bd480：静态数据从原版内存导入
+        static AudioFadeParam() { } // .cctor 0x19bd480: static data is imported from original memory
     }
 
     public partial struct AudioPlayOption
@@ -186,7 +186,7 @@ public partial class AudioManager : PersistentSingleton<AudioManager>, ISingleto
         public Torappu.Audio.Engine.AudioSpatialParams spatial;
 
         [Rva(0x19c5aa0)] public void SetCommonAudioParam(float volume, float crossFadeDuration, float delay, EaseFunctions.Interpolator.EaseType fadeEaseType) { throw new NoImpl(0x19c5aa0); }
-        static AudioPlayOption() { } // .cctor 0x19c5bb0：静态数据从原版内存导入
+        static AudioPlayOption() { } // .cctor 0x19c5bb0: static data is imported from original memory
     }
 
     public partial class SnapshotParam

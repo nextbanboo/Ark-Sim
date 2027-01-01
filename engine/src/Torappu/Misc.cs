@@ -19,7 +19,7 @@ public static partial class Misc
     [Rva(0x6a85fb0)] public static bool IndexBelongToBinaryMask(int index, long mask) { long b = 1L << index; return (mask & b) == b; }
     [Rva(0x6a85fe0)] public static bool IndexEqualsToBinaryMask(int index, int mask) { return (1 << index) == mask; }
     [Rva(0x6a85fd0)] public static int IndexConvertToBinaryMask(int index) { return 1 << index; }
-    public static bool TryParseEnum<T>(string str, bool ignoreCase, out T result) { result = (T)Enum.Parse(typeof(T), str, ignoreCase); return true; /* 原版认不出来会记一条错误、返回 false；真碰到再说 */ }
+    public static bool TryParseEnum<T>(string str, bool ignoreCase, out T result) { result = (T)Enum.Parse(typeof(T), str, ignoreCase); return true; /* the original logs an error and returns false when it does not recognise it; handle that if it ever happens */ }
     public static bool TryParseMaskEnum<T>(string str, char[] separator, bool ignoreCase, out T result) { throw new NoImpl(0x0); }
     [Rva(0x6a86980)] public static void Reset(Transform transform) { transform.localPosition=Vector3.zero; transform.localScale=Vector3.one; transform.localRotation=Quaternion.identity; }
     [Rva(0x6a86a80)] public static string SafeValue(string str) { throw new NoImpl(0x6a86a80); }

@@ -1,4 +1,4 @@
-// 逐帧记录：格式和实机录像完全一样（移植自 battle_inspector 的 trace/capture.cpp）。
+// Frame by frame recording in exactly the format of real client recordings (ported from trace/capture.cpp of battle_inspector).
 #include "trace/trace_battle.h"
 #include "trace/trace_input.h"
 #include "trace/strict_fields.h"

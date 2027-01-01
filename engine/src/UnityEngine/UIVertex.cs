@@ -19,5 +19,5 @@ public partial struct UIVertex
     public static Vector4 s_DefaultTangent;
     public static UIVertex simpleVert;
 
-    static UIVertex() { } // .cctor 0x6f7ab90：静态数据从原版内存导入
+    static UIVertex() { } // .cctor 0x6f7ab90: static data is imported from original memory
 }

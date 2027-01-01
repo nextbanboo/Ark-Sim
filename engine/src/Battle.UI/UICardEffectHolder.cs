@@ -52,6 +52,6 @@ public partial class UICardEffectHolder : UIFollower
         [Rva(0x130bf80)] [Visual] public virtual void OnAttach(UICardEffectHolder holder) { }
         [Rva(0x130bfe0)] [Visual] public virtual void OnDetach() { }
         [Rva(0x130c040)] [Visual] public virtual void OnTick(FP deltaTime) { }
-        protected CardEffectPlugin() { } // 占位：给子类和读快照用
+        protected CardEffectPlugin() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

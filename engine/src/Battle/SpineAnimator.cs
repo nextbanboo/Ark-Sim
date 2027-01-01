@@ -227,7 +227,7 @@ public abstract partial class SpineAnimator : UnitAnimator, IEffectSource, IProj
         public static DG.Tweening.Core.DOGetter<float> __9__74_0;
         public static Action<Spine.Unity.SkeletonAnimation> __9__75_0;
 
-        static __c() { } // .cctor 0x64e490：静态数据从原版内存导入
+        static __c() { } // .cctor 0x64e490: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0x64dc80)] public void _OnReset_b__66_0(IFaceConfiguration face) { SpineAnimatorRenderHelper.ClearFacePropertyBlocks(face); }
         [Rva(0x55cce0)] public float _OnTakeDamage_b__74_0() { return 0f; }
@@ -253,6 +253,6 @@ public abstract partial class SpineAnimator : UnitAnimator, IEffectSource, IProj
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x64e790)] public bool MoveNext() { switch(__1__state){case 0:__1__state=-1;__2__current=Yields.sharedWaitForEndOfFrame;__1__state=1;return true;case 1:__1__state=-1;skeleton.skeleton.a=__4__this.m_resetAlphaCache;__4__this.m_resetAlphaCache=1f;break;}return false; }
         [Rva(0x64e860)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __ResetSetAlphaInFirstFrame_d__125() { } // 占位：给子类和读快照用
+        protected __ResetSetAlphaInFirstFrame_d__125() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

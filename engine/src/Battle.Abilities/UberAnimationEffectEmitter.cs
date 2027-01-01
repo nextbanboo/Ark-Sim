@@ -15,7 +15,7 @@ public partial class UberAnimationEffectEmitter : UberEffectEmitter
 
     [Rva(0x10921c0)] public override void SetData(Blackboard blackboard) { base.SetData(blackboard); m_animatedAbility = ability as AbstractAnimatedAbility; m_currentIndex = -1; }
     [Rva(0x10916b0)] [Visual] public override void Init(AbilityStandard ability) { }
-    // 特效不做；换动作要做，出手时间跟着动作走
+    // Effects are skipped. The animation switch is kept, because attack timing follows the animation
     [Rva(0x1091cb0)] public override void OnCastStart()
     {
         base.OnCastStart(); if (m_animatedAbility == null || string.IsNullOrEmpty(_sourceAnimKey)) return;

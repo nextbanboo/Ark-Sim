@@ -1,4 +1,4 @@
-// 原版方法 → C# 方法；委托的造和比
+// Original method to C# method; creating and comparing delegates
 using System.Linq.Expressions; using System.Reflection;
 namespace Check;
 
@@ -22,7 +22,7 @@ public sealed class Rva
         foreach (var (target, mid) in o.Del) { Delegate one = null; if (mid != 0 && Find(h.G.Methods[mid]) is MethodInfo m && !m.ContainsGenericParameters) { var self = m.IsStatic ? null : h.Get(target); if (m.IsStatic || self != null && m.DeclaringType.IsInstanceOfType(self)) one = Delegate.CreateDelegate(t, self, m, false); } else if (mid != 0 && Comparer(h.G.Methods[mid])) { var k = t.GetMethod("Invoke").GetParameters()[0].ParameterType; var e = typeof(EqualityComparer<>).MakeGenericType(k).GetProperty("Default").GetValue(null); one = Delegate.CreateDelegate(t, e, typeof(EqualityComparer<>).MakeGenericType(k).GetMethod("Equals", new[] { k, k }), false); } if (one == null) { var w = "委托绑不上 " + (mid == 0 ? "没有方法" : h.G.Classes[(int)h.G.Methods[mid].Cls].CName + "::" + h.G.Methods[mid].Name); h.Lost[w] = h.Lost.GetValueOrDefault(w) + 1; } all = Delegate.Combine(all, one ?? Noop(t)); }
         return all;
     }
-    bool Comparer(NMth m) => m.Name == "Equals" && m.P.Length == 2 && h.G.Classes[(int)m.Cls].CName is var n && (n.Contains("EqualityComparer") || n.EndsWith("InternalStringComparer")); // 基础库自带的比较器，字符串键用的是后一个
+    bool Comparer(NMth m) => m.Name == "Equals" && m.P.Length == 2 && h.G.Classes[(int)m.Cls].CName is var n && (n.Contains("EqualityComparer") || n.EndsWith("InternalStringComparer")); // The comparers that come with the base library; string keys use the second
     public bool Equal(Obj o, Delegate d)
     {
         var l = d.GetInvocationList(); if (l.Length != o.Del.Length) return false;

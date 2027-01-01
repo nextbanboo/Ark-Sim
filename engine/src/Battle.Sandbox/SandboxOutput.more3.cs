@@ -4,13 +4,13 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle.Sandbox;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class SandboxOutput
 {
     public enum EnemyDeathDetailType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public enum UniEnemyDeathDetailType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

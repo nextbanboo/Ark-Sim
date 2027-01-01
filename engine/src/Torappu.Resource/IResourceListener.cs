@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Resource;
 
 public partial interface IResourceListener {
-} // 空壳：不翻译
+} // Empty shell: not translated

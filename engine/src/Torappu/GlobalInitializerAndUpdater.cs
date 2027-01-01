@@ -31,5 +31,5 @@ public partial class GlobalInitializerAndUpdater : SingletonMonoBehaviour<Global
     [Rva(0x1be7250)] public void _InitAPPDefaultCulture() { throw new NoImpl(0x1be7250); }
     [Rva(0x1be7ff0)] public Coroutine _StartCorotuine(IEnumerator coroutine) { throw new NoImpl(0x1be7ff0); }
     [Rva(0x1be8130)] public GlobalInitializerAndUpdater() { throw new NoImpl(0x1be8130); }
-    static GlobalInitializerAndUpdater() { } // .cctor 0x1be8080：静态数据从原版内存导入
+    static GlobalInitializerAndUpdater() { } // .cctor 0x1be8080: static data is imported from original memory
 }

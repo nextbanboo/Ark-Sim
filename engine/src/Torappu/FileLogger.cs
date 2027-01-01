@@ -18,7 +18,7 @@ public partial class FileLogger : IDisposable
     [Rva(0x1e3f680)] public void _OnCatchLog(string logString, string stackTrace, LogType type) { throw new NoImpl(0x1e3f680); }
     [Rva(0x1e3f570)] public string _GenFilePath(string format) { throw new NoImpl(0x1e3f570); }
     [Rva(0x1e3f410)] public static string GetLogDirPath(string dir) { throw new NoImpl(0x1e3f410); }
-    protected FileLogger() { } // 占位：给子类和读快照用
+    protected FileLogger() { } // Placeholder: for subclasses and for loading snapshots
 
     public enum LogLevel
     {

@@ -188,14 +188,14 @@ public partial class SandboxV3BattleSaveManager : IBattleModule
     [Rva(0xec45b0)] public void _OnWebViewTaggingXbchpy() { throw new NoImpl(0xec45b0); }
     [Rva(0xec4620)] public void _OnXbchstDevourChar(object arg) { throw new NoImpl(0xec4620); }
     [Rva(0xec3e50)] public void _OnRecipeChanged(object arg) { throw new NoImpl(0xec3e50); }
-    protected SandboxV3BattleSaveManager() { } // 占位：给子类和读快照用
+    protected SandboxV3BattleSaveManager() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial class SandboxV3BattleSaveData {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class SandboxV3RelicSave {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class SandboxV3TaskTaggingInfo {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

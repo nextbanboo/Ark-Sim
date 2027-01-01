@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.EventSystems;
 
 public partial class PointerEventData {
-} // 空壳：不翻译
+} // Empty shell: not translated

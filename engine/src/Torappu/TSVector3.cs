@@ -36,7 +36,7 @@ public partial struct TSVector3
     {
         [Rva(0x6a701c0)] get { throw new NoImpl(0x6a701c0); }
     }
-    static TSVector3() { } // .cctor 0x6a6fb40：静态数据从原版内存导入
+    static TSVector3() { } // .cctor 0x6a6fb40: static data is imported from original memory
     [Rva(0x6a6ce60)] public static TSVector3 Abs(TSVector3 other) { throw new NoImpl(0x6a6ce60); }
     [Rva(0x6a6d250)] public static TSVector3 ClampMagnitude(TSVector3 vector, FP maxLength) { throw new NoImpl(0x6a6d250); }
     [Rva(0x6a70010)] public TSVector3(int x, int y, int z) : this() { throw new NoImpl(0x6a70010); }

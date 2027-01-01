@@ -18,7 +18,7 @@ public partial struct BattleVoiceOption
     {
         [Rva(0x24645a0)] get { throw new NoImpl(0x24645a0); }
     }
-    static BattleVoiceOption() { } // .cctor 0x2464530：静态数据从原版内存导入
+    static BattleVoiceOption() { } // .cctor 0x2464530: static data is imported from original memory
 
     public enum BattleVoiceType
     {

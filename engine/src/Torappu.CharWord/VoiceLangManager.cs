@@ -42,11 +42,11 @@ public partial class VoiceLangManager : Singleton<VoiceLangManager>
     [Rva(0x3f54340)] [Visual] public NewVoiceTimeData _GetPrevNearestTimeDataInList(List<NewVoiceTimeData> timeSortedList, long timestamp) { return default; }
     [Rva(0x3f52860)] [Visual] public static string GetVoicePathByGroupType(VoiceLangGroupType groupType, string wordKey, string voiceAsset) { return default; }
     [Rva(0x3f52e00)] [Visual] public static string GetVoiceSettingTrackType(VoiceLangType voiceType) { return default; }
-    static VoiceLangManager() { } // .cctor 0x3f547c0：静态数据从原版内存导入
+    static VoiceLangManager() { } // .cctor 0x3f547c0: static data is imported from original memory
 
     public enum HotUpdatePref {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial struct VoicePath {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

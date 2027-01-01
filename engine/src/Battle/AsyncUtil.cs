@@ -48,7 +48,7 @@ public static partial class AsyncUtil
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x693ec0)] public bool MoveNext() { switch(__1__state){case 0:__1__state=-1;_frameCnt_5__2=Math.Max(1,Mathf.RoundToInt(time/BattleController.deltaPlayTime));_frameI_5__3=0;break;case 1:__1__state=-1;++_frameI_5__3;break;default:return false;}if(_frameCnt_5__2<=_frameI_5__3)return false;__2__current=Yields.sharedWaitForFixedUpdate;__1__state=1;return true; }
         [Rva(0x693fc0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _WaitForFixedSeconds_d__0() { } // 占位：给子类和读快照用
+        protected _WaitForFixedSeconds_d__0() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _WaitWhileForFixedSeconds_d__1 : IEnumerator<object>, IEnumerator, IDisposable
@@ -72,7 +72,7 @@ public static partial class AsyncUtil
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x694610)] public bool MoveNext() { switch(__1__state){case 0:__1__state=-1;_frameCnt_5__2=Math.Max(1,Mathf.RoundToInt(time/BattleController.deltaPlayTime));_frameI_5__3=0;break;case 1:__1__state=-1;if(!predicate())return false;++_frameI_5__3;break;default:return false;}if(_frameCnt_5__2<=_frameI_5__3)return false;__2__current=Yields.sharedWaitForFixedUpdate;__1__state=1;return true; }
         [Rva(0x694730)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _WaitWhileForFixedSeconds_d__1() { } // 占位：给子类和读快照用
+        protected _WaitWhileForFixedSeconds_d__1() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _WaitWhileFixed_d__4 : IEnumerator<object>, IEnumerator, IDisposable
@@ -93,7 +93,7 @@ public static partial class AsyncUtil
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x694510)] public bool MoveNext() { switch(__1__state){case 0:__1__state=-1;break;case 1:__1__state=-1;if(!predicate())return false;break;default:return false;}__2__current=Yields.sharedWaitForFixedUpdate;__1__state=1;return true; }
         [Rva(0x6945c0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _WaitWhileFixed_d__4() { } // 占位：给子类和读快照用
+        protected _WaitWhileFixed_d__4() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _WaitForFixedSeconds_d__5 : IEnumerator<object>, IEnumerator, IDisposable
@@ -116,7 +116,7 @@ public static partial class AsyncUtil
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x694010)] public bool MoveNext() { switch(__1__state){case 0:__1__state=-1;_frameCnt_5__2=Math.Max(1,MathUtil.RoundToInt(time/(FP)BattleController.deltaPlayTime));_frameI_5__3=0;break;case 1:__1__state=-1;++_frameI_5__3;break;default:return false;}if(_frameCnt_5__2<=_frameI_5__3)return false;__2__current=Yields.sharedWaitForFixedUpdate;__1__state=1;return true; }
         [Rva(0x694180)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _WaitForFixedSeconds_d__5() { } // 占位：给子类和读快照用
+        protected _WaitForFixedSeconds_d__5() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _WaitWhileForFixedSeconds_d__6 : IEnumerator<object>, IEnumerator, IDisposable
@@ -140,6 +140,6 @@ public static partial class AsyncUtil
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x694780)] public bool MoveNext() { switch(__1__state){case 0:__1__state=-1;_frameCnt_5__2=Math.Max(1,MathUtil.RoundToInt(time/(FP)BattleController.deltaPlayTime));_frameI_5__3=0;break;case 1:__1__state=-1;if(!predicate())return false;++_frameI_5__3;break;default:return false;}if(_frameCnt_5__2<=_frameI_5__3)return false;__2__current=Yields.sharedWaitForFixedUpdate;__1__state=1;return true; }
         [Rva(0x694910)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _WaitWhileForFixedSeconds_d__6() { } // 占位：给子类和读快照用
+        protected _WaitWhileForFixedSeconds_d__6() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

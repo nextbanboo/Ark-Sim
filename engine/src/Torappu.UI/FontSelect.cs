@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.UI;
 
 public partial class FontSelect {
-} // 空壳：不翻译
+} // Empty shell: not translated

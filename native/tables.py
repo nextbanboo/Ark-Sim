@@ -1,6 +1,6 @@
-"""技能的技力、持续时间和干员的基础属性，在客户端里带着反作弊的保护，引擎不去读。这里用网上公开的数据表补上。
+"""SP costs, skill durations and base operator stats are protected by the anti-cheat in the client, so the engine does not read them. They are filled in here from public data tables.
 
-第一次查资料时自动下载到 tables/，之后不再联网。游戏更新后重新取：  python tables.py
+Downloaded to tables/ the first time data is queried, and not again after that. Fetch again after a game update:  python tables.py
 """
 import json
 import sys
@@ -44,7 +44,7 @@ def whole(x):
 
 
 def fill(mine, public):
-    """引擎没给的数（没有这一项，或者是 None）用公开表的，别的都以本机客户端为准"""
+    """Numbers the engine did not give (missing or None) come from the public table; everything else follows the local client"""
     if mine is None:
         return whole(public)
     if isinstance(mine, dict) and isinstance(public, dict):
@@ -55,7 +55,7 @@ def fill(mine, public):
 
 
 def complete(request, answer):
-    """引擎的回答里缺的数补上"""
+    """Fill in the numbers missing from the engine's answer"""
     if "error" in answer:
         return answer
     op, name = request.get("op"), request.get("name")

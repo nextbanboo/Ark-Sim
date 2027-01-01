@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Resource;
 
 public partial class AsyncResource {
-} // 空壳：不翻译
+} // Empty shell: not translated

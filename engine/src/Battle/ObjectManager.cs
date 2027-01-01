@@ -17,5 +17,5 @@ public partial class ObjectManager
     [Rva(0x95b4c0)] public void Clear() { throw new NoImpl(0x95b4c0); }
     [Rva(0x95b5b0)] public void OnFixedUpdate(FP deltaTime, HashSet<PlayerSide> inactivePlayers) { int n = m_objects.count; m_cachedList.Clear(); for (int i = 0; i < n; i++) if (m_objects[i].validAndBorned && !inactivePlayers.Contains(m_objects[i].playerSide)) m_cachedList.Add(m_objects[i]); int count = m_cachedList.Count; for (int i = 0; i < count; ++i) m_cachedList[i].OnTick(deltaTime); }
     [Rva(0x95b7e0)] public void OnLateFixedUpdate(FP deltaTime, HashSet<PlayerSide> inactivePlayers) { int n = m_objects.count; m_cachedList.Clear(); for (int i = 0; i < n; i++) if (m_objects[i].validAndBorned && !inactivePlayers.Contains(m_objects[i].playerSide)) m_cachedList.Add(m_objects[i]); int count = m_cachedList.Count; for (int i = 0; i < count; ++i) m_cachedList[i].OnLateTick(deltaTime); }
-    protected ObjectManager() { } // 占位：给子类和读快照用
+    protected ObjectManager() { } // Placeholder: for subclasses and for loading snapshots
 }

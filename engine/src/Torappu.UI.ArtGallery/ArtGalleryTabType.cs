@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.UI.ArtGallery;
 
 public enum ArtGalleryTabType {
-} // 空壳：不翻译
+} // Empty shell: not translated

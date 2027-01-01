@@ -42,5 +42,5 @@ public partial class UnitManager
     [Rva(0xb3d010)] public Character GetCharacterByAlias(string alias) { throw new NoImpl(0xb3d010); }
     [Rva(0xb3e440)] public bool TryGetCharacterById(string id, out Character character) { throw new NoImpl(0xb3e440); }
     [Rva(0xb3e600)] public bool TryGetCharacterByUid(uint uniqueId, out Character character) { throw new NoImpl(0xb3e600); }
-    protected UnitManager() { } // 占位：给子类和读快照用
+    protected UnitManager() { } // Placeholder: for subclasses and for loading snapshots
 }

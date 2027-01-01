@@ -102,7 +102,7 @@ public partial class TDynamicTree<T>
             return iB;
         }
         return iA; }
-    /* 小助手，原版是内联的 */
+    /* small helper, inlined in the original */
     void _Reparent(int parent, int from, int to) { if (parent == -1) m_root = to; else if (m_nodes[parent].child1 == from) m_nodes[parent].child1 = to; else m_nodes[parent].child2 = to; }
     void _FixUpwards(int i) { while (i != -1) { i = _Balance(i); var n = m_nodes[i]; int c1 = n.child1, c2 = n.child2; n.height = 1 + Math.Max(m_nodes[c1].height, m_nodes[c2].height); n.aabb.Combine(ref m_nodes[c1].aabb, ref m_nodes[c2].aabb); i = n.parent; } }
     public int ComputeHeight() { throw new NoImpl(0x0); }

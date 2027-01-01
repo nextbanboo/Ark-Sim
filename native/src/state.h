@@ -1,17 +1,17 @@
 #pragma once
 #include <cstddef>
 #include <cstdint>
-// 存档 / 读档：把整个进程（除了几个空闲线程的栈）恢复到存档那一刻。
-// 同一关同一编队试很多方案时，不用重新加载，也不用重打相同的开头。
-void stateInit();                 // 引擎加载之前调用一次
-int stateSave();                  // 在主线程上存一档，返回档号；之后读这个档时，会从这里再返回一次，返回值是 -1 - 档号；存不成返回 -1000
-void stateLoad(int);              // 读档，不再返回；如果返回了，说明读不成，要走正常流程
-void stateDrop();                 // 全部存档作废，恢复正常运行
+// Save / restore: bring the whole process (except the stacks of a few idle threads) back to the moment of saving.
+// When trying many plans on the same stage with the same squad, neither loading nor shared openings have to be repeated.
+void stateInit();                 // Call once before the engine is loaded
+int stateSave();                  // Save a snapshot on the main thread and return its number. Restoring it later returns from here once more, with -1 - number; returns -1000 when saving fails
+void stateLoad(int);              // Restore; does not return. If it does, the restore was not possible and the normal path must be taken
+void stateDrop();                 // Discard all snapshots and run normally again
 int stateCount();
 struct StateInfo { size_t regions, protectedBytes, savedBytes, faults; double saveMs, loadMs; };
 StateInfo stateInfo();
-void stateCloseNow(bool on);      // 存着档的时候，关句柄会推迟到存档作废；自己刚打开、存档里肯定没有的文件，用它马上关掉，不然改不了名
-char* stateKeep(size_t bytes);    // 要一块不随读档倒退的内存
-char* stateReserve(size_t bytes); // 同上，先只占地址，要用多少再 stateGrow
+void stateCloseNow(bool on);      // While snapshots are held, closing a handle is postponed until they are discarded. Use this to close a file at once when it was just opened and cannot be in a snapshot, otherwise it cannot be renamed
+char* stateKeep(size_t bytes);    // Get a block of memory that is not rewound by a restore
+char* stateReserve(size_t bytes); // Same, but only reserve the addresses; call stateGrow as needed
 void stateGrow(char* base, size_t& cap, size_t want);
-void stateTouch(void* p, size_t n); // 系统内核要往这里写：先放开，不然会直接失败
+void stateTouch(void* p, size_t n); // The kernel is about to write here: unlock it first, otherwise the call simply fails

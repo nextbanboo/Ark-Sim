@@ -59,5 +59,5 @@ public partial class BattleCostManager
     [Rva(0x6b8c30)] public void UpdateCost(FP fixedDeltaTime, PlayerSide side) { if(m_costLockReason!=0)return;int value=GetCost(side);if(value>=GetMaxCost(side))return;var timer=GetCostTimer(side);if(!timer.isValid)return;if(value<0)fixedDeltaTime*=(FP)m_negativeRecoveryMultiplier;timer.Update(fixedDeltaTime);while(timer.isReady){SetCost(++value,side);timer.Next();} }
     [Rva(0x6b7530)] public void InitCostForSide(PlayerSide side, int maxCost, int minCost, int initialCost, int initMinCostUp, int initCostUp, float costIncreaseTime) { throw new NoImpl(0x6b7530); }
     [Rva(0x6b7fd0)] public void Reset() { throw new NoImpl(0x6b7fd0); }
-    protected BattleCostManager() { } // 占位：给子类和读快照用
+    protected BattleCostManager() { } // Placeholder: for subclasses and for loading snapshots
 }

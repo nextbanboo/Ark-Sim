@@ -63,5 +63,5 @@ public partial class DirectionCursor : BasicCursor
     [Rva(0x8eaab0)] public GridPosition _GetNextGrid(GridPosition gridPos) { int i = m_cursor; while (i < m_route.checkpointCnt) { var cp = m_checkpoints[i]; if (cp is MoveCheckpoint move) return move.GetNextGrid(gridPos); i = cp.NextCursor(i); } return m_route.GetTargetNextMap(pathCostProfile)[gridPos.row,gridPos.col].GetSafeNextGrid(); }
     [Rva(0x8e8300)] public override Vector2 GetLocatorPosition() { return m_obj.mapPosition + m_offset; }
     [Rva(0x8e8af0)] public GridPosition GetNextGrid(GridPosition gridPos) { throw new NoImpl(0x8e8af0); }
-    protected DirectionCursor() { } // 占位：给子类和读快照用
+    protected DirectionCursor() { } // Placeholder: for subclasses and for loading snapshots
 }

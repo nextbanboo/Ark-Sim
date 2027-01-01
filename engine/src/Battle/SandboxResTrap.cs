@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Torappu.Battle;
 
-/// <summary>生息演算的资源点。只给 is/as 判断用，里面的逻辑不翻</summary>
+/// <summary>Resource point in Reclamation Algorithm. Only used for is/as checks; its logic is not translated</summary>
 public partial class SandboxResTrap : Trap
 {
     public int m_maxStockCount;

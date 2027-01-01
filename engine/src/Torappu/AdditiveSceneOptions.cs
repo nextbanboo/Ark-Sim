@@ -11,5 +11,5 @@ public partial struct AdditiveSceneOptions
     public bool replaceIfExists;
     public static AdditiveSceneOptions Default;
 
-    static AdditiveSceneOptions() { } // .cctor 0x1ac8b70：静态数据从原版内存导入
+    static AdditiveSceneOptions() { } // .cctor 0x1ac8b70: static data is imported from original memory
 }

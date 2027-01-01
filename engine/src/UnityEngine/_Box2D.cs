@@ -1,11 +1,11 @@
 using System; using System.Collections.Generic;
 namespace UnityEngine;
-// 碰撞体重叠判定。算法照 Box2D 2.3（Erin Catto，zlib 许可）的 b2Distance / b2TestOverlap，Unity 用的就是这份；float 运算次序一致
+// Collider overlap test. Algorithm from b2Distance / b2TestOverlap in Box2D 2.3 (Erin Catto, zlib license), which Unity uses; the float operation order is the same
 public struct _Xf { public float px, py, s, c; static int I(float x) => BitConverter.SingleToInt32Bits(x); public readonly bool Same(in _Xf o) => I(px) == I(o.px) && I(py) == I(o.py) && I(s) == I(o.s) && I(c) == I(o.c); [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] public Vector2 Mul(Vector2 v) => new Vector2 { x = (c * v.x - s * v.y) + px, y = (s * v.x + c * v.y) + py }; [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] public Vector2 MulT(Vector2 v) => new Vector2 { x = c * v.x + s * v.y, y = -s * v.x + c * v.y }; }
 public sealed class _Shape
 {
-    public Vector2[] P; public int N; public float R; public _Xf X; public bool Circle; /* 配对时谁在前：多边形、胶囊、圆 */ public int Rank; Vector2[] nor, norP, boxP; bool stout; /* 每条边都不短 */ _Xf boxX; float bx0, by0, bx1, by1;
-    /// <summary>每条边朝外的方向，用到才算（b2PolygonShape::Set；胶囊当成两个角的多边形，0xb79c60）</summary>
+    public Vector2[] P; public int N; public float R; public _Xf X; public bool Circle; /* order within a pair: polygon, capsule, circle */ public int Rank; Vector2[] nor, norP, boxP; bool stout; /* no edge is too short */ _Xf boxX; float bx0, by0, bx1, by1;
+    /// <summary>Outward normal of each edge, computed on demand (b2PolygonShape::Set; a capsule counts as a two-corner polygon, 0xb79c60)</summary>
     public Vector2[] Normals() { if (nor != null && norP == P) return nor; norP = P; stout = true; var a = new Vector2[N]; for (int i = 0; i < N; i++) { if (i == 1 && N == 2) { a[1] = new Vector2 { x = -a[0].x, y = -a[0].y }; break; } var e = Sub(P[i + 1 < N ? i + 1 : 0], P[i]); a[i] = new Vector2 { x = e.y, y = e.x * -1f }; if (Unit(ref a[i]) < 0.02f) stout = false; } return nor = a; }
     int Support(Vector2 d) { int best = 0; float v = P[0].x * d.x + P[0].y * d.y; for (int i = 1; i < N; i++) { float t = P[i].x * d.x + P[i].y * d.y; if (t > v) { best = i; v = t; } } return best; }
     struct V { public Vector2 wA, wB, w; public float a; public int iA, iB; }
@@ -15,9 +15,9 @@ public sealed class _Shape
     [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)] static Vector2 Sub(Vector2 a, Vector2 b) => new Vector2 { x = a.x - b.x, y = a.y - b.y };
     public static bool Overlap(_Shape A, _Shape B)
     {
-        const float eps = 1.1920928955078125e-07f; if (A.Circle && B.Circle) { // 两个圆：下面那套只会走一圈，直接写出来
+        const float eps = 1.1920928955078125e-07f; if (A.Circle && B.Circle) { // Two circles: the loop below would run only once, so write it out directly
             var ca = A.X.Mul(A.P[0]); var cb = B.X.Mul(B.P[0]); var g = Sub(ca, cb); float len = MathF.Sqrt(g.x * g.x + g.y * g.y), sum = A.R + B.R; len = len > sum && len > eps ? len - sum : 0f; return len < 10f * eps; }
-        if (B.Circle && A.N > 2 && A.Rank == 0) // 多边形对圆：离边界还远的直接看距离，差不到 0.005 的才走下面那套
+        if (B.Circle && A.N > 2 && A.Rank == 0) // Polygon against circle: decide by distance when clearly away from the boundary; within 0.005 use the loop below
         {
             var n0 = A.Normals(); if (A.stout) { var w = B.X.Mul(B.P[0]); var q = A.X.MulT(new Vector2 { x = w.x - A.X.px, y = w.y - A.X.py }); var ap = A.P; float far = float.MinValue, sum = A.R + B.R; for (int i = 0; i < n0.Length; i++) { float t = n0[i].x * (q.x - ap[i].x) + n0[i].y * (q.y - ap[i].y); if (t > far) far = t; } if (far > sum + 0.005f) return false; if (far < -0.005f) return true;
                 float near = float.MaxValue; for (int i = 0; i < ap.Length; i++) { var a = ap[i]; var e = Sub(ap[i + 1 < ap.Length ? i + 1 : 0], a); var f = Sub(q, a); float t = Math.Clamp(Dot(f, e) / Dot(e, e), 0f, 1f); f.x -= e.x * t; f.y -= e.y * t; near = MathF.Min(near, Dot(f, f)); } near = MathF.Sqrt(near); if (near > sum + 0.005f) return false; if (sum > 0.005f && near < sum - 0.005f) return true; }
@@ -51,13 +51,13 @@ public sealed class _Shape
         float j = 1f / (d123_1 + d123_2 + d123_3); v[0].a = d123_1 * j; v[1].a = d123_2 * j; v[2].a = d123_3 * j; n = 3;
     }
     public static float Unit(ref Vector2 v) { float n = MathF.Sqrt(v.x * v.x + v.y * v.y); if (n < 1.1920929e-07f) return 0f; float k = 1f / n; v.x *= k; v.y *= k; return n; }
-    /// <summary>顶点重排：从最右边（一样就最下面）那个开始逆时针（b2PolygonShape::Set）。一样远时挑哪个顶点跟这个先后有关</summary>
+    /// <summary>Reorder vertices: counter-clockwise from the rightmost (lowest on a tie) one (b2PolygonShape::Set). Which vertex wins a distance tie depends on this order</summary>
     public void Hull()
     {
         int n = N, first = 0; for (int i = 1; i < n; i++) if (P[i].x > P[first].x || P[i].x == P[first].x && P[i].y < P[first].y) first = i; var o = new Vector2[n]; int m = 0, at = first;
         while (m < n) { o[m] = P[at]; int e = 0; for (int j = 1; j < n; j++) { if (e == at) { e = j; continue; } var r = Sub(P[e], o[m]); var v = Sub(P[j], o[m]); float c = Cross(r, v); if (c < 0f || c == 0f && Dot(v, v) > Dot(r, r)) e = j; } m++; at = e; if (e == first) break; } P = o; N = m;
     }
-    /// <summary>密度是 1 时的质量和重心：胶囊 0xb77410，圆 0xb77590，多边形 0xb77640</summary>
+    /// <summary>Mass and centre of mass at density 1: capsule 0xb77410, circle 0xb77590, polygon 0xb77640</summary>
     public void Weigh(out float m, out Vector2 at)
     {
         const float pi = 3.1415927410125732f; if (Circle) { m = R * pi * R; at = P[0]; return; }
@@ -69,22 +69,22 @@ public sealed class _Shape
         for (int i = 0; i < N; i++) { var a = P[i]; var b = P[i + 1 < N ? i + 1 : 0]; float x1 = a.x - sx, y1 = a.y - sy, x2 = b.x - sx, y2 = b.y - sy, t = (y2 * x1 - x2 * y1) * 0.5f; area += t; t *= 0.3333333432674408f; ax += (x2 + x1) * t; ay += (y2 + y1) * t; }
         area = MathF.Abs(area); m = area; inv = 1f / area; at = new Vector2 { x = sx + ax * inv, y = sy + ay * inv };
     }
-    /// <summary>点在不在里面。圆看距离，多边形看每条边的外侧（b2PolygonShape::TestPoint），皮厚不算</summary>
+    /// <summary>Whether a point is inside. Circles use distance; polygons test the outer side of each edge (b2PolygonShape::TestPoint), without skin radius</summary>
     public bool Has(Vector2 at)
     {
         if (Circle) { var o = X.Mul(P[0]); var d = Sub(at, o); return d.x * d.x + d.y * d.y <= R * R; }
-        if (boxP != P || !boxX.Same(X)) { boxP = P; boxX = X; bool any = false; Box(ref any, ref bx0, ref by0, ref bx1, ref by1); } if (at.x < bx0 - 0.01f || at.x > bx1 + 0.01f || at.y < by0 - 0.01f || at.y > by1 + 0.01f) return false; // 离得远的不用细算
+        if (boxP != P || !boxX.Same(X)) { boxP = P; boxX = X; bool any = false; Box(ref any, ref bx0, ref by0, ref bx1, ref by1); } if (at.x < bx0 - 0.01f || at.x > bx1 + 0.01f || at.y < by0 - 0.01f || at.y > by1 + 0.01f) return false; // Far away, no detailed test needed
         var l = X.MulT(new Vector2 { x = at.x - X.px, y = at.y - X.py });
         for (int i = 0; i < N; i++) { var a = P[i]; var b = P[i + 1 < N ? i + 1 : 0]; float nx = b.y - a.y, ny = -(b.x - a.x), len = MathF.Sqrt(nx * nx + ny * ny); if (len >= 1.1920928955078125e-07f) { float k = 1f / len; nx *= k; ny *= k; } if (nx * (l.x - a.x) + ny * (l.y - a.y) > 0f) return false; }
         return N > 2;
     }
-    /// <summary>一串点里哪些在里面，和一个个问 Has 一样</summary>
+    /// <summary>Which of several points are inside; same as calling Has on each</summary>
     public void Mark(Vector2[] at, bool[] on, int n)
     {
         if (Circle) { var o = X.Mul(P[0]); float r2 = R * R; for (int i = 0; i < n; i++) { float dx = at[i].x - o.x, dy = at[i].y - o.y; if (dx * dx + dy * dy <= r2) on[i] = true; } return; }
         bool any = false; float x0 = 0, y0 = 0, x1 = 0, y1 = 0; Box(ref any, ref x0, ref y0, ref x1, ref y1); x0 -= 0.01f; y0 -= 0.01f; x1 += 0.01f; y1 += 0.01f; for (int i = 0; i < n; i++) if (!on[i] && at[i].x >= x0 && at[i].x <= x1 && at[i].y >= y0 && at[i].y <= y1 && Has(at[i])) on[i] = true;
     }
-    /// <summary>包围盒。多边形的皮厚不算在内，圆和胶囊的半径算</summary>
+    /// <summary>Bounding box. Excludes the polygon skin radius, includes the radius of circles and capsules</summary>
     public void Box(ref bool any, ref float x0, ref float y0, ref float x1, ref float y1)
     {
         var a = X.Mul(P[0]); float lx = a.x, ly = a.y, ux = a.x, uy = a.y; for (int i = 1; i < N; i++) { var b = X.Mul(P[i]); lx = lx < b.x ? lx : b.x; ly = ly < b.y ? ly : b.y; ux = ux > b.x ? ux : b.x; uy = uy > b.y ? uy : b.y; }
@@ -93,23 +93,23 @@ public sealed class _Shape
 }
 public partial class Collider2D
 {
-    const float Skin = 0.009999999776482582f; _Shape _shape; // 装快照的对象不跑初始化，用到再造
+    const float Skin = 0.009999999776482582f; _Shape _shape; // Objects loaded from a snapshot do not run their initialiser, so create it on demand
     public static Rigidbody2D _BodyOf(Transform t) { for (; t is not null; t = t._parent) foreach (var c in t._go._components) if (c is Rigidbody2D b && b._simulated) return b; return null; }
-    /// <summary>现在的形状。关着、物体没激活时没有形状</summary>
+    /// <summary>The current shape. There is none while disabled or while the object is inactive</summary>
     public _Shape _Now()
     {
         if (_World2D.Ready) { _World2D.Sync(); return _fix?.Shape; }
         if (!_enabled || !_go._inHierarchy || !_Alive(this)) return null; var s = _shape ??= new(); var b = _BodyOf(_go._transform); s.X = b is null ? new _Xf { c = 1f } : _World2D.At(b); float[] rel = null; _Trs.Rel(_go._transform, b?._go._transform, ref rel); return _Build(s, rel) ? s : null;
     }
-    /// <summary>做形状：圆 0xb585d0，盒子 0xb67c10。rel 是相对刚体的矩阵</summary>
+    /// <summary>Build the shape: circle 0xb585d0, box 0xb67c10. rel is the matrix relative to the body</summary>
     public bool _Build(_Shape s, float[] rel)
     {
         Vector2 Local(float x, float y) => new Vector2 { x = rel[0] * x + rel[3] * y + rel[9], y = rel[1] * x + rel[4] * y + rel[10] };
         if (this is CircleCollider2D) { var z = _Trs.Lossy(_go._transform); float k = Math.Max(Math.Abs(z.x), Math.Abs(z.y)); s.Circle = true; s.Rank = 2; s.N = 1; s.P ??= new Vector2[1]; s.P[0] = Local(_offset.x, _offset.y); s.R = Math.Clamp(k * _radius, 0.0001f, 1000000f); return true; }
         if (_dir > 0)
-        { // 胶囊 0xb68130：两个点加半径
+        { // Capsule 0xb68130: two points and a radius
             float hx = _size.x * 0.5f, hy = _size.y * 0.5f; var a = Local(_offset.x - hx, _offset.y); var b = Local(_offset.x + hx, _offset.y); var c = Local(_offset.x, _offset.y - hy); var d = Local(_offset.x, _offset.y + hy); var u = new Vector2 { x = b.x - a.x, y = b.y - a.y }; var v = new Vector2 { x = d.x - c.x, y = d.y - c.y };
-            float w = _Shape.Unit(ref u), h = _Shape.Unit(ref v), near = MathF.Abs(w - h) <= 0.005f ? 0.005f : 0f; if (_dir == 2) { (w, h) = (h, w); (a, b, c, d) = (c, d, a, b); v = u; } // 下面按竖的写
+            float w = _Shape.Unit(ref u), h = _Shape.Unit(ref v), near = MathF.Abs(w - h) <= 0.005f ? 0.005f : 0f; if (_dir == 2) { (w, h) = (h, w); (a, b, c, d) = (c, d, a, b); v = u; } // Written for the vertical case below
             s.R = w * 0.5f; if (6.25e-6f > s.R * s.R) return false; if (!(h > w)) w = h - 0.0001f; w = (w + near) * 0.5f; v.x *= w; v.y *= w; s.Rank = 1; s.N = 2; s.P = new[] { new Vector2 { x = v.x + c.x, y = v.y + c.y }, new Vector2 { x = d.x - v.x, y = d.y - v.y } }; return true;
         }
         s.R = Skin + _edge; if (this is BoxCollider2D) { float hx = _size.x * 0.5f, hy = _size.y * 0.5f; s.P = new Vector2[4]; s.P[0] = Local(_offset.x - hx, _offset.y - hy); s.P[1] = Local(_offset.x + hx, _offset.y - hy); s.P[2] = Local(_offset.x + hx, _offset.y + hy); s.P[3] = Local(_offset.x - hx, _offset.y + hy); }
@@ -123,7 +123,7 @@ public partial class Collider2D
 public static partial class _Query
 {
     static readonly _Shape ask = new() { P = new Vector2[4] }; static readonly List<int> found = new();
-    /// <summary>和 ask 重叠的碰撞体。原版按世界 z 从小到大插入排序，同 z 保持找到的先后</summary>
+    /// <summary>Colliders overlapping ask. The original insertion-sorts by world z ascending and keeps the found order for equal z</summary>
     static int Run(Collider2D[] to, int mask)
     {
         int n = 0; Span<float> z = stackalloc float[Math.Min(to.Length, 512)]; if (_World2D.Ready)

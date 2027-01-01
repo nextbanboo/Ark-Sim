@@ -43,6 +43,6 @@ public abstract partial class VertexAttachment : Attachment
     [Rva(0x644ba30)] public void ComputeWorldVertices(Slot slot, float[] worldVertices) { throw new NoImpl(0x644ba30); }
     [Rva(0x644b3f0)] public void ComputeWorldVertices(Slot slot, int start, int count, float[] worldVertices, int offset, int stride) { throw new NoImpl(0x644b3f0); }
     [Rva(0x644ba60)] public void CopyTo(VertexAttachment attachment) { throw new NoImpl(0x644ba60); }
-    static VertexAttachment() { } // .cctor 0x644bbc0：静态数据从原版内存导入
-    protected VertexAttachment() { } // 占位：给子类和读快照用
+    static VertexAttachment() { } // .cctor 0x644bbc0: static data is imported from original memory
+    protected VertexAttachment() { } // Placeholder: for subclasses and for loading snapshots
 }

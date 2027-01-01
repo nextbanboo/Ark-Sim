@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class TileSelector
 {
@@ -40,7 +40,7 @@ partial class TileSelector
         public static __c __9;
         public static Comparison<Tile> __9__92_4;
 
-        static __c() { } // .cctor 0xab04b0：静态数据从原版内存导入
+        static __c() { } // .cctor 0xab04b0: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0xaafd30)] public int __DoFilter_b__92_4(Tile a, Tile b) { var x=a.GetCharacter();var y=b.GetCharacter();if(x==null)return -1;if(y==null)return 1;return (int)((x.createdTime-y.createdTime)._serializedValue>>32); }
     }

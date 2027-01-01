@@ -28,5 +28,5 @@ public abstract partial class DeckModifier : IOverrideableDeckModifier
     [Rva(0x71e610)] public virtual bool TryGetMinCostDelta(out int costDelta) { costDelta=0;return false; }
     [Rva(0x71e5c0)] public virtual bool TryGetCardCostDelta(Deck.Card card, out int costDelta) { costDelta=0;return false; }
     [Rva(0x71e5d0)] public virtual bool TryGetDeckBuff(Deck.Card card, out IList<DeckBuff> buffs, out IList<Blackboard> blackboards) { buffs=null;blackboards=null;return false; }
-    protected DeckModifier() { } // 占位：给子类和读快照用
+    protected DeckModifier() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.UI.EnemyDuel.Service;
 
 public partial class EnemyDuelServiceAction {
-} // 空壳：不翻译
+} // Empty shell: not translated

@@ -16,5 +16,5 @@ public abstract partial class SingletonWithMonoHost<TSingleton, THost> where TSi
     }
     public static TSingleton _CreateInstance() { SingletonUtils.CheckConstructor(typeof(TSingleton)); return (TSingleton)Activator.CreateInstance(typeof(TSingleton), true); }
     public SingletonWithMonoHost() {  }
-    static SingletonWithMonoHost() { } // .cctor 0x0：静态数据从原版内存导入
+    static SingletonWithMonoHost() { } // .cctor 0x0: static data is imported from original memory
 }

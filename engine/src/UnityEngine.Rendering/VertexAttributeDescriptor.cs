@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.Rendering;
 
 public partial struct VertexAttributeDescriptor {
-} // 空壳：不翻译
+} // Empty shell: not translated

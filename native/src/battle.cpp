@@ -1,4 +1,4 @@
-// 用录制任务的格式配一场本地战斗，交给原版 BattleLoader 去加载。
+// Sets up a local battle from the recording task format and hands it to the original BattleLoader.
 #include "il2.h"
 #include "host.h"
 #include "battle.h"
@@ -7,7 +7,7 @@
 #include <map>
 #include <nlohmann/json.hpp>
 using namespace il2; using J = nlohmann::json;
-// 在装箱后的结构体或对象里按 "a.b" 找字段地址
+// Find the address of a field by "a.b" in a boxed struct or an object
 static char* ptr(O o, const std::string& path) {
   K k = object_get_class(o); char* p = (char*)o; bool first = true; size_t i = 0;
   while (i <= path.size()) { size_t d = path.find('.', i); if (d == std::string::npos) d = path.size(); std::string n = path.substr(i, d - i); F f = fld(k, n.c_str()); p += field_get_offset(f) - (first ? 0 : 16); first = false; k = class_from_type(field_get_type(f)); if (d < path.size() && !class_is_valuetype(k)) { p = *(char**)p; if (!p) fail("%s 是空的", path.c_str()); k = object_get_class((O)p); first = true; } i = d + 1; }
@@ -31,18 +31,18 @@ static O operatorOf(const J& u) {
   O a = make("Torappu.AdvancedCharacterInst", false); inv(ctor, a, {object_unbox(q), &level, &phase, &pot, pairs}); put<int>(a, "inst.favorBattlePhase", favor); put<int>(a, "inst.playerInstId", 0); put<int>(a, "skillIndex", skill); put<int>(a, "mainSkillLvl", lv);
   log("  %s 精%d 级%d 潜能%d 信赖%d 技能%d 级%d", id.c_str(), phase, level, pot, favor, skill, lv); return a;
 }
-// 危机合约往期关卡和词条：游戏自带的"往期回顾"数据里有完整定义
+// Past Contingency Contract stages and contracts: the game's own "past seasons" data defines them completely
 O contractSeasons() { static O r; if (r) return r; O db = singleton("Torappu.CrisisV2DB"); if (!unbox<bool>(scall("Torappu.DB.DBLoader", "LoadTable", {db}))) fail("合约数据读不出来"); O d = scall("Torappu.CrisisV2DB", "get_data"); return r = keep(take<O>(take<O>(d, "recalRuneData"), "seasons")); }
 static std::vector<std::pair<std::string, O>> entries(O dict) { std::vector<std::pair<std::string, O>> r; O a = take<O>(dict, "_entries"); int n = take<int>(dict, "_count"); K e = class_get_element_class(object_get_class(a)); int w = class_value_size(e, nullptr); auto of = [&](const char* f) { return field_get_offset(fld(e, f)) - 16; }; for (int i = 0; i < n; i++) { char* p = (char*)a + 32 + i * w; if (*(int*)(p + of("hashCode")) >= 0) r.push_back({text(*(O*)(p + of("key"))), *(O*)(p + of("value"))}); } return r; }
 static O newList(K owner, const char* field) { O l = object_new(class_from_type(field_get_type(fld(owner, field)))); keep(l); runtime_object_init(l); return l; }
-StageRef findStage(const std::string& id) { // 普通关卡、往期合约关卡，或者直接写地图文件（带斜杠，比如 Obt/Rune/level_rune_01-01）
+StageRef findStage(const std::string& id) { // A normal stage, a past contract stage, or a map file given directly (with a slash, such as Obt/Rune/level_rune_01-01)
   StageRef r; O table = take<O>(scall("Torappu.StageDB", "get_data"), "stages"); if (unbox<bool>(call(table, "ContainsKey", {str(id)}))) r.stage = keep(item(table, str(id)));
   else for (auto& [s, season] : entries(contractSeasons())) for (auto& [k, c] : entries(take<O>(season, "stages"))) if (k == id) r.contract = keep(c);
   O from = r.stage ? r.stage : r.contract; if (!from && id.find('/') == std::string::npos) fail("没有关卡 %s", id.c_str()); r.level = keep(from ? take<O>(from, "levelId") : str(id)); return r;
 }
 struct Rune { std::string id, group; bool must; int sort, score; O pack; bool on; };
 static O customRune(const J& r) { J one = r; if (!one.contains("runes")) { if (!one.contains("selector")) one["selector"] = J::object(); one = {{"id", r.value("key", "")}, {"points", 0}, {"mutexGroupKey", ""}, {"description", ""}, {"runes", J::array({one})}}; } O ty = type_get_object(class_get_type(cls("Torappu.RuneTable+PackedRuneData"))); return keep(inv(mth(cls("Newtonsoft.Json.JsonConvert"), "DeserializeObject", 2, "String,System.Type"), nullptr, {str(one.dump()), ty})); }
-// 词条：合约关卡写编号；也可以自己写 {"key":…,"blackboard":[…],"selector":{…}}。规则照原版：同组只能选一条；必选的组没选时，用排在最前面的那条；先后按数据里的顺序
+// Contracts: ids for contract stages, or your own {"key":…,"blackboard":[…],"selector":{…}}. Original rules: one per group; a required group left out uses its first entry; order as in the data
 static O runeInput(const J& runes, O contract, J& info) {
   std::vector<Rune> all; std::vector<O> extra; std::map<std::string, std::string> taken; std::map<std::string, Rune*> need; int score = 0; info["runes"] = J::array();
   if (contract) for (auto& [id, x] : entries(take<O>(contract, "runes"))) { O g = take<O>(x, "exclusiveGroupId"); all.push_back({id, g ? text(g) : "", take<bool>(x, "essential"), take<int>(x, "sortId"), take<int>(x, "score"), take<O>(x, "packedRune"), false}); }
@@ -51,16 +51,16 @@ static O runeInput(const J& runes, O contract, J& info) {
   O h = make("Torappu.RuneTable+PackedRuneInput", false); O l = newList(object_get_class(h), "runes"); put<O>(h, "runes", l); auto add = [&](O p) { call(l, "Add", {p}); info["runes"].push_back(text(take<O>(p, "id"))); };
   for (auto& r : all) if (r.on) { add(r.pack); score += r.score; } for (O p : extra) add(p); if (contract) info["score"] = score; log("词条 %s", info.dump().c_str()); return h;
 }
-// 自己写的或者别处导出的关卡文件（明文 JSON，原版自己也认这种格式）。levelId 决定用哪张场景：本地没有那张场景的话，要改成一张有的
+// Stage files written by hand or exported elsewhere (plain JSON, a format the original accepts itself). levelId decides which scene is used; if that scene is not available locally, change it to one that is
 static O levelFile(const std::string& path) {
   static std::map<std::string, O> seen; O& r = seen[path]; if (r) return r; std::ifstream f(path, std::ios::binary); if (!f) fail("打不开关卡文件 %s", path.c_str()); std::string s((std::istreambuf_iterator<char>(f)), {}); if (s.compare(0, 3, "\xEF\xBB\xBF") == 0) s.erase(0, 3);
-  J all = J::parse(s); for (const char* k : {"routes", "extraRoutes"}) if (all.contains(k) && all[k].is_array()) for (J& x : all[k]) if (x.is_object() && x.contains("motionMode") && (x["motionMode"] == "E_NUM" || x["motionMode"] == 2)) x = nullptr; s = all.dump(); // 别处导出的文件把空路线写成了占位符
+  J all = J::parse(s); for (const char* k : {"routes", "extraRoutes"}) if (all.contains(k) && all[k].is_array()) for (J& x : all[k]) if (x.is_object() && x.contains("motionMode") && (x["motionMode"] == "E_NUM" || x["motionMode"] == 2)) x = nullptr; s = all.dump(); // Files exported elsewhere write empty routes as placeholders
   O ty = type_get_object(class_get_type(cls("Torappu.LevelData"))); return r = keep(inv(mth(cls("Newtonsoft.Json.JsonConvert"), "DeserializeObject", 2, "String,System.Type"), nullptr, {str(s), ty}));
 }
-// 没有自己场景的关卡：借一张场景，布置地图之前按地图数据现造格子。原版给 AI 训练留的入口（BattleLauncher.AIRL_InitModuleAndMap）就是这么做的
+// Stages without their own scene: borrow one and build the tiles from the map data before the map is laid out. The entry the original keeps for AI training (BattleLauncher.AIRL_InitModuleAndMap) does the same
 static bool bare; static void (*oMap)(O, O, O, O, O, M);
 static void myMap(O map, O data, O level, O banned, O theme, M m) { if (bare) { bool yes = true, no = false; O f = call(singleton("Torappu.Battle.BattleController"), "get_factory"); inv(mth(object_get_class(map), "ImportData", 6), map, {data, f, &yes, &yes, &yes, &no}); log("没有场景，按地图数据造了格子"); } oMap(map, data, level, banned, theme, m); }
-O levelOf(const std::string& stage, StageRef& ref, bool& noScene) { // 关卡数据：直接写的文件；游戏自己带的；都没有就到 ARK_LEVELS 文件夹里按地图名找（往期活动的图，客户端里已经没有了）
+O levelOf(const std::string& stage, StageRef& ref, bool& noScene) { // Stage data: a file given directly, then the game's own, then the map name in the ARK_LEVELS folder (maps of past events are gone from the client)
   bool file = stage.size() > 5 && stage.compare(stage.size() - 5, 5, ".json") == 0; O level = nullptr; std::string path = stage; if (!file) ref = findStage(stage);
   if (!file) try { level = scall("Torappu.Battle.LevelUtils", "LoadLevel", {ref.level}); } catch (std::exception& e) {
     const char* dir = getenv("ARK_LEVELS"); std::string name = text(ref.level); for (char& c : name) c = (char)tolower(c); path = std::string(dir ? dir : "levels") + "/" + name + ".json"; if (!std::ifstream(path)) fail("客户端里没有这张地图 %s，levels 文件夹里也没有。先运行 levels.py 取", name.c_str()); }
@@ -73,10 +73,10 @@ J prepareBattle(const J& job) {
   J info = J::object(); std::string stage = job["script"]["stage"]; StageRef ref; O level = levelOf(stage, ref, bare); auto [st, contract, levelId] = ref; bool file = !st && !contract && stage.size() > 5 && stage.compare(stage.size() - 5, 5, ".json") == 0; log("关卡 %s %s", stage.c_str(), text(levelId).c_str());
   M conv = mth(cls("Torappu.Battle.BattleDataConverter"), "ConvertToBattlePlayerData", 8);
   K ak = cls("Torappu.AdvancedCharacterInst"); std::vector<O> ops; for (auto& u : job["squad"]) ops.push_back(operatorOf(u));
-  O a = keep(array_new(ak, ops.size())); for (size_t i = 0; i < ops.size(); i++) ((O*)((char*)a + 32))[i] = ops[i]; // 数组也实现 IList
+  O a = keep(array_new(ak, ops.size())); for (size_t i = 0; i < ops.size(); i++) ((O*)((char*)a + 32))[i] = ops[i]; // Arrays implement IList too
   O io = singleton("Torappu.Battle.BattleInOut"); O in = make("Torappu.Battle.BattleInOut+InParams", false);
   put<O>(in, "battleId", str("arksim-1")); put<O>(in, "levelData", level);
-  int diff = st ? take<int>(st, "difficulty") : 0, side = 0; if (file) { std::string d = job.value("difficulty", "NORMAL"); diff = d == "NORMAL" ? 1 : d == "FOUR_STAR" ? 2 : d == "SIX_STAR" ? 8 : 0; } // 原版开合约关时，难度是 NONE，关卡类型是 MAIN（都是 0）
+  int diff = st ? take<int>(st, "difficulty") : 0, side = 0; if (file) { std::string d = job.value("difficulty", "NORMAL"); diff = d == "NORMAL" ? 1 : d == "FOUR_STAR" ? 2 : d == "SIX_STAR" ? 8 : 0; } // When the original starts a contract stage, difficulty is NONE and the stage type is MAIN (both 0)
   if (st) { for (const char* f : {"stageId", "code", "name", "levelId", "zoneId", "etItemId", "loadingPicId"}) put<O>(in, (std::string("stageInfo.") + f).c_str(), take<O>(st, f)); for (const char* f : {"difficulty", "stageType"}) put<int>(in, (std::string("stageInfo.") + f).c_str(), take<int>(st, f)); put<bool>(in, "stageInfo.canBattleReplay", take<bool>(st, "canBattleReplay")); put<bool>(in, "stageInfo.canPractice", take<bool>(st, "canPractice")); put<int>(in, "diffGroup", take<int>(st, "diffGroup")); }
   else { put<O>(in, "stageInfo.stageId", str(stage)); put<O>(in, "stageInfo.levelId", levelId); put<int>(in, "stageInfo.difficulty", diff); if (contract) for (auto [f, g] : {std::pair{"code", "levelCode"}, {"name", "levelName"}, {"loadingPicId", "loadingPicId"}}) put<O>(in, (std::string("stageInfo.") + f).c_str(), take<O>(contract, g)); }
   J runes = job.value("runes", J::array()); if (contract || !runes.empty()) put<O>(in, "runeInput", runeInput(runes, contract, info));

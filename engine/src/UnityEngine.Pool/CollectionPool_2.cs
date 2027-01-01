@@ -13,8 +13,8 @@ public partial class CollectionPool<TCollection, TItem> where TCollection : clas
     public static TCollection Get() { return s_Pool.Get(); }
     public static PooledObject<TCollection> Get(out TCollection value) { return s_Pool.Get(out value); }
     public static void Release(TCollection toRelease) { s_Pool.Release(toRelease); }
-    static CollectionPool() { } // .cctor 0x0：静态数据从原版内存导入
-    protected CollectionPool() { } // 占位：给子类和读快照用
+    static CollectionPool() { } // .cctor 0x0: static data is imported from original memory
+    protected CollectionPool() { } // Placeholder: for subclasses and for loading snapshots
 
     public sealed partial class __c
     {

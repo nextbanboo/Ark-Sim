@@ -838,7 +838,7 @@ public partial class Character : Unit, IBuildable, ILocatable, IBlocker
     [Rva(0xabb000)] public override string GetBakeMuzzleDataPath() { if(data==null)return null;var skin=data.skinData;if(skin!=null && skin.TryGetBattleSkin(out var b))return ResourceRouter.GetBakeMuzzleDataPath(BakeMuzzleType.CHARACTER,b.skinOrPrefabId,string.IsNullOrEmpty(tmplId)?id:tmplId);return ResourceRouter.GetBakeMuzzleDataPath(BakeMuzzleType.CHARACTER,"Default",id); }
     [Rva(0xabe0d0)] public override void OnDirectionChanged() { base.OnDirectionChanged();BattleController.instance.eventPool.Emit(BattleEvent.ON_CHARACTER_DIR_CHANGE,this); }
     [Rva(0xac9400)] public Character() { throw new NoImpl(0xac9400); }
-    static Character() { } // .cctor 0xac9350：静态数据从原版内存导入
+    static Character() { } // .cctor 0xac9350: static data is imported from original memory
 
     public enum UseIdForAudioSignalMask : byte
     {
@@ -886,7 +886,7 @@ public partial class Character : Unit, IBuildable, ILocatable, IBlocker
             [Rva(0x527f60)] public void OnReset() { }
             [Rva(0x527f60)] public void OnTick(FP deltaTime) { }
             [Rva(0x527f60)] public void OnStop() { }
-            protected Blackboard() { } // 占位：给子类和读快照用
+            protected Blackboard() { } // Placeholder: for subclasses and for loading snapshots
         }
 
         public abstract partial class BasicState : HierachyStateMachine<State, Character, Blackboard>.StateNode
@@ -955,7 +955,7 @@ public partial class Character : Unit, IBuildable, ILocatable, IBlocker
                 public static DG.Tweening.Core.DOGetter<float> __9__4_2;
                 public static DG.Tweening.Core.DOGetter<float> __9__4_4;
 
-                static __c() { } // .cctor 0xaffe70：静态数据从原版内存导入
+                static __c() { } // .cctor 0xaffe70: static data is imported from original memory
                 [Rva(0x52acc0)] public __c() { }
                 [Rva(0x55cce0)] public float __PlayAnimation_b__4_0() { return 0f; }
                 [Rva(0x527f60)] public void __PlayAnimation_b__4_1(float val) { }

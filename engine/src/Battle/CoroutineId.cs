@@ -18,5 +18,5 @@ public partial struct CoroutineId
     [Rva(0x691220)] public void MarkInvalid() { coroutine = null; simulatorId=CoroutineSimulator.InternalId.INVALID; }
     [Rva(0x6913b0)] public static explicit operator CoroutineId(Coroutine coroutine) { return new CoroutineId { coroutine = coroutine }; }
     [Rva(0x6913a0)] public static explicit operator CoroutineId(CoroutineSimulator.InternalId id) { throw new NoImpl(0x6913a0); }
-    static CoroutineId() { } // .cctor 0x691290：静态数据从原版内存导入
+    static CoroutineId() { } // .cctor 0x691290: static data is imported from original memory
 }

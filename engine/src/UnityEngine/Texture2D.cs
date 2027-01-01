@@ -74,5 +74,5 @@ public sealed partial class Texture2D : Texture
     [Rva(0x6eb8460)] [Visual] public void SetPixels32(Color32[] colors) { }
     [Rva(0x6eb7710)] [Visual] public Color[] GetPixels(int miplevel) { return default; }
     [Rva(0x6eb77f0)] [Visual] public Color[] GetPixels() { return default; }
-    protected Texture2D() { } // 占位：给子类和读快照用
+    protected Texture2D() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -3,7 +3,7 @@ namespace Torappu.ObjectPool;
 
 public partial class PoolManager
 {
-    // 延迟回收的协程，照 0x2aca830、0x2aca930
+    // Coroutine for delayed recycling, from 0x2aca830 and 0x2aca930
     public sealed class __RecycleAsync_d__43 : IEnumerator
     {
         public int __1__state; public object __2__current; public float delay; public PoolManager __4__this; public GameObject obj; public object Current => __2__current; public void Reset() { throw new NotSupportedException(); }

@@ -33,5 +33,5 @@ public partial class TranslateTimeline : CurveTimeline, IBoneTimeline
     [Rva(0x64362a0)] public TranslateTimeline(int frameCount) { throw new NoImpl(0x64362a0); }
     [Rva(0x6435120)] public void SetFrame(int frameIndex, float time, float x, float y) { throw new NoImpl(0x6435120); }
     [Rva(0x6437830)] public override void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x6437830); }
-    protected TranslateTimeline() { } // 占位：给子类和读快照用
+    protected TranslateTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

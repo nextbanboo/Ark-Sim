@@ -28,5 +28,5 @@ public partial class PathAttachment : VertexAttachment
     }
     [Rva(0x643d560)] public PathAttachment(string name) { throw new NoImpl(0x643d560); }
     [Rva(0x643d330)] public override Attachment Copy() { throw new NoImpl(0x643d330); }
-    protected PathAttachment() { } // 占位：给子类和读快照用
+    protected PathAttachment() { } // Placeholder: for subclasses and for loading snapshots
 }

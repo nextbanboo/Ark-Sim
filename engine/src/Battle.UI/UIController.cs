@@ -310,17 +310,17 @@ public partial class UIController : SingletonMonoBehaviour<UIController>, IBattl
     [Rva(0x137bef0)] [Visual] public override void OnDestroy() { }
     [Rva(0x1380780)] [Visual] public void Update() { }
     [Rva(0x13833a0)] [Visual] public UIController() { }
-    static UIController() { } // .cctor 0x13832f0：静态数据从原版内存导入
+    static UIController() { } // .cctor 0x13832f0: static data is imported from original memory
     [Rva(0x1380320)] [Visual] public void _OnGameReset_b__221_0(object arg) { }
     [Rva(0x13804b0)] [Visual] public void _OnGameReset_b__221_1(object arg) { }
     [Rva(0x1380550)] [Visual] public void _OnGameReset_b__221_2(object arg) { }
 
     public partial class Plugin {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public enum Event {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public enum RtUIPluginPosition {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

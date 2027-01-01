@@ -22,7 +22,7 @@ public partial class EventQueue
     [Rva(0x6431bd0)] public void Event(TrackEntry entry, Event e) { eventQueueEntries.Add(new EventQueueEntry(EventType.Event,entry,e));  }
     [Rva(0x64317d0)] public void Drain() { if(drainDisabled) return; var entries=eventQueueEntries; var s=state; drainDisabled=true; for(int i=0;i<entries.Count;++i) { var item=entries[i]; var entry=item.entry; switch(item.type) { case EventType.Start: entry.Start?.Invoke(entry); s.Start?.Invoke(entry); break; case EventType.Interrupt: entry.Interrupt?.Invoke(entry); s.Interrupt?.Invoke(entry); break; case EventType.End: entry.End?.Invoke(entry); s.End?.Invoke(entry); goto case EventType.Dispose; case EventType.Dispose: entry.Dispose?.Invoke(entry); s.Dispose?.Invoke(entry); trackEntryPool.Free(entry); break; case EventType.Complete: entry.Complete?.Invoke(entry); s.Complete?.Invoke(entry); break; case EventType.Event: entry.Event?.Invoke(entry,item.e); s.Event?.Invoke(entry,item.e); break; } } eventQueueEntries.Clear(); drainDisabled=false; }
     [Rva(0x6431610)] public void Clear() { eventQueueEntries.Clear(); }
-    protected EventQueue() { } // 占位：给子类和读快照用
+    protected EventQueue() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct EventQueueEntry
     {

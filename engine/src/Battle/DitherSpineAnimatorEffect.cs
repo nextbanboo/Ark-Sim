@@ -27,5 +27,5 @@ public partial class DitherSpineAnimatorEffect : SpineAnimatorEffect
         SpineAnimatorRenderHelper.ApplyPropertyBlock(face, param.materialIndex);
     }
     [Rva(0x637aa0)] public DitherSpineAnimatorEffect() { throw new NoImpl(0x637aa0); }
-    static DitherSpineAnimatorEffect() { } // .cctor 0x637a20：静态数据从原版内存导入
+    static DitherSpineAnimatorEffect() { } // .cctor 0x637a20: static data is imported from original memory
 }

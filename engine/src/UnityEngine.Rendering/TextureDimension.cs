@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.Rendering;
 
 public enum TextureDimension {
-} // 空壳：不翻译
+} // Empty shell: not translated

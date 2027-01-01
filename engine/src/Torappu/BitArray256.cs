@@ -53,7 +53,7 @@ public partial struct BitArray256
     [Rva(0x6a58440)] public Enumerator GetEnumerator() { throw new NoImpl(0x6a58440); }
     [Rva(0x6a586a0)] public static int _TrailingZeroCount(ulong value) { ulong single=unchecked(0UL-value)&value; return s_deBruijnTrailingZero64[unchecked(single*DEBRUIJN64)>>58]; }
     [Rva(0x6a585d0)] public static int TrailingZeroCount(ulong value) { return _TrailingZeroCount(value); }
-    static BitArray256() { } // .cctor 0x6a58740：静态数据从原版内存导入
+    static BitArray256() { } // .cctor 0x6a58740: static data is imported from original memory
 
     public partial struct Enumerator
     {

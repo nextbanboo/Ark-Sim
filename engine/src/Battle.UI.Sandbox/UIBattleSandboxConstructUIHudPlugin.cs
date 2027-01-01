@@ -22,8 +22,8 @@ public partial class UIBattleSandboxConstructUIHudPlugin : UnitHudPluginManager.
     [Rva(0x13f62c0)] [Visual] public UIBattleSandboxConstructUIHudPlugin() { }
 
     public partial struct IconTipPair {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class Adapter {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

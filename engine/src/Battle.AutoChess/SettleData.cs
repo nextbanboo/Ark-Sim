@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.AutoChess;
 
 public partial class SettleData {
-} // 空壳：不翻译
+} // Empty shell: not translated

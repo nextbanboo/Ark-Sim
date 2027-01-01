@@ -15,7 +15,7 @@ public partial class BattleTweenMgr
     [Rva(0x19c6630)] public Tween To(Vector2 startPos, Action<Vector2> func, Vector2 endPos, FP duration) { var tw=m_tweenPool.Allocate();tw.Init(startPos,func,endPos,duration);m_tweenList.Add(tw);return tw; }
     [Rva(0x19c64f0)] public void Tick(FP deltaTime) { int n=m_tweenList.Count;for(int i=0;i<n;i++){var t=m_tweenList[i];if(t!=null && t.isPlaying)t.Tick(deltaTime);}for(int i=m_tweenList.Count-1;i>=0;i--){var t=m_tweenList[i];if(t!=null && t.isStopped){m_tweenPool.Recycle(t);m_tweenList.RemoveAt(i);}} }
     [Rva(0x19c63e0)] public void Reset() { int n=m_tweenList.Count;for(int i=0;i<n;i++){var t=m_tweenList[i];if(t!=null)m_tweenPool.Recycle(t);}m_tweenList.Clear();m_tweenPool.Reset(); }
-    protected BattleTweenMgr() { } // 占位：给子类和读快照用
+    protected BattleTweenMgr() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial class Tween : ITweenHandler, Torappu.ObjectPool.IReusable
     {
@@ -94,7 +94,7 @@ public partial class BattleTweenMgr
         public static __c __9;
         public static Func<Tween> __9__3_0;
 
-        static __c() { } // .cctor 0x19d84a0：静态数据从原版内存导入
+        static __c() { } // .cctor 0x19d84a0: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0x19d8450)] public Tween __ctor_b__3_0() { return new Tween(); }
     }

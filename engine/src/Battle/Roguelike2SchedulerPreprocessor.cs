@@ -18,7 +18,7 @@ public partial class Roguelike2SchedulerPreprocessor : RoguelikeSchedulerPreproc
     [Rva(0x98a320)] public override void Dispose() { throw new NoImpl(0x98a320); }
     [Rva(0x98c5a0)] public void _InitValidation(LevelData levelData) { throw new NoImpl(0x98c5a0); }
     [Rva(0x98c810)] public void _ProcessActionSingleCountViaInputResults(LevelData levelData) { throw new NoImpl(0x98c810); }
-    protected Roguelike2SchedulerPreprocessor() { } // 占位：给子类和读快照用
+    protected Roguelike2SchedulerPreprocessor() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct Roguelike2RetainData
     {
@@ -39,6 +39,6 @@ public partial class Roguelike2SchedulerPreprocessor : RoguelikeSchedulerPreproc
         {
             [Rva(0x98a2e0)] get { throw new NoImpl(0x98a2e0); }
         }
-        static Roguelike2RetainData() { } // .cctor 0x98a250：静态数据从原版内存导入
+        static Roguelike2RetainData() { } // .cctor 0x98a250: static data is imported from original memory
     }
 }

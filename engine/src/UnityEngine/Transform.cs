@@ -191,6 +191,6 @@ public partial class Transform : Component, IEnumerable
         [Rva(0x5e5ce50)] public Enumerator(Transform outer) { currentIndex = -1; this.outer = outer; }
         [Rva(0x6ecf690)] public bool MoveNext() { return ++currentIndex < outer.childCount; }
         [Rva(0x49bdf30)] public void Reset() { currentIndex = -1; }
-        protected Enumerator() { } // 占位：给子类和读快照用
+        protected Enumerator() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

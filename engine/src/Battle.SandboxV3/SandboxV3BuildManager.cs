@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.SandboxV3;
 
 public partial class SandboxV3BuildManager {
-} // 空壳：不翻译
+} // Empty shell: not translated

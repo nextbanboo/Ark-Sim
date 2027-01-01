@@ -26,5 +26,5 @@ public sealed partial class ComputeBuffer : IDisposable
     [Rva(0x6ece070)] [Visual] public void GetData(Array data) { }
     [Rva(0x6ece2a0)] [Visual] public void InternalGetData(Array data, int managedBufferStartIndex, int computeBufferStartIndex, int count, int elemSize) { }
     [Rva(0x6ecddb0)] [Visual] public static void CopyCount(ComputeBuffer src, ComputeBuffer dst, int dstOffsetBytes) { }
-    protected ComputeBuffer() { } // 占位：给子类和读快照用
+    protected ComputeBuffer() { } // Placeholder: for subclasses and for loading snapshots
 }

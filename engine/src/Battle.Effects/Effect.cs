@@ -547,6 +547,6 @@ public abstract partial class Effect : Torappu.Fx.BasicEffect, IEffectSource, IR
         [Rva(0x527f60)] [Visual] void IDisposable.Dispose() { }
         [Rva(0x12af670)] [Visual] public bool MoveNext() { return default; }
         [Rva(0x12af7c0)] [Visual] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DelayToActiveGameObject_d__125() { } // 占位：给子类和读快照用
+        protected __DelayToActiveGameObject_d__125() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

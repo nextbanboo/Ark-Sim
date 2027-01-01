@@ -31,7 +31,7 @@ public partial class RangeLineEffectEmitter : AbstractEffectEmitter, BattleAttac
         public static __c __9;
         public static Converter<Tile, GridPosition> __9__12_0;
 
-        static __c() { } // .cctor 0x10913d0：静态数据从原版内存导入
+        static __c() { } // .cctor 0x10913d0: static data is imported from original memory
         [Rva(0x52acc0)] [Visual] public __c() { }
         [Rva(0xfb5d60)] [Visual] public GridPosition __DoUpdateRange_b__12_0(Tile tile) { return default; }
     }

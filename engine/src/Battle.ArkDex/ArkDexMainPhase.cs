@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.ArkDex;
 
 public enum ArkDexMainPhase {
-} // 空壳：不翻译
+} // Empty shell: not translated

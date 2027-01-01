@@ -42,7 +42,7 @@ public partial class Thorn2CardTalent : CardHoldTalent
         [Rva(0xa09df0)] public void _CheckTileValidRow(int height, int width) { throw new NoImpl(0xa09df0); }
         [Rva(0xa099a0)] public void _CheckTileValidCol(int height, int width) { throw new NoImpl(0xa099a0); }
         [Rva(0xa0a250)] public void _SetTilesCollider() { throw new NoImpl(0xa0a250); }
-        protected Thorn2CardModifier() { } // 占位：给子类和读快照用
+        protected Thorn2CardModifier() { } // Placeholder: for subclasses and for loading snapshots
 
         public enum TileStatus
         {

@@ -264,7 +264,7 @@ public partial class PoolManager : SingletonMonoBehaviour<PoolManager>, ISinglet
         }
     }
     [Rva(0x2ac2100)] public PoolManager() { throw new NoImpl(0x2ac2100); }
-    static PoolManager() { } // .cctor 0x2ac2000：静态数据从原版内存导入
+    static PoolManager() { } // .cctor 0x2ac2000: static data is imported from original memory
 
     public partial struct ObjectConfig
     {

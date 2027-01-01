@@ -68,5 +68,5 @@ public partial class PathConstraintData : ConstraintData
         [Rva(0x20d7570)] set { throw new NoImpl(0x20d7570); }
     }
     [Rva(0x643d5c0)] public PathConstraintData(string name) { throw new NoImpl(0x643d5c0); }
-    protected PathConstraintData() { } // 占位：给子类和读快照用
+    protected PathConstraintData() { } // Placeholder: for subclasses and for loading snapshots
 }

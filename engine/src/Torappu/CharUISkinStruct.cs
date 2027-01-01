@@ -34,5 +34,5 @@ public partial struct CharUISkinStruct
     [Rva(0x1ee4df0)] public bool Equals(CharUISkinStruct other) { throw new NoImpl(0x1ee4df0); }
     [Rva(0x2684da0)] public CharQuery GetCharQuery() { throw new NoImpl(0x2684da0); }
     [Rva(0x26859b0)] public bool _TryGetAndCheckSkinData(out CharSkinData skinData) { throw new NoImpl(0x26859b0); }
-    static CharUISkinStruct() { } // .cctor 0x527f60：静态数据从原版内存导入
+    static CharUISkinStruct() { } // .cctor 0x527f60: static data is imported from original memory
 }

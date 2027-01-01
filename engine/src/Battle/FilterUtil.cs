@@ -130,7 +130,7 @@ priorWeight=k;weight=-candidate.hatred;return true; }
 using(var open=BattleController.AllocateEntityList_DISPOSE())using(var seen=BattleController.AllocateEntityList_DISPOSE()){open.Add(mainTarget);
 while(CollectionExtensions.SafeCount(open)>0){var at=DotNetExtensionMethods.Pop(open).gridPosition;foreach(var way in GridPosition.GRID_EIGHT_WAYS){var p=at+way;if(!Map.instance.CheckTileValid(p.row,p.col,MapLayer.DEFAULT))continue;var tile=Map.instance.GetTile(p.row,p.col);if(tile==null)continue;var c=tile.GetCharacter();if(c==null || seen.Contains(c) || !validator(c))continue;open.Add(c);result.Add(c);seen.Add(c);}}
 Filter(result,source,maxNum,type);}return result; }
-    static FilterUtil() { } // .cctor 0xa7d310：静态数据从原版内存导入
+    static FilterUtil() { } // .cctor 0xa7d310: static data is imported from original memory
 
     public delegate bool FilterFunc(Entity candidate, Entity source, out FP weight);
 
@@ -244,6 +244,6 @@ Filter(result,source,maxNum,type);}return result; }
         public WeightedTarget(FP weight, T target, int volume) : this() { this.weight=weight;this.target=target;this.volume=volume;this.priorWeight=FP.Zero; }
         public WeightedTarget(FP weight, FP priorWeight, T target, int volume) : this() { this.weight=weight;this.target=target;this.volume=volume;this.priorWeight=priorWeight; }
         public int CompareTo(WeightedTarget<T> another) { int first=priorWeight.CompareTo(another.priorWeight);if(first!=0)return first;FP a=weight,b=another.weight,absA=TSMath.Abs(a),absB=TSMath.Abs(b),big=(FP)s_bigEnoughGap;if(absA>big&&absB>big){var fa=TSMath.Floor(a);var fb=TSMath.Floor(b);if(MathUtil.Equals(fa,fb)){a=TSMath.Floor((a-fa)/s_curSmallEnoughGap);b=TSMath.Floor((b-fb)/s_curSmallEnoughGap);}else{a=fa;b=fb;}}else if(absA<big&&absB<big){a=TSMath.Floor(a/s_curSmallEnoughGap);b=TSMath.Floor(b/s_curSmallEnoughGap);}return MathUtil.Equals(a,b)?target.CompareTo(another.target):a.CompareTo(b); }
-        static WeightedTarget() { } // .cctor 0x0：静态数据从原版内存导入
+        static WeightedTarget() { } // .cctor 0x0: static data is imported from original memory
     }
 }

@@ -48,11 +48,11 @@ public partial class AutoChessRandomWrapper : IBattleRandom
     public T Uniform<T>(IList<T> items) { throw new NoImpl(0x0); }
     public IList<T> SortByWeight<T>(IList<T> items) where T : IItemWithWeight { throw new NoImpl(0x0); }
     [Rva(0xc52f90)] public bool DicePRD(RandomExtensions.IPRDRandomEntity entity, RandomExtensions.PRDRandomCategory category, float baseProb, int maxMultiplier) { throw new NoImpl(0xc52f90); }
-    protected AutoChessRandomWrapper() { } // 占位：给子类和读快照用
+    protected AutoChessRandomWrapper() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial class AutoChessRandom {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public enum RandomType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class CharacterData
 {
@@ -17,7 +17,7 @@ partial class CharacterData
             public static Comparison<TalentData> __9__3_0;
             public static Comparison<TalentData> __9__4_0;
 
-            static __c() { } // .cctor 0x247cd30：静态数据从原版内存导入
+            static __c() { } // .cctor 0x247cd30: static data is imported from original memory
             [Rva(0x52acc0)] public __c() { }
             [Rva(0x247c770)] public int _DoGetTalent_b__2_0(TalentData lhs, TalentData rhs) { throw new NoImpl(0x247c770); }
             [Rva(0x247c9e0)] public int _TryGetInitTalent_b__3_0(TalentData lhs, TalentData rhs) { throw new NoImpl(0x247c9e0); }

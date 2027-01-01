@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.UI.Squad;
 
 public partial struct SquadItemStruct {
-} // 空壳：不翻译
+} // Empty shell: not translated

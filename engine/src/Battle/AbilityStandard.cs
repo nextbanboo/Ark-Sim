@@ -226,7 +226,7 @@ if(a.selectTargetTiming==SelectTargetTiming.RESELECT_IF_TARGET_DEAD){var t=a.m_i
 if(!a.OnSpellStart()||!a.isCasting)return false;int next=a.spellCnt+1;a.spellCnt=next;if(a.CheckAnotherSpell(next)){__2__current=a.OnWaitForTriggerDelta();__1__state=2;return true;}a.OnEvent(Event.ON_SPELL_END,true);if(a.owner!=null&&(a.owner.alive||a._ignoreIfOwnerDead)){__2__current=a.OnWaitForPostDelay();__1__state=3;return true;}a.FinishIfNot(FinishReason.OWNER_DEAD,false);return false;
 NoTarget:a.FinishIfNot(FinishReason.TARGET_DEAD,false);return false; }
         [Rva(0x633890)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __DoCast_d__91() { } // 占位：给子类和读快照用
+        protected __DoCast_d__91() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _OnWaitForTriggerDelta_d__74 : IEnumerator<object>, IEnumerator, IDisposable
@@ -246,6 +246,6 @@ NoTarget:a.FinishIfNot(FinishReason.TARGET_DEAD,false);return false; }
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x632700)] public bool MoveNext() { switch (__1__state) { case 0: __1__state = -1; __2__current = Yields.sharedWaitForFixedUpdate; __1__state = 1; return true; case 1: __1__state = -1; break; } return false; }
         [Rva(0x632790)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForTriggerDelta_d__74() { } // 占位：给子类和读快照用
+        protected _OnWaitForTriggerDelta_d__74() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

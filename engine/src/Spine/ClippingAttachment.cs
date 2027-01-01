@@ -16,5 +16,5 @@ public partial class ClippingAttachment : VertexAttachment
     }
     [Rva(0x642f910)] public ClippingAttachment(string name) { throw new NoImpl(0x642f910); }
     [Rva(0x642f850)] public override Attachment Copy() { throw new NoImpl(0x642f850); }
-    protected ClippingAttachment() { } // 占位：给子类和读快照用
+    protected ClippingAttachment() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -1,10 +1,10 @@
-"""取客户端里没有的关卡文件（往期活动、旧合约），放进 levels/，之后写关卡编号就能直接打。
+"""Fetch stage files that are not in the client (past events, old contracts) into levels/, after which the stage id works directly.
 
-  python levels.py a001_06 act12side        写编号，或者编号的开头（一次取一整个活动）
-  python levels.py obt/rune/level_rune_08-01   旧合约的图不在关卡表里，写地图名
+  python levels.py a001_06 act12side        an id, or the start of one (fetches a whole event)
+  python levels.py obt/rune/level_rune_08-01   old contract maps are not in the stage table, so give the map name
 
-来源是网上公开的数据仓库。引擎不联网，联网的只有这个脚本和 tables.py。
-怪和干员用的是本机客户端里的数据：很老的活动，敌人数值可能和当年不完全一样。
+The source is a public data repository. The engine does not use the network; only this script and tables.py do.
+Enemy and operator data come from your own client, so for very old events enemy stats may differ from back then.
 """
 import sys
 import urllib.error
@@ -18,7 +18,7 @@ FOLDER = HERE / "levels"
 
 
 def fetch(level):
-    """level：地图名，比如 Activities/A001/level_a001_06。返回 新取的 / 已经有 / 没有"""
+    """level: map name, such as Activities/A001/level_a001_06. Returns "fetched" / "already there" / "not found" (in Chinese)"""
     file = FOLDER / (level.lower() + ".json")
     if file.exists():
         return "已经有"

@@ -23,6 +23,6 @@ partial class DeckTalentToAddMinCostWithBuff
         [Rva(0x9f9000)] public override void Preprocess(Deck deck) { int n=0;foreach(var c in deck.cards)if(m_options.selector.Verify(c,sourceCard))n++;m_isTriggered=m_options.minCntToTrig<=n; }
         [Rva(0x9f8fc0)] public override bool TryGetMinCostDelta(out int costDelta) { costDelta=m_minCostDelta;return true; }
         [Rva(0x9f9110)] public override bool TryGetDeckBuff(Deck.Card card, out IList<DeckBuff> buffs, out IList<Blackboard> blackboards) { var pick=m_options.useOtherSelectorWhenGetBuff?m_options.selectorWhenGetBuff:m_options.selector;if(!m_isTriggered||!pick.Verify(card,sourceCard)){buffs=null;blackboards=null;return false;}buffs=m_deckBuffs;blackboards=new List<Blackboard>();for(int i=0;i<m_deckBuffs.Count;i++)blackboards.Add(Blackboard.Of(m_blackboards[i]));return true; }
-        protected DeckModifierToAddMinCostWithBuff() { } // 占位：给子类和读快照用
+        protected DeckModifierToAddMinCostWithBuff() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

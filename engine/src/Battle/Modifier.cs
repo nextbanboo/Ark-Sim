@@ -201,7 +201,7 @@ public partial struct Modifier
     [Rva(0x951c80)] public static Modifier NewCharacterLimitDelta(int value, Entity source, PlayerSide playerSide) { throw new NoImpl(0x951c80); }
     [Rva(0x952d40)] public static Modifier NewLifePointDelta(int value, Entity source, PlayerSide playerSide) { int absValue = unchecked(-value); if (absValue < 0) absValue = value; return new Modifier(TargetType.LIFE_POINT, value < 0 ? DeltaType.MINUS : DeltaType.ADD, (FP)absValue, source, null, playerSide); }
     [Rva(0x9534d0)] public static Modifier NewTrySetHpZero(FP value, Entity source, PlayerSide playerSide) { bool add = value >= (FP)0; FP magnitude = TSMath.Abs(value); return new Modifier(TargetType.TRY_SET_HP_ZERO, add ? DeltaType.ADD : DeltaType.MINUS, magnitude, source, null, playerSide); }
-    static Modifier() { } // .cctor 0x9540c0：静态数据从原版内存导入
+    static Modifier() { } // .cctor 0x9540c0: static data is imported from original memory
 
     public enum SharedFlagIndex : short
     {

@@ -21,7 +21,7 @@ public partial class Headb2AttackHighlandAOE : Headb2AttackHighlandAOEBase
     [Rva(0x62b800)] public void _StopCoroutine() { if(m_propagationCoroutine!=null){StopCoroutine(m_propagationCoroutine);m_propagationCoroutine=null;} }
     [Rva(0x62b710)] public IEnumerator _PropagateEffect(List<Tile> initialTiles) { return new __PropagateEffect_d__11(0){__4__this=this,initialTiles=initialTiles}; }
     [Rva(0x62b950)] public Headb2AttackHighlandAOE() { throw new NoImpl(0x62b950); }
-    static Headb2AttackHighlandAOE() { } // .cctor 0x62b8b0：静态数据从原版内存导入
+    static Headb2AttackHighlandAOE() { } // .cctor 0x62b8b0: static data is imported from original memory
 
     public sealed partial class __PropagateEffect_d__11 : IEnumerator<object>, IEnumerator, IDisposable
     {
@@ -42,6 +42,6 @@ public partial class Headb2AttackHighlandAOE : Headb2AttackHighlandAOEBase
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x6338e0)] public bool MoveNext() { var h=__4__this;if(__1__state==0){__1__state=-1;__2__current=AsyncUtil.WaitForFixedSeconds(h._intervalTime/h.playbackSpeed);__1__state=1;return true;}if(__1__state!=1)return false;__1__state=-1;if(h.owner==null||!h.owner.alive)return false;int count=0;foreach(var t in initialTiles){if(t==null||(int)t.heightType!=1)continue;if(h.owner!=null&&h.owner.alive)BattleController.instance.CreateEffect(h._tileEffectKey,t.effectHolder,null,true,1f);h._TriggerAOEFromTile(t,h.owner,h.ability.blackboard);count++;}if(h.owner.ContainsBuff(h._recoverSpBuffKey)&&count>0){var mult=h.ability.blackboard.GetFloatOrDefault(h._recoverSpPerHighlandKey,1f,true);var m=Modifier.NewSp((FP)(count*mult),h.owner,h.owner);h.owner.ApplyModifier(ref m,false);}h.m_propagationCoroutine=null;return false; }
         [Rva(0x633ec0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected __PropagateEffect_d__11() { } // 占位：给子类和读快照用
+        protected __PropagateEffect_d__11() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

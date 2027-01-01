@@ -12,5 +12,5 @@ public partial struct TCircle
     public Vector2 center;
     public float radius;
 
-    static TCircle() { } // .cctor 0xbc0e80：静态数据从原版内存导入
+    static TCircle() { } // .cctor 0xbc0e80: static data is imported from original memory
 }

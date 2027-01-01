@@ -37,7 +37,7 @@ public partial class HarpoonRenderer : Projectile.Behaviour, IEffectSource
     {
         [Rva(0xe08190)] get { return m_mainEffect.Lock(); }
     }
-    // 画线的部分（m_lineRenderers、m_positions、两个偏移）只给人看，不做；链子特效本身要造，它占特效编号，也决定什么时候收
+    // The line drawing part (m_lineRenderers, m_positions, two offsets) is only for viewing and is skipped. The chain effect itself must be created: it takes an effect id and decides when to recycle
     [Rva(0xe06c00)] public override void Init(ILocatable start, ILocatable target, Projectile projectile)
     {
         base.Init(start, target, projectile);
@@ -47,11 +47,11 @@ public partial class HarpoonRenderer : Projectile.Behaviour, IEffectSource
         if (!_TryHookStartPoint(out m_startMountPoint)) m_startMountPoint = start as MountPoint;
         m_isProjectileReached = false;
         if (target is MountPoint point) m_endMountPoint = point;
-        else if (target is Entity entity) m_endMountPoint = new MountPoint(entity, entity.transform); // 原版 _useHitAsEndPoint 时用受击点，只影响画线
+        else if (target is Entity entity) m_endMountPoint = new MountPoint(entity, entity.transform); // When _useHitAsEndPoint is set the original uses the hit point; that only affects the line drawing
         else m_endMountPoint = MountPoint.INVALID;
     }
     [Rva(0xe07760)] public override void OnProjectileStop() { base.OnProjectileStop(); _FinishMainEffect(); }
-    void _FinishMainEffect() // 0xe07760 和 0xe078b0 里各内联了一份
+    void _FinishMainEffect() // Inlined once each in 0xe07760 and 0xe078b0
     {
         if (!m_mainEffect.isValid) return;
         if (_throwEffect && BattleController.hasInstance) BattleController.instance.ThrowEffect(m_mainEffect);

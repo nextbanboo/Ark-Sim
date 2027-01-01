@@ -60,7 +60,7 @@ public partial class MeshGenerator
     [Rva(0x6481320)] public static void SolveTangents2DBuffer(Vector4[] tangents, Vector2[] tempTanBuffer, int vertexCount) { throw new NoImpl(0x6481320); }
     [Rva(0x647f3d0)] public static void FillMeshLocal(Mesh mesh, RegionAttachment regionAttachment) { throw new NoImpl(0x647f3d0); }
     [Rva(0x647ead0)] public static void FillMeshLocal(Mesh mesh, MeshAttachment meshAttachment, SkeletonData skeletonData) { throw new NoImpl(0x647ead0); }
-    static MeshGenerator() { } // .cctor 0x6481ac0：静态数据从原版内存导入
+    static MeshGenerator() { } // .cctor 0x6481ac0: static data is imported from original memory
 
     public partial struct Settings
     {

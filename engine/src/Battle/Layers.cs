@@ -30,5 +30,5 @@ public static partial class Layers
     public static int COLLIDER_MASK;
 
     [Rva(0x617100)] public static bool BelongToLayerMask(GameObject obj, int layerMask) { return (layerMask & (1 << (obj.layer & 31)))>0; }
-    static Layers() { } // .cctor 0x617140：静态数据从原版内存导入
+    static Layers() { } // .cctor 0x617140: static data is imported from original memory
 }

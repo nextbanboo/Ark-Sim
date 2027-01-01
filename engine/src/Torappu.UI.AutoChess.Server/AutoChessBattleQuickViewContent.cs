@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.UI.AutoChess.Server;
 
 public partial class AutoChessBattleQuickViewContent {
-} // 空壳：不翻译
+} // Empty shell: not translated

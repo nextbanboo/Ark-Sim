@@ -16,5 +16,5 @@ public partial class LegacyInLevelRuneData
 
     [Rva(0x2567470)] public bool CheckValidForDifficulty(LevelData.Difficulty difficulty) { throw new NoImpl(0x2567470); }
     [Rva(0x2567650)] public LegacyInLevelRuneData() { throw new NoImpl(0x2567650); }
-    static LegacyInLevelRuneData() { } // .cctor 0x2567480：静态数据从原版内存导入
+    static LegacyInLevelRuneData() { } // .cctor 0x2567480: static data is imported from original memory
 }

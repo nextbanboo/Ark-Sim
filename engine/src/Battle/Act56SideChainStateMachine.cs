@@ -98,7 +98,7 @@ public sealed partial class Act56SideChainStateMachine
             [Rva(0x876c80)] get { throw new NoImpl(0x876c80); }
         }
         [Rva(0x7cece0)] public Node(Act56SideChainStateMachine owner, uint nodeId) { throw new NoImpl(0x7cece0); }
-        protected Node() { } // 占位：给子类和读快照用
+        protected Node() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class NodeDebugView
@@ -114,6 +114,6 @@ public sealed partial class Act56SideChainStateMachine
             [Rva(0x876a20)] get { throw new NoImpl(0x876a20); }
         }
         [Rva(0x876950)] public NodeDebugView(Act56SideChainStateMachine owner, uint nodeId, Node node) { throw new NoImpl(0x876950); }
-        protected NodeDebugView() { } // 占位：给子类和读快照用
+        protected NodeDebugView() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

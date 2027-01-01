@@ -31,5 +31,5 @@ public partial class RotateTimeline : CurveTimeline, IBoneTimeline
     [Rva(0x6435b30)] public RotateTimeline(int frameCount) { throw new NoImpl(0x6435b30); }
     [Rva(0x6435490)] public void SetFrame(int frameIndex, float time, float degrees) { throw new NoImpl(0x6435490); }
     [Rva(0x64357f0)] public override void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x64357f0); }
-    protected RotateTimeline() { } // 占位：给子类和读快照用
+    protected RotateTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

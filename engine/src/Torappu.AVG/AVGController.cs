@@ -8,5 +8,5 @@ namespace Torappu.AVG;
 public partial class AVGController {
 
     public enum FitMode {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

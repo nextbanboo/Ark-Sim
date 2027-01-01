@@ -33,5 +33,5 @@ public partial class PathConstraintMixTimeline : CurveTimeline
     [Rva(0x6435190)] public PathConstraintMixTimeline(int frameCount) { throw new NoImpl(0x6435190); }
     [Rva(0x6435120)] public void SetFrame(int frameIndex, float time, float rotateMix, float translateMix) { throw new NoImpl(0x6435120); }
     [Rva(0x6434e40)] public override void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x6434e40); }
-    protected PathConstraintMixTimeline() { } // 占位：给子类和读快照用
+    protected PathConstraintMixTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

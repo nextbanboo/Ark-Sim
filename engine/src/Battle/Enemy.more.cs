@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class Enemy
 {
@@ -86,7 +86,7 @@ partial class Enemy
             [Rva(0xb11060)] public override bool CheckSwitchOut(int nextState) { throw new NoImpl(0xb11060); }
             [Rva(0xb117a0)] public void _PlayAnimation() { throw new NoImpl(0xb117a0); }
             [Rva(0xb11ac0)] public LevitateState() { throw new NoImpl(0xb11ac0); }
-            static LevitateState() { } // .cctor 0xb11a30：静态数据从原版内存导入
+            static LevitateState() { } // .cctor 0xb11a30: static data is imported from original memory
         }
 
         public partial class DisappearState : BasicState, Attributes.IAttributesModifier, Attributes.IAttributesDataProvider<AttributeType>
@@ -150,7 +150,7 @@ partial class Enemy
                 public static DG.Tweening.Core.DOGetter<float> __9__22_0;
                 public static DG.Tweening.Core.DOGetter<float> __9__22_2;
 
-                static __c() { } // .cctor 0xb18220：静态数据从原版内存导入
+                static __c() { } // .cctor 0xb18220: static data is imported from original memory
                 [Rva(0x52acc0)] public __c() { }
                 [Rva(0xaffaa0)] public float __DoDisappear_b__21_0() { return 1f; }
                 [Rva(0xaffaa0)] public float __DoDisappear_b__21_2() { return 1f; }

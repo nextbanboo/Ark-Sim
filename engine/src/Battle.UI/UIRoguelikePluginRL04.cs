@@ -8,5 +8,5 @@ namespace Torappu.Battle.UI;
 public partial class UIRoguelikePluginRL04 {
 
     public enum ToastTypeRL04 {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

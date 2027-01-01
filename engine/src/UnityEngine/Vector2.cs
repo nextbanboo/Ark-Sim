@@ -109,5 +109,5 @@ public partial struct Vector2 : IEquatable<Vector2>, IFormattable
     [Rva(0x6ec8c20)] public static bool operator !=(Vector2 lhs, Vector2 rhs) { return !(lhs == rhs); }
     [Rva(0x6eab9e0)] public static implicit operator Vector2(Vector3 v) { return new Vector2(v.x,v.y); }
     [Rva(0x5545a0)] public static implicit operator Vector3(Vector2 v) { return new Vector3(v.x,v.y,0f); }
-    static Vector2() { } // .cctor 0x6ec87b0：静态数据从原版内存导入
+    static Vector2() { } // .cctor 0x6ec87b0: static data is imported from original memory
 }

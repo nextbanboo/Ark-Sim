@@ -18,5 +18,5 @@ public sealed partial class MeshFilter : Component
         [Rva(0x6ea6a30)] [Visual] set { }
     }
     [Rva(0x527f60)] [Visual] public void DontStripMeshFilter() { }
-    protected MeshFilter() { } // 占位：给子类和读快照用
+    protected MeshFilter() { } // Placeholder: for subclasses and for loading snapshots
 }

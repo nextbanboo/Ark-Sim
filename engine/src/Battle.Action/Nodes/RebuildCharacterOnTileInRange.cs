@@ -27,6 +27,6 @@ public static partial class Nodes
         [Rva(0x1264ee0)] public void GatherBuffs(List<BuffData> results) { throw new NoImpl(0x1264ee0); }
         [Rva(0x1264f90)] public SharedConsts.Direction _GetLocateDirection(int dx, int dy) { throw new NoImpl(0x1264f90); }
         [Rva(0x1265120)] public RebuildCharacterOnTileInRange() { throw new NoImpl(0x1265120); }
-        static RebuildCharacterOnTileInRange() { } // .cctor 0x1265090：静态数据从原版内存导入
+        static RebuildCharacterOnTileInRange() { } // .cctor 0x1265090: static data is imported from original memory
     }
 }

@@ -51,5 +51,5 @@ public partial struct Vector3Int : IEquatable<Vector3Int>, IFormattable
     [Rva(0x6ec8e10)] public override string ToString() { throw new NoImpl(0x6ec8e10); }
     [Rva(0x6ec9020)] public string ToString(string format) { throw new NoImpl(0x6ec9020); }
     [Rva(0x6ec8e20)] public string ToString(string format, IFormatProvider formatProvider) { throw new NoImpl(0x6ec8e20); }
-    static Vector3Int() { } // .cctor 0x6ec9030：静态数据从原版内存导入
+    static Vector3Int() { } // .cctor 0x6ec9030: static data is imported from original memory
 }

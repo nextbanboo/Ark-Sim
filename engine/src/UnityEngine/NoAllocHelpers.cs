@@ -14,5 +14,5 @@ public sealed partial class NoAllocHelpers
     [Visual] public static T[] ExtractArrayFromListT<T>(List<T> list) { return default; }
     [Rva(0x6ed5650)] [Visual] public static void Internal_ResizeList(object list, int size) { }
     [Rva(0x6ed5610)] [Visual] public static Array ExtractArrayFromList(object list) { return default; }
-    protected NoAllocHelpers() { } // 占位：给子类和读快照用
+    protected NoAllocHelpers() { } // Placeholder: for subclasses and for loading snapshots
 }

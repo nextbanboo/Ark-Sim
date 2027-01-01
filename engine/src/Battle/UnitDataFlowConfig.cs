@@ -52,7 +52,7 @@ public partial class UnitDataFlowConfig : MonoBehaviour
         [Rva(0xb3b5b0)] public bool IsNull() { throw new NoImpl(0xb3b5b0); }
         [Rva(0xb3b5e0)] public void _ModifyBlackboard(ref Delta result, Blackboard blackboard, DataType target) { if(target!=this.target)return;if(formulaType==FormulaType.THREE){float v;switch(modifyType){case ModifyType.ADDITION:v=modifyValue2+modifyValue;break;case ModifyType.MULTIPLIER:v=modifyValue2*modifyValue;break;case ModifyType.SCALE_TO_ONE:v=(modifyValue-1f)*modifyValue2+1f;break;default:return;}result.blackboard.Assign(targetKey,v);return;}if(formulaType!=FormulaType.TWO)return;if(modifyType==ModifyType.ASSIGN){result.blackboard.Assign(targetKey,modifyValue);return;}if(modifyType==ModifyType.ASSIGN_STR){result.blackboard.Assign(targetKey,modifyValueStr);return;}if(!blackboard.TryGetFP(targetKey,out var orig))return;FP v2;switch(modifyType){case ModifyType.ADDITION:v2=orig+(FP)modifyValue;break;case ModifyType.MULTIPLIER:v2=orig*(FP)modifyValue;break;case ModifyType.SCALE_TO_ONE:v2=(FP)modifyValue*(orig-(FP)1)+(FP)1;break;default:return;}result.blackboard.Assign(targetKey,v2); }
         [Rva(0xb3b520)] public void Execute(ref Delta result, Blackboard blackboard, DataType target) { _ModifyBlackboard(ref result,blackboard,target);result.rangeId=rangeId; }
-        static Modifier() { } // .cctor 0x527f60：静态数据从原版内存导入
+        static Modifier() { } // .cctor 0x527f60: static data is imported from original memory
     }
 
     public partial struct Delta
@@ -62,7 +62,7 @@ public partial class UnitDataFlowConfig : MonoBehaviour
         public static Delta NULL;
 
         [Rva(0xb3a350)] public bool IsNull() { return (blackboard==null || blackboard.Count==0) && string.IsNullOrEmpty(rangeId); }
-        static Delta() { } // .cctor 0x527f60：静态数据从原版内存导入
+        static Delta() { } // .cctor 0x527f60: static data is imported from original memory
     }
 
     public partial class ModifierConfig

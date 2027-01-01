@@ -26,5 +26,5 @@ public partial class TracePositionCursor : DirectionCursor
     [Rva(0x8fe020)] public bool CheckReached(float dist) { throw new NoImpl(0x8fe020); }
     [Rva(0x8fe3b0)] public void MarkReached() { throw new NoImpl(0x8fe3b0); }
     [Rva(0x8fe730)] public void ResetReachedOffset(Vector2 offset, bool randomize) { throw new NoImpl(0x8fe730); }
-    protected TracePositionCursor() { } // 占位：给子类和读快照用
+    protected TracePositionCursor() { } // Placeholder: for subclasses and for loading snapshots
 }

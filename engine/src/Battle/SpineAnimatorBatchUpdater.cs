@@ -26,7 +26,7 @@ public static partial class SpineAnimatorBatchUpdater
     [Rva(0x6401b0)] [Visual] public static void _ApplyPendingPose(int count) { }
     [Rva(0x63f4d0)] [Visual] public static void FlushMesh() { }
     [Rva(0x63f260)] [Visual] public static void Dispose() { }
-    static SpineAnimatorBatchUpdater() { } // .cctor 0x640590：静态数据从原版内存导入
+    static SpineAnimatorBatchUpdater() { } // .cctor 0x640590: static data is imported from original memory
 
     public partial struct PendingMesh
     {

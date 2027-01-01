@@ -57,7 +57,7 @@ public partial class BattleLogger
     [Rva(0x74f3b0)] [Visual] public List<string> AchieveSixStarRuneDataList() { return default; }
     [Rva(0x7531d0)] [Visual] public void _AppendLog(LogItem log) { }
     [Rva(0x7533c0)] [Visual] public bool _CheckPlayerSide(PlayerSide sourceSide) { return default; }
-    protected BattleLogger() { } // 占位：给子类和读快照用
+    protected BattleLogger() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct CharInfo
     {

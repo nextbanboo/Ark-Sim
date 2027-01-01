@@ -101,7 +101,7 @@ public partial class MultiRangedAttack : RangedAttack
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xf9cfe0)] public bool MoveNext() { if(__1__state==0){__1__state=-1;__2__current=new EasyToStartAbility._OnWaitForPreDelay_d__20(0){__4__this=__4__this};__1__state=1;return true;}if(__1__state==1){__1__state=-1;if(__4__this._waitAttackEventForAllAttacks && __4__this.waitForAttackEvent)__4__this.m_multiEventListener.ConsumeNext();}return false; }
         [Rva(0xf9d080)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPreDelay_d__52() { } // 占位：给子类和读快照用
+        protected _OnWaitForPreDelay_d__52() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _OnWaitForTriggerDelta_d__53 : IEnumerator<object>, IEnumerator, IDisposable
@@ -122,6 +122,6 @@ public partial class MultiRangedAttack : RangedAttack
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xf9d190)] public bool MoveNext() { if (__1__state == 0) {__1__state=-1; if (!__4__this._waitAttackEventForAllAttacks) {__2__current=AsyncUtil.WaitForFixedSeconds(__4__this.m_triggerDelta*__4__this.m_animScale);__1__state=2;} else {__2__current=AsyncUtil.WaitWhileForFixedSeconds(__4__this.m_multiEventListener.CheckNotReceivedNext,__4__this.m_cachedDuration);__1__state=1;} return true;} if (__1__state==1) {__1__state=-1;__4__this.m_multiEventListener.ConsumeNext();} else if (__1__state==2) __1__state=-1; return false; }
         [Rva(0xf9d2e0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForTriggerDelta_d__53() { } // 占位：给子类和读快照用
+        protected _OnWaitForTriggerDelta_d__53() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -88,5 +88,5 @@ public partial class Object
     [Rva(0x6ed60d0)] public static Object FindObjectFromInstanceID(int instanceID) { throw new NoImpl(0x6ed60d0); }
     [Rva(0x6ed64c0)] public static Object ForceLoadFromInstanceID(int instanceID) { throw new NoImpl(0x6ed64c0); }
     [Rva(0x52acc0)] public Object() { }
-    static Object() { } // .cctor 0x6ed76a0：静态数据从原版内存导入
+    static Object() { } // .cctor 0x6ed76a0: static data is imported from original memory
 }

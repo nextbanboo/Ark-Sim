@@ -31,5 +31,5 @@ public partial class PathConstraintPositionTimeline : CurveTimeline
     [Rva(0x64354e0)] public PathConstraintPositionTimeline(int frameCount) { throw new NoImpl(0x64354e0); }
     [Rva(0x6435490)] public void SetFrame(int frameIndex, float time, float position) { throw new NoImpl(0x6435490); }
     [Rva(0x6435280)] public override void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x6435280); }
-    protected PathConstraintPositionTimeline() { } // 占位：给子类和读快照用
+    protected PathConstraintPositionTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

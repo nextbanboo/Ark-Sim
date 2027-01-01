@@ -72,7 +72,7 @@ public static partial class GameObjectUtil
     [Rva(0x6a793c0)] public static string GeneratePathFromRoot(GameObject go, Transform rootTrans) { throw new NoImpl(0x6a793c0); }
     [Rva(0x6a79470)] public static string GeneratePathFromRoot(Transform t, Transform rootTrans) { throw new NoImpl(0x6a79470); }
     [Rva(0x6a7a4a0)] public static void _ConstructPathFromRoot(Transform t, Transform rootTrans, ref System.Text.StringBuilder builder) { throw new NoImpl(0x6a7a4a0); }
-    // 协程的状态机，照 0x580c430、0x580c2f0
+    // Coroutine state machines, from 0x580c430 and 0x580c2f0
     public sealed class _InvokeAsync_d__9<T> : IEnumerator where T : MonoBehaviour
     {
         public int __1__state; public object __2__current; public bool ignoreTimeScale; public float delay; public Action<T> cb; public T mono; public object Current => __2__current; public void Reset() { throw new NotSupportedException(); }

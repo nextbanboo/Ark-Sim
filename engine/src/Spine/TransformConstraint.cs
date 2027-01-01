@@ -62,5 +62,5 @@ public partial class TransformConstraint : IUpdatable
     [Rva(0x645dc20)] public void ApplyAbsoluteLocal() { throw new NoImpl(0x645dc20); }
     [Rva(0x645e710)] public void ApplyRelativeLocal() { throw new NoImpl(0x645e710); }
     [Rva(0x3fcf850)] public override string ToString() { throw new NoImpl(0x3fcf850); }
-    protected TransformConstraint() { } // 占位：给子类和读快照用
+    protected TransformConstraint() { } // Placeholder: for subclasses and for loading snapshots
 }

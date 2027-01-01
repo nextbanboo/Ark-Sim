@@ -31,5 +31,5 @@ public partial class DrawOrderTimeline : Timeline
     [Rva(0x6431530)] public DrawOrderTimeline(int frameCount) { throw new NoImpl(0x6431530); }
     [Rva(0x64314d0)] public void SetFrame(int frameIndex, float time, int[] drawOrder) { throw new NoImpl(0x64314d0); }
     [Rva(0x6431290)] public void Apply(Skeleton skeleton, float lastTime, float time, ExposedList<Event> firedEvents, float alpha, MixBlend blend, MixDirection direction) { throw new NoImpl(0x6431290); }
-    protected DrawOrderTimeline() { } // 占位：给子类和读快照用
+    protected DrawOrderTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

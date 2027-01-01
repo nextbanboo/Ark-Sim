@@ -70,7 +70,7 @@ public abstract partial class EasyToStartAbility : AbilityStandard
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xfce6b0)] public bool MoveNext() { var a=__4__this;switch(__1__state){case 0:__1__state=-1;_owner_5__2=a.owner;if(_owner_5__2==null){__2__current=Yields.sharedWaitForFixedUpdate;__1__state=1;return true;}a._EnsureWaitCallbacks();a.m_receivedEvent=false;_owner_5__2.eventPool.Once(ev,a.m_onReceiveEventCb);if(!a._interuptIfTargetDead){__2__current=AsyncUtil.WaitWhileForFixedSeconds(a.m_checkNotReceiveEventFunc,maxWaitingTime);__1__state=3;}else{__2__current=AsyncUtil.WaitWhileForFixedSeconds(a.m_checkNotReceiveEventAndTargetAliveFunc,maxWaitingTime);__1__state=2;}return true;case 1:__1__state=-1;break;case 2:case 3:__1__state=-1;_owner_5__2.eventPool.Remove(ev,a.m_onReceiveEventCb);a.m_receivedEvent=false;break;}return false; }
         [Rva(0xfce910)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _WaitForNextEvent_d__19() { } // 占位：给子类和读快照用
+        protected _WaitForNextEvent_d__19() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _OnWaitForPreDelay_d__20 : IEnumerator<object>, IEnumerator, IDisposable
@@ -91,7 +91,7 @@ public abstract partial class EasyToStartAbility : AbilityStandard
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xfcde30)] public bool MoveNext() { var a=__4__this; switch(__1__state){case 0: __1__state=-1; a.m_realStartTime=BattleController.fixedPlayTime; if(a.waitForAttackEvent){__2__current=new _WaitForNextEvent_d__19(0){__4__this=a,ev=(Entity.Event)19,maxWaitingTime=a.m_cachedDuration};__1__state=3;}else if(!a._interuptIfTargetDead){__2__current=AsyncUtil.WaitForFixedSeconds(a.preDelay);__1__state=2;}else{a._EnsureWaitCallbacks();__2__current=AsyncUtil.WaitWhileForFixedSeconds(a.m_checkInputTargetValidAndAliveFunc,a.preDelay);__1__state=1;}return true;case 1:case 2:case 3:__1__state=-1;break;}return false; }
         [Rva(0xfce040)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPreDelay_d__20() { } // 占位：给子类和读快照用
+        protected _OnWaitForPreDelay_d__20() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _OnWaitForPostDelay_d__21 : IEnumerator<object>, IEnumerator, IDisposable
@@ -112,6 +112,6 @@ public abstract partial class EasyToStartAbility : AbilityStandard
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xfcd6e0)] public bool MoveNext() { switch (__1__state) { case 0:__1__state=-1; __2__current=AsyncUtil.WaitForFixedSeconds(__4__this.postDelay); __1__state=1; return true; case 1:__1__state=-1;break; } return false; }
         [Rva(0xfcd780)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPostDelay_d__21() { } // 占位：给子类和读快照用
+        protected _OnWaitForPostDelay_d__21() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -30,6 +30,6 @@ public partial class ActionPurposeProviderBehaviour : AbilityStandard.Behaviour
         [Rva(0x107a840)] public ActionPurposeProvider(ActionPurposeProviderBehaviour behaviour, SideType sideType) { throw new NoImpl(0x107a840); }
         [Rva(0x107a630)] public bool IsInHitRange(Entity.HitRangeOption option) { throw new NoImpl(0x107a630); }
         [Rva(0x107a7b0)] public bool IsTargetIn(Entity.HitRangeOption option) { throw new NoImpl(0x107a7b0); }
-        protected ActionPurposeProvider() { } // 占位：给子类和读快照用
+        protected ActionPurposeProvider() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

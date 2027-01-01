@@ -96,5 +96,5 @@ public partial struct Matrix4x4 : IEquatable<Matrix4x4>, IFormattable
     [Rva(0x6ec1640)] public static Matrix4x4 Rotate(Quaternion q) { throw new NoImpl(0x6ec1640); }
     [Rva(0x6ec1ab0)] public override string ToString() { throw new NoImpl(0x6ec1ab0); }
     [Rva(0x6ec1ac0)] public string ToString(string format, IFormatProvider formatProvider) { throw new NoImpl(0x6ec1ac0); }
-    static Matrix4x4() { } // .cctor 0x6ec2240：静态数据从原版内存导入
+    static Matrix4x4() { } // .cctor 0x6ec2240: static data is imported from original memory
 }

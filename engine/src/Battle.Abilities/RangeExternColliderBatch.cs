@@ -63,6 +63,6 @@ public sealed partial class RangeExternColliderBatch
         return false;
     }
         [Rva(0x10a7b80)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _DestroyPendingNextFixedUpdate_d__7() { } // 占位：给子类和读快照用
+        protected _DestroyPendingNextFixedUpdate_d__7() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

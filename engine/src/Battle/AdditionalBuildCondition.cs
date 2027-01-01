@@ -20,5 +20,5 @@ public partial struct AdditionalBuildCondition
     public int dynamicBuildConditionMask;
     public TileTypesMask ignoreBuildableTypeTileTypes;
 
-    static AdditionalBuildCondition() { } // .cctor 0xb50f90：静态数据从原版内存导入
+    static AdditionalBuildCondition() { } // .cctor 0xb50f90: static data is imported from original memory
 }

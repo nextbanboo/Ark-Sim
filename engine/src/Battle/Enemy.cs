@@ -691,7 +691,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
         PreInit(sideMask, PlayerSide.DEFAULT);
         _AssignData(data, handbookData);
         var offset = route.GetSpawnOffset();
-        m_routeSpawnPosition = route.m_data.startPosition; m_routeEndPosition = route.m_data.endPosition; // 后一句参考里漏了
+        m_routeSpawnPosition = route.m_data.startPosition; m_routeEndPosition = route.m_data.endPosition; // The second statement was missing from the reference
         var attributesData = data.attributes;
         var motion = route.motionMode;
         var spawn = route.GetSpawnPosition();
@@ -1020,7 +1020,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
     [Rva(0xae5110)] public Vector2 BlockeeOffsetPosSet(Vector2 offset, Enemy enemy) { throw new NoImpl(0xae5110); }
     [Rva(0xae3e50)] public override bool AsValidIBlocker(out IBlocker iBlocker) { throw new NoImpl(0xae3e50); }
     [Rva(0xaf52f0)] public Enemy() { throw new NoImpl(0xaf52f0); }
-    static Enemy() { } // .cctor 0xaf5240：静态数据从原版内存导入
+    static Enemy() { } // .cctor 0xaf5240: static data is imported from original memory
     [Rva(0xaf0dd0)] public void __MoveToBlockPosition_b__491_0(Vector2 pos) { _AssignLocalPosInternal(new Vector3(pos.x,pos.y,transform.localPosition.z)); }
     [Rva(0xaf0de0)] public void __MoveToBlockPosition_b__491_1() { m_blockTween = null; }
     [Rva(0xaf0e00)] public Vector2 __MoveToBlockPosition_b__491_2() { var p=transform.localPosition;return new Vector2(p.x,p.y); }
@@ -1141,14 +1141,14 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
             [Rva(0x527f60)] public void OnStop() { }
             [Rva(0xb023b0)] public void UpdateUnbalanceProtectTime() { m_unbalanceProtectDueTime=BattleController.fixedPlayTime+(FP)0.1f; }
             [Rva(0xb02360)] public void ResetUnbalanceProtectTime() { m_unbalanceProtectDueTime = FP.Zero; }
-            protected Blackboard() { } // 占位：给子类和读快照用
+            protected Blackboard() { } // Placeholder: for subclasses and for loading snapshots
         }
 
         public partial class EnemyStateMachine : HierachyStateMachine<State, Enemy, Blackboard>
         {
             [Rva(0xb0b290)] public EnemyStateMachine(Enemy enemy, Blackboard blackboard) { throw new NoImpl(0xb0b290); }
             [Rva(0xb0b1b0)] public override void OnTick(FP deltaTime) { base.OnTick(deltaTime); if (BattleController.isDeterministic) data._AssignLocalPosInternal(data.transform.localPosition); }
-            protected EnemyStateMachine() { } // 占位：给子类和读快照用
+            protected EnemyStateMachine() { } // Placeholder: for subclasses and for loading snapshots
         }
 
         public abstract partial class BasicState : HierachyStateMachine<State, Enemy, Blackboard>.StateNode
@@ -1202,7 +1202,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
                 public static __c __9;
                 public static DG.Tweening.Core.DOGetter<float> __9__6_0;
 
-                static __c() { } // .cctor 0xb18120：静态数据从原版内存导入
+                static __c() { } // .cctor 0xb18120: static data is imported from original memory
                 [Rva(0x52acc0)] public __c() { }
                 [Rva(0x55cce0)] public float __PlayAnimation_b__6_0() { return 0f; }
             }
@@ -1269,7 +1269,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
                 public static DG.Tweening.Core.DOGetter<float> __9__4_2;
                 public static DG.Tweening.Core.DOGetter<float> __9__4_4;
 
-                static __c() { } // .cctor 0xb181a0：静态数据从原版内存导入
+                static __c() { } // .cctor 0xb181a0: static data is imported from original memory
                 [Rva(0x52acc0)] public __c() { }
                 [Rva(0x55cce0)] public float __PlayAnimation_b__4_0() { return 0f; }
                 [Rva(0x527f60)] public void __PlayAnimation_b__4_1(float val) { }
@@ -1356,7 +1356,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
                 public static DG.Tweening.Core.DOGetter<float> __9__4_6;
                 public static DG.Tweening.Core.DOGetter<float> __9__4_8;
 
-                static __c() { } // .cctor 0xb18020：静态数据从原版内存导入
+                static __c() { } // .cctor 0xb18020: static data is imported from original memory
                 [Rva(0x52acc0)] public __c() { }
                 [Rva(0xaffaa0)] public float __PlayAnimation_b__4_0() { return 1f; }
                 [Rva(0xaffaa0)] public float __PlayAnimation_b__4_2() { return 1f; }
@@ -1509,7 +1509,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
         [Rva(0xb01330)] public void _OnCastFinish(Ability ability, Ability.FinishReason reason, bool resetCd) { if(ability!=mainAttack&&mainAttack!=null)mainAttack.UpdateCooldownWhenFinish(reason,resetCd);ability.onCastFinish=null; }
         [Rva(0xb00600)] public void AssignAbility(Ability ability, Entity target, EnemySkill skill) { m_curAbility=ability;m_curTarget=target;m_curSkill=skill; }
         [Rva(0xb011e0)] public EnemySkill TryGetFirstAttachedSkill(string skillName) { throw new NoImpl(0xb011e0); }
-        protected AttackWrapper() { } // 占位：给子类和读快照用
+        protected AttackWrapper() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class CombatWrapper
@@ -1561,7 +1561,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
         [Rva(0xb051d0)] public bool _EarlyPickAbility() { throw new NoImpl(0xb051d0); }
         [Rva(0xb053c0)] public bool _PickAbility(out Ability ability, out EnemySkill skill) { if(!isValid){skill=null;ability=null;return false;}s_sharedList.Clear();int priority=int.MinValue;for(int i=0;i<m_enemy.m_skills.Count;++i){if(priority!=int.MinValue && skills[i].priority!=priority)break;if(skills[i].CheckFamilyMask(Ability.FamilyGroup.COMBAT)&&skills[i].CheckTrigger(true,false)){s_sharedList.Add(skills[i]);priority=skills[i].priority;}}if(s_sharedList==null || s_sharedList.Count<1){skill=null;ability=m_enemy.combatable?mainCombat:null;return m_enemy.combatable;}skill=BattleController.randomImp.Uniform(s_sharedList);ability=skill.ability;return true; }
         [Rva(0xb05240)] public void _OnCastFinish(Ability ability, Ability.FinishReason reason, bool resetCd) { m_combatAbilityPicked=false; m_pickedAbility=null; m_pickedSkill=null; if(ability!=mainCombat && mainCombat!=null)mainCombat.UpdateCooldownWhenFinish(reason,resetCd); ability.onCastFinish=null; }
-        protected CombatWrapper() { } // 占位：给子类和读快照用
+        protected CombatWrapper() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class FearController
@@ -1689,7 +1689,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
                         return;
                     var route = _InitializeAttractRouteData();
                     if (_TryGetAttractRouteReachable(route, ptr.Lock()))
-                    { // 名字是反的：走不到才回 true，就地站着
+                    { // The name is reversed: returns true only when it cannot get there, and then it stays in place
                         var pos = m_owner.gridPosition;
                         route.checkpoints[0].position = pos;
                         route.endPosition = pos;
@@ -1815,7 +1815,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
             }
         }
         [Rva(0xb10f70)] public HeightController() { }
-        static HeightController() { } // .cctor 0xb10f30：静态数据从原版内存导入
+        static HeightController() { } // .cctor 0xb10f30: static data is imported from original memory
     }
 
     public sealed partial class __c
@@ -1823,7 +1823,7 @@ public partial class Enemy : Unit, IMovable, ILocatable, IBlocker, IPathCostProf
         public static __c __9;
         public static Comparison<EnemySkill> __9__498_0;
 
-        static __c() { } // .cctor 0xb182a0：静态数据从原版内存导入
+        static __c() { } // .cctor 0xb182a0: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0xb170e0)] public int __AssignSkill_b__498_0(EnemySkill lhs, EnemySkill rhs) { return rhs.priority.CompareTo(lhs.priority); }
     }

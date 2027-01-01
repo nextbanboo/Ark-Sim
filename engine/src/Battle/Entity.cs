@@ -858,7 +858,7 @@ public abstract partial class Entity : BObject, IComparable<Entity>, IGraphicFol
     [Rva(0x73eac0)] public void RegisterHatredOffsetProvider(IHatredOffsetProvider provider) { throw new NoImpl(0x73eac0); }
     [Rva(0x7429a0)] public void UnregisterHatredOffsetProvider(string id) { throw new NoImpl(0x7429a0); }
     [Rva(0x733fe0)] public virtual bool CanDoAbilitySpellOn(Ability ability, out Ability.FinishReason reason) { reason=0;return true; }
-    static Entity() { } // .cctor 0x744a80：静态数据从原版内存导入
+    static Entity() { } // .cctor 0x744a80: static data is imported from original memory
     [Rva(0x742710)] public void __ctor_b__505_0(int newStateId, int oldStateId) { EmitEvent(Event.ON_STATE_CHANGE,newStateId); }
 
     public partial class SpController
@@ -996,7 +996,7 @@ public abstract partial class Entity : BObject, IComparable<Entity>, IGraphicFol
 
         [Rva(0x75b260)] public BuffEffectHolder(Torappu.Battle.Effects.Effect effect) { this.effect=effect;refCounter=0; }
         [Rva(0x75b1f0)] public void Reset(Torappu.Battle.Effects.Effect effect) { throw new NoImpl(0x75b1f0); }
-        protected BuffEffectHolder() { } // 占位：给子类和读快照用
+        protected BuffEffectHolder() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class AnimBundle

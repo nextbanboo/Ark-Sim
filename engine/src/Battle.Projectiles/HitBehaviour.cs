@@ -52,5 +52,5 @@ public partial class HitBehaviour : Projectile.Behaviour
     [Rva(0xe09850)] public void OnTriggerExit2D(Collider2D collision) { if(_onlyCheckHitWhenReachTarget || _onlyCheckHitWhenStop || !BattleController.hasInstance || !Layers.BelongToLayerMask(collision.gameObject,m_layerMask))return;var hit=collision.GetComponent<Entity>();if(hit!=null)BattleController.instance.TrigOrQueueFixedPtrEvent(hit,behaviourUniqueId,2000,_DoTargetExit); }
     [Rva(0xe08200)] public static void ClearStaticMethods() { throw new NoImpl(0xe08200); }
     [Rva(0xe09e80)] public HitBehaviour() { _goThroughWall = true; _ignoreCamouflage = true; }
-    static HitBehaviour() { } // .cctor 0xe09df0：静态数据从原版内存导入
+    static HitBehaviour() { } // .cctor 0xe09df0: static data is imported from original memory
 }

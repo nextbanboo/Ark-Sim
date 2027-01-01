@@ -15,5 +15,5 @@ public partial class RangedModifierSplitter : ModifierSplitter
     [Rva(0x95c830)] public override void OnBeforeApply(KeyValuePair<Modifier, Torappu.Battle.Action.Nodes.ApplyModifier> pair) { throw new NoImpl(0x95c830); }
     [Rva(0x95c7d0)] public override void OnAfterApply() { throw new NoImpl(0x95c7d0); }
     [Rva(0x95c5d0)] public override KeyValuePair<Modifier, Torappu.Battle.Action.Nodes.ApplyModifier> CreateModifierPair(ref Modifier modifier) { throw new NoImpl(0x95c5d0); }
-    protected RangedModifierSplitter() { } // 占位：给子类和读快照用
+    protected RangedModifierSplitter() { } // Placeholder: for subclasses and for loading snapshots
 }

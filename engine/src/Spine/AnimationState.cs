@@ -114,9 +114,9 @@ public partial class AnimationState
     [Rva(0x642a860)] public TrackEntry GetCurrent(int trackIndex) { if(trackIndex>=tracks.Count) return null; return tracks.Items[trackIndex]; }
     [Rva(0x6429af0)] public void ClearListenerNotifications() { queue.Clear(); }
     [Rva(0x642b800)] public override string ToString() { throw new NoImpl(0x642b800); }
-    static AnimationState() { } // .cctor 0x642be90：静态数据从原版内存导入
+    static AnimationState() { } // .cctor 0x642be90: static data is imported from original memory
     [Rva(0x56cc950)] public void __ctor_b__45_0() { animationsChanged=true; }
-    protected AnimationState() { } // 占位：给子类和读快照用
+    protected AnimationState() { } // Placeholder: for subclasses and for loading snapshots
 
     public delegate void TrackEntryDelegate(TrackEntry trackEntry);
 

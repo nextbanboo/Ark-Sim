@@ -22,5 +22,5 @@ public partial class SpineOutlineOption
     [Rva(0x1e4e650)] public void UpdateOutlineOption(Torappu.Battle.UnitAnimator animator, bool force) { throw new NoImpl(0x1e4e650); }
     [Rva(0x1e4e420)] public void Release() { throw new NoImpl(0x1e4e420); }
     [Rva(0x1e4de70)] public void DoLateUpdate() { throw new NoImpl(0x1e4de70); }
-    protected SpineOutlineOption() { } // 占位：给子类和读快照用
+    protected SpineOutlineOption() { } // Placeholder: for subclasses and for loading snapshots
 }

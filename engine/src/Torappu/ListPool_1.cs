@@ -24,7 +24,7 @@ public partial class ListPool<T>
     public void Reset() { throw new NoImpl(0x0); }
     public void ClearUsingLinksOnly() { throw new NoImpl(0x0); }
     public ReusableList<T> _NewList() { return new ReusableList<T>(m_options.initListCapacity, this); }
-    protected ListPool() { } // 占位：给子类和读快照用
+    protected ListPool() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct Options
     {

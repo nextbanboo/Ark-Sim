@@ -58,5 +58,5 @@ public static partial class MapUtil
     [Rva(0xb7b0a0)] public static Tile SearchNearestAccessibleTile(Enemy enemy, Func<Tile, bool> conditionChecker) { throw new NoImpl(0xb7b0a0); }
     [Rva(0xb7c180)] public static bool _IsTilePassable(Tile tile, Enemy enemy) { throw new NoImpl(0xb7c180); }
     [Rva(0xb7a110)] public static List<Tile> GetSurroundEightTiles(GridPosition anchorPos) { throw new NoImpl(0xb7a110); }
-    static MapUtil() { } // .cctor 0xb7c2e0：静态数据从原版内存导入
+    static MapUtil() { } // .cctor 0xb7c2e0: static data is imported from original memory
 }

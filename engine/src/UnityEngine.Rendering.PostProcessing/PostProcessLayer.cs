@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.Rendering.PostProcessing;
 
 public partial class PostProcessLayer {
-} // 空壳：不翻译
+} // Empty shell: not translated

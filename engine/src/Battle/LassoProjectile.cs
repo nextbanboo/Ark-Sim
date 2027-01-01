@@ -66,6 +66,6 @@ public partial class LassoProjectile : LinkProjectile
             return false;
         }
         [Rva(0x960cb0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _DoLink_d__1() { } // 占位：给子类和读快照用
+        protected _DoLink_d__1() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

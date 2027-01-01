@@ -37,7 +37,7 @@ public partial class ListDict<TKey, TValue> : List<KeyValuePair<TKey, TValue>>, 
         _SetEquals(equals);
     }
     public void Add(KeyValuePair<TKey, TValue> pair) { this[pair.Key]=pair.Value; }
-    public void Add(TKey key, TValue value) { this[key]=value; } // 已经有这个键就换掉
+    public void Add(TKey key, TValue value) { this[key]=value; } // Replace it if the key already exists
     public bool ContainsKey(TKey key) { return IndexOf(key)>=0; }
     public bool Remove(TKey key) { int i=IndexOf(key);if(i<0)return false;RemoveAt(i);return true; }
     public bool TryGetValue(TKey key, out TValue value) { int i=IndexOf(key); if(i<0){value=default;return false;} value=base[i].Value;return true; }

@@ -60,7 +60,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
     }
     [Rva(0x710870)] public Deck(BattlePlayerData playerData, Options options, PlayerSide playerSide) { throw new NoImpl(0x710870); }
     public void _PreprocessOverrideableModifiers<T>(List<T> modifiers) where T : IOverrideableDeckModifier
-    { // 同一个键只留最大的那个
+    { // Keep only the largest one for the same key
         int n=modifiers?.Count??0;for(int i=0;i<n;i++)modifiers[i].overrideValid=true;
         for(int i=0;i<n;i++)
         {
@@ -172,7 +172,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
     [Rva(0x70e870)] public void RemoveRawCostOverriderDataByCardUid(uint cardUid) { { if (m_rawCostOverrideManager != null && m_rawCostOverrideManager.RemoveRawCostOverriderDataByCardUid(cardUid) && m_shouldSortDeckAfterCostChange) m_shouldSortThisFrame = true; } }
     [Rva(0x70acf0)] public void ClearRawCost() { throw new NoImpl(0x70acf0); }
     [Rva(0x70aa60)] public bool AllowOverrideRawCost() { return m_rawCostOverrideManager==null || string.IsNullOrEmpty(m_rawCostOverrideManager.deckRawCostOverriderKey); }
-    protected Deck() { } // 占位：给子类和读快照用
+    protected Deck() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial class DeckAruaWrapper
     {
@@ -188,7 +188,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
             [Rva(0x70a140)] get { throw new NoImpl(0x70a140); }
         }
         [Rva(0x709fa0)] public DeckAruaWrapper(IDeckAura aura) { deckAura=aura;isActive=false; }
-        protected DeckAruaWrapper() { } // 占位：给子类和读快照用
+        protected DeckAruaWrapper() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public abstract partial class Card
@@ -531,7 +531,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
         [Rva(0x6fec20)] public virtual void OnReset() { throw new NoImpl(0x6fec20); }
         [Rva(0x702550)] public void _ResetData() { throw new NoImpl(0x702550); }
         [Rva(0x700a30)] public void _UpdateDeckAttributeData_b__166_0(Character character) { throw new NoImpl(0x700a30); }
-        protected Card() { } // 占位：给子类和读快照用
+        protected Card() { } // Placeholder: for subclasses and for loading snapshots
 
         public partial class DeckBuffContainer
         {
@@ -646,7 +646,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
         s_deckBuffsByPriority.Clear();
     }
             [Rva(0x71c3b0)] public DeckBuffContainer() { throw new NoImpl(0x71c3b0); }
-            static DeckBuffContainer() { } // .cctor 0x71c320：静态数据从原版内存导入
+            static DeckBuffContainer() { } // .cctor 0x71c320: static data is imported from original memory
         }
 
         public partial class DeckBuffWrapper : IReusableObject, Torappu.ObjectPool.IReusable, IPtrObject, Attributes.IAttributesModifier, Attributes.IAttributesDataProvider<AttributeType>, IComparable<DeckBuffWrapper>
@@ -810,7 +810,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
             [Rva(0x527f60)] public virtual void ApplyFirstPass(Card card, ref CardBuff.CardBuffOptions options) { }
             [Rva(0x527f60)] public virtual void ApplySecondPass(Card card, ref CardBuff.CardBuffOptions options) { }
             [Rva(0x527f60)] public virtual void ApplyModifierFinalPass(Card card, ref CardBuff.CardBuffOptions options) { }
-            protected CardBuffModifier() { } // 占位：给子类和读快照用
+            protected CardBuffModifier() { } // Placeholder: for subclasses and for loading snapshots
         }
 
         public partial class RuntimeCostModifier : CardBuffModifier
@@ -837,7 +837,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
             [Rva(0x527f60)] public virtual void Preprocess(Deck deck) { }
             [Rva(0x71e5c0)] public virtual bool TryGetCostDelta(Card card, out int costDelta) { costDelta=0;return false; }
             [Rva(0x726c40)] public override void ApplyFirstPass(Card card, ref CardBuff.CardBuffOptions options) { options.costDelta+=m_value;options.rawCostScale*=m_rawCostScale;options.respawnCostMaxMultiplierOffset+=m_multiplierMaxOffset; }
-            protected RuntimeCostModifier() { } // 占位：给子类和读快照用
+            protected RuntimeCostModifier() { } // Placeholder: for subclasses and for loading snapshots
         }
 
         public partial class RuntimeRespawnTimeModifier : CardBuffModifier
@@ -983,7 +983,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
             [Rva(0x717e00)] public bool HasExtraBuildableChecker(int mask) { return m_extraCardBuildableChecker!=null && m_modifiers[4] is MiscSettingModifier m && (m.additionalBuildCondition.dynamicBuildConditionMask & mask)>0; }
             [Rva(0x717d60)] public bool CheckExtraBuildableFromCardBuff(object param) { return m_extraCardBuildableChecker==null || m_extraCardBuildableChecker(param); }
             [Rva(0x717f30)] public bool OnTick(FP deltaTime) { throw new NoImpl(0x717f30); }
-            protected CardBuff() { } // 占位：给子类和读快照用
+            protected CardBuff() { } // Placeholder: for subclasses and for loading snapshots
 
             public enum LifeType
             {
@@ -1053,7 +1053,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
         [Rva(0x718d80)] public override Character CreateDummy(AdditionalBuildCondition additionalBuildCondition, bool useOutline) { throw new NoImpl(0x718d80); }
         [Rva(0x718c10)] public override bool CheckBuildable(Tile tile, bool checkHost, bool spawnManually, bool ignoreAdvancedBuildableMask) { if(!BattleController.instance.isLegionMode && occupiedRemainingCharacterCnt && BattleController.instance.GetRemainingAvailableCharacterCnt(playerSide)<1)return false;return base.CheckBuildable(tile,checkHost,spawnManually,ignoreAdvancedBuildableMask); }
         [Rva(0x719080)] public CharacterCard(BattleCharacterData data, Deck deck) { throw new NoImpl(0x719080); }
-        protected CharacterCard() { } // 占位：给子类和读快照用
+        protected CharacterCard() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class TokenCard : Card
@@ -1139,7 +1139,7 @@ public partial class Deck : IComparer<Deck.Card>, IComparer<Deck.DeckAruaWrapper
         [Rva(0x72bc70)] public override void OnRecycle() { base.OnRecycle(); if (!dontOccupyMaxDeployCnt) m_spawnedCnt--; }
         [Rva(0x72b970)] public override void OnFetchDataFromPrefab(Character character) { throw new NoImpl(0x72b970); }
         [Rva(0x72bcf0)] public override void OnReset() { throw new NoImpl(0x72bcf0); }
-        protected TokenCard() { } // 占位：给子类和读快照用
+        protected TokenCard() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class DeckRawCostOverrideManager

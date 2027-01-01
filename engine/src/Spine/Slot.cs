@@ -95,5 +95,5 @@ public partial class Slot
     [Rva(0x645d350)] public void ClampSecondColor() { throw new NoImpl(0x645d350); }
     [Rva(0x645d400)] public void SetToSetupPose() { throw new NoImpl(0x645d400); }
     [Rva(0x8e5e30)] public override string ToString() { throw new NoImpl(0x8e5e30); }
-    protected Slot() { } // 占位：给子类和读快照用
+    protected Slot() { } // Placeholder: for subclasses and for loading snapshots
 }

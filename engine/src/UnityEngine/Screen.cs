@@ -47,5 +47,5 @@ public sealed partial class Screen
     [Rva(0x6eb4950)] [Visual] public static void SetResolution(int width, int height, bool fullscreen, int preferredRefreshRate) { }
     [Rva(0x6eb4890)] [Visual] public static void SetResolution(int width, int height, bool fullscreen) { }
     [Rva(0x6eb47d0)] [Visual] public static void InvokeWindowDragResized(int width, int height) { }
-    protected Screen() { } // 占位：给子类和读快照用
+    protected Screen() { } // Placeholder: for subclasses and for loading snapshots
 }

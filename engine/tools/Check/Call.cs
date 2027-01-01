@@ -1,11 +1,11 @@
-// 照原样调一个方法：不走虚表。样本常常是子类用 base.Foo() 调到父类的那一次，按虚方法调会跑成子类的
+// Call a method exactly as is, without virtual dispatch. Samples are often a subclass calling base.Foo(), and a virtual call would run the subclass version
 using System.Reflection; using System.Reflection.Emit; using System.Runtime.CompilerServices;
 namespace Check;
 
 public static class Call
 {
     static readonly Dictionary<MethodInfo, Func<object, object[], object>> made = new();
-    /// <summary>参数类型对不对（对不上说明参数的类不在骨架里，这份样本跑不了）；值类型给了空就补零</summary>
+    /// <summary>Whether the argument type matches (if not, the parameter's class is missing from the skeleton and this sample cannot run); null for a value type becomes zeros</summary>
     public static bool Fit(MethodBase m, object self, object[] a)
     {
         if (!m.IsStatic && !m.DeclaringType.IsInstanceOfType(self)) return false; var ps = m.GetParameters();

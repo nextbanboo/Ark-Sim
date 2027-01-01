@@ -44,8 +44,8 @@ public sealed partial class Act56SideProxyController
     [Rva(0x86bfe0)] public void _RefreshProxyHatredRanks() { throw new NoImpl(0x86bfe0); }
     [Rva(0x86c690)] public bool _TryGetProxyHatredOffset(Enemy proxy, out FP offset) { throw new NoImpl(0x86c690); }
     [Rva(0x86bed0)] public static int _CompareDeploymentOrder(Character left, Character right) { throw new NoImpl(0x86bed0); }
-    static Act56SideProxyController() { } // .cctor 0x86c8a0：静态数据从原版内存导入
-    protected Act56SideProxyController() { } // 占位：给子类和读快照用
+    static Act56SideProxyController() { } // .cctor 0x86c8a0: static data is imported from original memory
+    protected Act56SideProxyController() { } // Placeholder: for subclasses and for loading snapshots
 
     public sealed partial class Settings
     {
@@ -59,7 +59,7 @@ public sealed partial class Act56SideProxyController
             [Rva(0x877bb0)] get { throw new NoImpl(0x877bb0); }
         }
         [Rva(0x877b30)] public Settings(string proxyEnemyKey, string hitRangeProviderId, string hatredOffsetProviderId, float routeWaitTime, bool passHitRangeWhenProxyUnavailable) { throw new NoImpl(0x877b30); }
-        protected Settings() { } // 占位：给子类和读快照用
+        protected Settings() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class ProxyBindingDebugView
@@ -75,7 +75,7 @@ public sealed partial class Act56SideProxyController
             [Rva(0x8770d0)] get { throw new NoImpl(0x8770d0); }
         }
         [Rva(0x876ee0)] public ProxyBindingDebugView(Character owner, Enemy proxy, uint expectedOwnerUid, int hatredRank) { throw new NoImpl(0x876ee0); }
-        protected ProxyBindingDebugView() { } // 占位：给子类和读快照用
+        protected ProxyBindingDebugView() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class ProxyHitRangeProvider : Entity.ITileHitRangeProvider, Entity.IHitRangeProvider
@@ -91,6 +91,6 @@ public sealed partial class Act56SideProxyController
         [Rva(0x8775a0)] public bool IsInHitRange(Entity.HitRangeOption option) { throw new NoImpl(0x8775a0); }
         [Rva(0x877760)] public bool IsInTileHitRange(Entity.HitRangeOption option) { throw new NoImpl(0x877760); }
         [Rva(0x8778f0)] public bool IsTargetIn(Entity.HitRangeOption option) { throw new NoImpl(0x8778f0); }
-        protected ProxyHitRangeProvider() { } // 占位：给子类和读快照用
+        protected ProxyHitRangeProvider() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

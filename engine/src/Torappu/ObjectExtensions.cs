@@ -19,5 +19,5 @@ public static partial class ObjectExtensions
     [Rva(0x6a459d0)] public static object InternalCopy(object originalObject, IDictionary<object, object> visited, int depth) { throw new NoImpl(0x6a459d0); }
     [Rva(0x6a467f0)] public static void RecursiveCopyBaseTypePrivateFields(object originalObject, IDictionary<object, object> visited, object cloneObject, Type typeToReflect, int depth) { throw new NoImpl(0x6a467f0); }
     [Rva(0x6a46be0)] public static void _CopyFields(object originalObject, IDictionary<object, object> visited, object cloneObject, Type typeToReflect, int depth, System.Reflection.BindingFlags bindingFlags, Func<System.Reflection.FieldInfo, bool> filter) { throw new NoImpl(0x6a46be0); }
-    static ObjectExtensions() { } // .cctor 0x6a46d90：静态数据从原版内存导入
+    static ObjectExtensions() { } // .cctor 0x6a46d90: static data is imported from original memory
 }

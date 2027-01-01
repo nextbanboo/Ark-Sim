@@ -131,6 +131,6 @@ public partial class SPFA : IPathFinding
     }
     [Rva(0x914b80)] public bool _RaycastSegmentLine(GridPosition a, GridPosition b, MotionMode motion, Route.Node[,] nextMap) { throw new NoImpl(0x914b80); }
     [Rva(0x9138c0)] public bool _CheckRectangeAllClear(GridPosition a, GridPosition b, MotionMode motion, PathCostProfile profile, Route.Node[,] nextMap) { throw new NoImpl(0x9138c0); }
-    static SPFA() { } // .cctor 0x914c50：静态数据从原版内存导入
-    protected SPFA() { } // 占位：给子类和读快照用
+    static SPFA() { } // .cctor 0x914c50: static data is imported from original memory
+    protected SPFA() { } // Placeholder: for subclasses and for loading snapshots
 }

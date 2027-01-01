@@ -513,7 +513,7 @@ public partial class Buff : Attributes.IAttributesModifier, Attributes.IAttribut
         DLog.LogError("ForceSetLifeTimeAndRemainingTime_Unsafe: Attempt to set lifeTime of a non-limited buff.");
     }
     [Rva(0x6c9010)] public void SubtractRemainingTime(FP deltaSeconds) { throw new NoImpl(0x6c9010); }
-    /// <summary>有增益刚启用、刚结束、寿命改了、编号变了，或者谁的名单增减过，就加一。没变过，Tick 的后两遍就是白翻</summary>
+    /// <summary>Incremented when any buff was just enabled, just finished, had its lifetime or id changed, or when any list gained or lost an entry. If unchanged, the last two passes of Tick would do nothing</summary>
     internal static int _stir;
     [Rva(0x6c2340)] public void OnAllocate()
     {
@@ -1126,7 +1126,7 @@ public partial class Buff : Attributes.IAttributesModifier, Attributes.IAttribut
             key ?? "null", templateKey ?? "null", HGString.Enum2Str(ev), HGString.Int2Str(m_eventReentryDepth[evIndex]));
         DLog.LogError(LogChannel.BATTLE_BUFF, message);
     }
-    static Buff() { } // .cctor 0x6cf0f0：静态数据从原版内存导入
+    static Buff() { } // .cctor 0x6cf0f0: static data is imported from original memory
 
     public partial class DoubleBufferedBuffList : DoubleBufferedList<ObjectPtr<Buff>>
     {
@@ -1286,7 +1286,7 @@ public partial class Buff : Attributes.IAttributesModifier, Attributes.IAttribut
                 buff.isEnabled = enable;
             }
         }
-        protected OverrideGroup() { } // 占位：给子类和读快照用
+        protected OverrideGroup() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class BuffContainer
@@ -1534,25 +1534,25 @@ public partial class Buff : Attributes.IAttributesModifier, Attributes.IAttribut
         [Rva(0x6ef2a0)] public bool TryGetBuffBlackboardValueByBlackboardFromAll(string buffKey, string blackboardKey, int blackboardValue, string resultBlackboardKey, out int result) { result=-1;foreach(var ptr in m_buffs){var buff=_Live(ptr);if(buff==null)continue;int v=buff.blackboard.GetIntOrDefault(blackboardKey,-1,false);if(!string.Equals(buff.key,buffKey) || !buff.isEnabled || v!=blackboardValue)continue;result=buff.blackboard.GetIntOrDefault(resultBlackboardKey,-1,false);break;}return result>=0; }
         [Rva(0x6ef5c0)] public bool TryGetBuffBlackboardValueByBuffKey(string buffKey, string blackboardKey, bool getMax, out FP result) { result=FP.Zero;bool r=false;foreach(var ptr in m_buffs){var buff=_Live(ptr);if(buff==null || !string.Equals(buff.key,buffKey) || !buff.isEnabled)continue;r=true;var v=buff.blackboard.GetFpOrDefault(blackboardKey,FP.Zero,false);if(getMax?MathUtil.GE(result,v):MathUtil.LE(result,v))continue;result=v;}return r; }
         [Rva(0x6ef010)] public bool TryGetBuffBlackboardBoolByBuffKey(string buffKey, string blackboardKey, out bool result) { result=false;foreach(var ptr in m_buffs){var buff=_Live(ptr);if(buff==null)continue;if(!string.Equals(buff.key,buffKey))continue;if(buff.isEnabled)return buff.blackboard.TryGetBool(blackboardKey,out result);}return false; }
-        /// <summary>和 Lock 一样。增益不是 Unity 物体，不用查销毁没有，只看编号</summary>
+        /// <summary>Same as Lock. Buffs are not Unity objects, so there is no destroyed check; only the id is compared</summary>
         static Buff _Live(ObjectPtr<Buff> p) { var b = p.obj; return b is not null && b.instanceUid == p.cachedUid ? b : null; }
         [Rva(0x6ee650)] public void Tick(FP deltaTime)
         {
-            int stir = _stir; bool more = m_buffs.m_eCounter != 0 || m_buffs.m_backwardEnumeratorPool.Count == 0; // 第一次倒着翻要新建一个枚举器，那次照走
+            int stir = _stir; bool more = m_buffs.m_eCounter != 0 || m_buffs.m_backwardEnumeratorPool.Count == 0; // The first reverse walk has to create an enumerator, so let that one run
             foreach (var ptr in m_buffs) { var buff = _Live(ptr); if (buff == null) { more = true; continue; } if (buff.needRemove) _FinishAndRemoveBuff(buff); else { buff.OnTick(deltaTime); more |= buff.m_isLateEnabled || buff.isFinished; } }
-            if (!more && stir == _stir) return; // 没有刚启用的，也没有结束的、失效的：后两遍什么都不会做
+            if (!more && stir == _stir) return; // None newly enabled, finished or invalid: the last two passes would do nothing
             foreach (var ptr in m_buffs) { var buff = _Live(ptr); if (buff != null) buff.OnLateTick(); }
             _CheckFinishedBuffs();
         }
-        // 名单上的增益都叫什么名字，按名字散列记成 64 位。查一个肯定没有的名字，不用把名单翻一遍。只会多报，不会漏报
-        ulong _keys; bool _keyed, _synced; int _added; /// <summary>有人绕过方法直接改了里面（工具往里灌内存），记着的都不算数</summary>
+        // Names of the buffs on the list, hashed into 64 bits. A name that is certainly absent needs no list scan. False positives are possible, false negatives are not
+        ulong _keys; bool _keyed, _synced; int _added; /// <summary>Something changed the contents without going through the methods (a tool loading memory), so cached values are invalid</summary>
         public void _Forget() { _keyed = _synced = false; }
         static ulong _Bit(string k) { int n = k.Length; return 1UL << ((n == 0 ? 0 : n * 7 + k[n - 1] * 5 + k[n >> 1] * 3 + k[n * 3 >> 2] + k[n >> 2]) & 63); }
         bool _Lacks(string k)
         {
             if (k == null || m_buffs.m_eCounter != 0 && !_keyed || m_buffs.m_forwardEnumeratorPool.Count == 0) return false; if (!_keyed) { _keys = 0; _added = 0; foreach (var p in m_buffs.m_internalList) if (p.obj?.key != null) _keys |= _Bit(p.obj.key); _keyed = true; }
             if ((_keys & _Bit(k)) != 0) return false;
-            // 原版翻完一遍会留下两样东西：缓冲名单是最新的，枚举器停在末尾。照样留下
+            // A full pass in the original leaves two things behind: an up-to-date buffer list and an enumerator parked at the end. Leave the same
             if (m_buffs.m_eCounter == 0 && !_synced) { m_buffs._Copy(); _synced = true; }
             m_buffs.m_forwardEnumeratorPool.Peek().m_cursor = m_buffs.m_cachedBuffer.Count;
             return true;
@@ -2481,7 +2481,7 @@ m_buffs.ClearWithWhiteList(white);++_stir; _synced = false;_ClearBuffOverrideMap
         [Rva(0x6eab50)] public void OnSandboxV3RecipeChanged() { throw new NoImpl(0x6eab50); }
         [Rva(0x6d57a0)] public FP CalculateShieldValue() { throw new NoImpl(0x6d57a0); }
         [Rva(0x6d5440)] public FP CalculateShieldValueByTarget(Entity source) { throw new NoImpl(0x6d5440); }
-        protected BuffContainer() { } // 占位：给子类和读快照用
+        protected BuffContainer() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public enum Event

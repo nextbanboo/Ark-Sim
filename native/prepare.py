@@ -1,8 +1,8 @@
-"""把离线原版引擎的运行目录准备好（run/）。游戏更新后重新跑一次。
+"""Prepare the run folder of the offline original engine (run/). Run again after a game update.
 
-用法：python prepare.py [游戏的 Arknights_Data 目录]
-需要 UnityPy 和 lz4。
-只读游戏目录，不往里写任何东西；不复制游戏的插件（SDK、反作弊之类），引擎也不会加载它们。
+Usage: python prepare.py [the game's Arknights_Data folder]
+Needs UnityPy and lz4.
+The game folder is only read, never written to. Game plugins (SDK, anti-cheat and so on) are not copied, and the engine does not load them.
 """
 import hashlib
 import json
@@ -13,14 +13,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "tools"))
-import gamefiles  # noqa: E402  先导入它，UnityPy 才认得游戏的压缩格式
+import gamefiles  # noqa: E402  import it first, so UnityPy understands the game's compression format
 import UnityPy  # noqa: E402
 from UnityPy.helpers.Tpk import get_typetree_node  # noqa: E402
 
 GAME = Path(sys.argv[1]) if len(sys.argv) > 1 else gamefiles.GAME
 RUN = HERE / "run"
 DATA = RUN / "arksim_Data"
-RUNTIME = HERE / "unity-2021.3.39f1.zip"  # 标准 Unity 运行文件
+RUNTIME = HERE / "unity-2021.3.39f1.zip"  # The standard Unity player files
 UNITY_SHA256 = "39ed3fd4fd1a86c34bf964c64b41671af487ead7e0041107e52c9345bad9a432"
 
 
@@ -54,7 +54,7 @@ def main():
         shutil.copyfile(GAME.parent / name, RUN / name)
     shutil.copyfile(HERE / "bin" / "arksim.exe", RUN / "arksim.exe")
 
-    # 原样复制的内置数据
+    # Built-in data copied as is
     for p in sorted(GAME.iterdir()):
         if p.name in ("Plugins", "StreamingAssets", "PersistentData", "boot.config", "RuntimeInitializeOnLoads.json", "level0", "globalgamemanagers"):
             continue
@@ -67,19 +67,19 @@ def main():
     (DATA / "boot.config").write_text("wait-for-native-debugger=0\nhdr-display-enabled=0\ngc-max-time-slice=0\n")
     (DATA / "level0").write_bytes(template["level0"])
 
-    # 游戏改过 PlayerSettings 的布局，换成标准版的
+    # The game changed the layout of PlayerSettings; use the standard one
     game, plain = assets(str(GAME / "globalgamemanagers")), assets(template["globalgamemanagers"])
     pick = lambda f: next(o for o in f.objects.values() if o.type.name == "PlayerSettings")
     old, new = pick(game), pick(plain)
     old.set_raw_data(new.get_raw_data())
     old.serialized_type.old_type_hash = new.serialized_type.old_type_hash
-    # 不开声音：没有声音线程，存档读档才安全
+    # No audio: without a sound thread, saving and restoring is safe
     sound = next(o for o in game.objects.values() if o.type.name == "AudioManager")
     layout = get_typetree_node(sound.class_id, (2021, 3, 39, 1))
     sound.save_typetree(dict(sound.read_typetree(nodes=layout), m_DisableAudio=True), nodes=layout)
     (DATA / "globalgamemanagers").write_bytes(game.save())
 
-    # 游戏给 Camera 多加了三个字段，去掉
+    # The game added three fields to Camera; remove them
     common = next((GAME / "StreamingAssets/AB/Windows/battle").glob("[[]pack]common.*.ab"))
     layout = next(t.node for a in UnityPy.load(common.read_bytes()).assets for t in a.types if t.class_id == 20 and t.node)
     standard = get_typetree_node(20, (2021, 3, 39, 1))
@@ -94,7 +94,7 @@ def main():
             blob = f.save()
             p.write_bytes(blob)
 
-    # 引擎看到的资源目录：只放清单，包在用到时从游戏目录读
+    # The asset folder the engine sees: manifests only, bundles are read from the game folder when needed
     for sub in ("PersistentData/Bundles", "StreamingAssets/AB/Windows"):
         (RUN / "data" / sub).mkdir(parents=True)
         for p in (GAME / sub).iterdir():

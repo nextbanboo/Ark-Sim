@@ -214,7 +214,7 @@ public partial class Act49SidePrintingManager : GlobalEnvSystem.EnvManager, IBuf
     [Rva(0x837b50)] public static bool _IsToken(Character target) { throw new NoImpl(0x837b50); }
     [Rva(0x837d10)] public void _OnGameOverLogWordTileSnapshot(object arg) { throw new NoImpl(0x837d10); }
     [Rva(0x83af00)] public Act49SidePrintingManager() { throw new NoImpl(0x83af00); }
-    static Act49SidePrintingManager() { } // .cctor 0x83ae90：静态数据从原版内存导入
+    static Act49SidePrintingManager() { } // .cctor 0x83ae90: static data is imported from original memory
 
     public enum Act49SideTileType
     {
@@ -238,7 +238,7 @@ public partial class Act49SidePrintingManager : GlobalEnvSystem.EnvManager, IBuf
         [Rva(0x841ba0)] public virtual void OnEntityEnter(Entity entity) { throw new NoImpl(0x841ba0); }
         [Rva(0x841c00)] public virtual void OnEntityLeave(Entity entity) { }
         [Rva(0x841c20)] public virtual void OnLocatedCharacterUpdate(Character character) { throw new NoImpl(0x841c20); }
-        protected Act49SideTileListener() { } // 占位：给子类和读快照用
+        protected Act49SideTileListener() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial struct Act49SideAnchorInfo : IComparable<Act49SideAnchorInfo>
@@ -280,7 +280,7 @@ public partial class Act49SidePrintingManager : GlobalEnvSystem.EnvManager, IBuf
         [Rva(0x527f60)] public virtual void OnEntityEnter(Entity entity) { }
         [Rva(0x527f60)] public virtual void OnEntityLeave(Entity entity) { }
         [Rva(0x8406f0)] public virtual string GetEffectKey() { throw new NoImpl(0x8406f0); }
-        protected Act49SideAddOnTileFunction() { } // 占位：给子类和读快照用
+        protected Act49SideAddOnTileFunction() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class Act49SideAnchorTileFunction : Act49SideAddOnTileFunction
@@ -293,7 +293,7 @@ public partial class Act49SidePrintingManager : GlobalEnvSystem.EnvManager, IBuf
         [Rva(0x840c40)] public override void Func() { throw new NoImpl(0x840c40); }
         [Rva(0x52e660)] public GridPosition GetPos() { return m_position; }
         [Rva(0x840ba0)] public bool CheckBuildable(BattleCharacterData characterData) { throw new NoImpl(0x840ba0); }
-        protected Act49SideAnchorTileFunction() { } // 占位：给子类和读快照用
+        protected Act49SideAnchorTileFunction() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class PrintingEffectWrapper
@@ -321,8 +321,8 @@ public partial class Act49SidePrintingManager : GlobalEnvSystem.EnvManager, IBuf
         [Rva(0x859600)] public void Play() { throw new NoImpl(0x859600); }
         [Rva(0x8595b0)] public void Finish() { throw new NoImpl(0x8595b0); }
         [Rva(0x8597a0)] public void Update() { throw new NoImpl(0x8597a0); }
-        static PrintingEffectWrapper() { } // .cctor 0x859970：静态数据从原版内存导入
-        protected PrintingEffectWrapper() { } // 占位：给子类和读快照用
+        static PrintingEffectWrapper() { } // .cctor 0x859970: static data is imported from original memory
+        protected PrintingEffectWrapper() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class PrintEffectManager
@@ -353,6 +353,6 @@ public partial class Act49SidePrintingManager : GlobalEnvSystem.EnvManager, IBuf
         [Rva(0x596fb0)] public Act49sideBuildableChecker(Act49SidePrintingManager manager) { throw new NoImpl(0x596fb0); }
         [Rva(0x8424a0)] public bool IsCharacterBuildableOnTile(Tile tile, BattleCharacterData sourceData) { throw new NoImpl(0x8424a0); }
         [Rva(0x842890)] public bool IsTileBuildable(Tile tile) { throw new NoImpl(0x842890); }
-        protected Act49sideBuildableChecker() { } // 占位：给子类和读快照用
+        protected Act49sideBuildableChecker() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

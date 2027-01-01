@@ -25,5 +25,5 @@ public partial class Act6FunEmptyCursor : DirectionCursor
     [Rva(0x8e5190)] public override bool CheckReached() { throw new NoImpl(0x8e5190); }
     [Rva(0x8e5550)] public override Vector2 GetNextDirection() { throw new NoImpl(0x8e5550); }
     [Rva(0x8e5830)] public Act6FunEmptyCursor(Route route, Scheduler.SchedulerSnapshot snapshot, Vector2 offset, BObject obj, bool ignoreAllButMoveCp, bool visitEveryTileCenter, bool visitEveryNodeCenter) { throw new NoImpl(0x8e5830); }
-    protected Act6FunEmptyCursor() { } // 占位：给子类和读快照用
+    protected Act6FunEmptyCursor() { } // Placeholder: for subclasses and for loading snapshots
 }

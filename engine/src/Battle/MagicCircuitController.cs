@@ -85,7 +85,7 @@ public partial class MagicCircuitController : MapController
         [Rva(0x779cc0)] public void OnLocatedCharacterUpdate(Character character) { }
         [Rva(0x779a00)] public void OnEntityEnter(Entity entity) { throw new NoImpl(0x779a00); }
         [Rva(0x779b60)] public void OnEntityLeave(Entity entity) { throw new NoImpl(0x779b60); }
-        protected MagicCircuitTile() { } // 占位：给子类和读快照用
+        protected MagicCircuitTile() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class MagicCircuitRouteEffect
@@ -100,7 +100,7 @@ public partial class MagicCircuitController : MapController
         }
         [Rva(0x7767b0)] public MagicCircuitRouteEffect(string _effectKey, Entity _source, List<Vector3> _positions) { throw new NoImpl(0x7767b0); }
         [Rva(0x7765e0)] public void UpdateSelf() { throw new NoImpl(0x7765e0); }
-        protected MagicCircuitRouteEffect() { } // 占位：给子类和读快照用
+        protected MagicCircuitRouteEffect() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class MagicCircuitRoute
@@ -141,7 +141,7 @@ public partial class MagicCircuitController : MapController
         [Rva(0x778d80)] public void _OnCharacterLeaveRoute(Character character) { throw new NoImpl(0x778d80); }
         [Rva(0x7791b0)] public void _OnTileEnterRoute(Tile tile, SharedConsts.Direction dir) { throw new NoImpl(0x7791b0); }
         [Rva(0x779260)] public void _OnTileLeaveRoute(Tile tile, SharedConsts.Direction dir) { throw new NoImpl(0x779260); }
-        protected MagicCircuitRoute() { } // 占位：给子类和读快照用
+        protected MagicCircuitRoute() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class MagicCircuitTiles2D
@@ -171,6 +171,6 @@ public partial class MagicCircuitController : MapController
         [Rva(0x77a190)] public MagicCircuitTiles2D(int width, int height, MagicCircuitController controller) { throw new NoImpl(0x77a190); }
         [Rva(0x779fd0)] public bool CheckValid(GridPosition pos) { throw new NoImpl(0x779fd0); }
         [Rva(0x77a0b0)] public bool IsEdge(GridPosition pos) { throw new NoImpl(0x77a0b0); }
-        protected MagicCircuitTiles2D() { } // 占位：给子类和读快照用
+        protected MagicCircuitTiles2D() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

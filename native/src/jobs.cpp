@@ -1,8 +1,8 @@
-// 局从哪来、结果交到哪。
-// 对外接口（ARK_SERVE）：标准输入一行一个 JSON 请求，标准输出一行一个 JSON 结果。
-//   {"op":"run", 方案}                      打一局（op 可以不写）
-//   {"op":"batch", 公共部分, "plans":[…]}   打一批；开头相同的部分只打一次，结果的先后和提交的先后不一定相同，按 id 对应
-//   {"op":"operators|enemies|stages|contracts|level|table"}   查资料，见 query.cpp
+// Where battles come from and where results go.
+// Interface (ARK_SERVE): one JSON request per line on stdin, one JSON result per line on stdout.
+//   {"op":"run", plan}                          play one battle (op can be left out)
+//   {"op":"batch", shared fields, "plans":[…]}  play a batch; shared openings are played only once. Results may come in a different order, match them by id
+//   {"op":"operators|enemies|stages|contracts|level|table"}   query data, see query.cpp
 //   {"op":"quit"}
 #include "il2.h"
 #include "host.h"
@@ -21,16 +21,16 @@ using J = nlohmann::json; using il2::log;
 bool recording; static bool serve; static HANDLE out; static std::deque<std::pair<std::string, std::string>> files; static J now, extra; static std::string engineLog;
 static std::string env(const char* n) { const char* v = getenv(n); return v ? v : ""; }
 
-// ---------- 不随读档倒退的内存 ----------
-struct Plan { size_t at, size; int same; };               // same：和下一个方案有几步开头相同；-1 = 只有关卡和编队相同，-2 = 都不同
+// ---------- memory that is not rewound by a restore ----------
+struct Plan { size_t at, size; int same; };               // same: how many opening steps are shared with the next plan; -1 = only stage and squad are the same, -2 = nothing is
 struct Kept {
-  char in[1 << 16]; size_t inAt, inEnd; char* line; size_t lineCap; // 标准输入
-  size_t logAt;                                                     // 引擎日志看到哪了
-  Plan plan[200000]; int plans, cur; char* text; size_t textAt, textCap; bool waiting; // 正在打的一批；waiting：已经收下、还没开始
-  size_t loaded; int seed; bool drew; int forkStep[128];                                 // 场上这一局的关卡和编队；每一档存在做完第几步之后
+  char in[1 << 16]; size_t inAt, inEnd; char* line; size_t lineCap; // Standard input
+  size_t logAt;                                                     // How far the engine log has been read
+  Plan plan[200000]; int plans, cur; char* text; size_t textAt, textCap; bool waiting; // The batch being played; waiting: accepted but not started yet
+  size_t loaded; int seed; bool drew; int forkStep[128];                                 // Stage and squad of the current battle; after which step each snapshot was taken
 };
-static Kept* Q; constexpr size_t BIG = 256 << 20; // 一行请求、一批方案最多这么大
-static bool readLine(std::string& s) { // 自己读标准输入：std::cin 的缓冲会被读档倒回去
+static Kept* Q; constexpr size_t BIG = 256 << 20; // Maximum size of one request line, or of a batch of plans
+static bool readLine(std::string& s) { // Read stdin directly: the buffer of std::cin would be rewound by a restore
   size_t n = 0; for (;;) { if (Q->inAt == Q->inEnd) { DWORD got = 0; if (!ReadFile(GetStdHandle(STD_INPUT_HANDLE), Q->in, sizeof Q->in, &got, nullptr) || !got) { if (!n) return false; break; } Q->inAt = 0; Q->inEnd = got; } char c = Q->in[Q->inAt++]; if (c == '\n') break; if (n >= BIG - 1) continue; if (n >= Q->lineCap) stateGrow(Q->line, Q->lineCap, n + 1); Q->line[n++] = c; }
   while (n && (Q->line[n - 1] == '\r' || Q->line[n - 1] == ' ')) n--; s.assign(Q->line, n); return true;
 }
@@ -39,12 +39,12 @@ static J idOf(const J& j) { return j.is_object() && j.contains("id") ? j["id"] :
 void grabOutput() { serve = true; DuplicateHandle(GetCurrentProcess(), GetStdHandle(STD_OUTPUT_HANDLE), GetCurrentProcess(), &out, 0, FALSE, DUPLICATE_SAME_ACCESS); SetStdHandle(STD_OUTPUT_HANDLE, CreateFileA("NUL", GENERIC_WRITE, FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr)); }
 void openJobs() {
   Q = (Kept*)stateKeep(sizeof(Kept)); Q->line = stateReserve(BIG); Q->text = stateReserve(BIG); Q->cur = -1; engineLog = env("ARK_ENGINELOG"); if (engineLog.empty()) engineLog = "unity.log"; if (serve) return;
-  if (env("ARK_LIST").empty()) files.push_back({env("ARK_JOB"), env("ARK_OUT")}); // 不用接口时：ARK_LIST 每行"任务文件<Tab>输出文件"，或者单个任务 ARK_JOB / ARK_OUT。有输出文件就逐帧记录
+  if (env("ARK_LIST").empty()) files.push_back({env("ARK_JOB"), env("ARK_OUT")}); // Without the interface: ARK_LIST with "task file<Tab>output file" per line, or a single task in ARK_JOB / ARK_OUT. With an output file it records frame by frame
   else { std::ifstream f(env("ARK_LIST")); std::string s; while (std::getline(f, s)) { while (!s.empty() && s.back() == '\r') s.pop_back(); if (s.empty()) continue; size_t t = s.find('\t'); files.push_back({s.substr(0, t), t == std::string::npos ? "" : s.substr(t + 1)}); } }
   recording = !files.empty() && !files[0].second.empty();
 }
 
-// ---------- 引擎日志里新出现的异常：有异常的局可能不可信，要告诉使用者 ----------
+// ---------- new exceptions in the engine log: a battle with exceptions may not be reliable, so the user must be told ----------
 static J troubles() {
   J r = J::array(); std::ifstream f(engineLog, std::ios::binary); f.seekg(0, std::ios::end); size_t n = (size_t)f.tellg(); if (!f || n <= Q->logAt) return r; std::string s(n - Q->logAt, 0); f.seekg(Q->logAt); f.read(&s[0], s.size()); Q->logAt = n; std::string last;
   for (size_t p = 0; p < s.size() && r.size() < 8;) { size_t e = std::min(s.find('\n', p), s.size()); std::string l = s.substr(p, e - p); p = e + 1; while (!l.empty() && l.back() == '\r') l.pop_back(); size_t x = l.find("Exception"); if (x == std::string::npos || x > 60 || l.find(':') == std::string::npos) continue;
@@ -52,19 +52,19 @@ static J troubles() {
   return r;
 }
 
-// ---------- 一批方案：排好序，开头相同的挨着，只重打不一样的部分 ----------
-static J shape(J j) { if (j.contains("script")) return j; J s; for (const char* k : {"actions", "plan", "inputs"}) if (j.contains(k)) s[k] = j[k]; s["stage"] = j.at("stage"); j["script"] = s; return j; } // 接口里可以少写一层
+// ---------- a batch of plans: sort them so shared openings are adjacent, and replay only what differs ----------
+static J shape(J j) { if (j.contains("script")) return j; J s; for (const char* k : {"actions", "plan", "inputs"}) if (j.contains(k)) s[k] = j[k]; s["stage"] = j.at("stage"); j["script"] = s; return j; } // One nesting level may be left out in the interface
 static J planAt(int i) { return shape(J::parse(Q->text + Q->plan[i].at, Q->text + Q->plan[i].at + Q->plan[i].size)); }
 static std::string loadKey(const J& j) { J k; for (const char* n : {"stage", "squad", "runes"}) if (j.contains(n)) k[n] = j[n]; if (j.contains("script")) k["stage"] = j["script"].at("stage"); return k.dump(); }
-// 把方案拆成一步一步，用来比两个方案的开头。不排队的动作（auto）只管某个干员，那个干员放下之前它什么也不做，
-// 所以记在放他的那一步里；找不到是谁放的（召唤物之类）就算在公共部分，由返回值带出去
+// Split a plan into steps, to compare the openings of two plans. Actions that do not queue (auto) belong to one operator and do nothing before it is deployed,
+// so they are stored with the step that deploys it. If nobody deploys it (summons and the like) they go to the shared part, returned to the caller
 static J steps(const J& job, std::vector<std::string>& out) {
   J common = J::array(); if (!job.contains("actions")) return common; const J& all = job["actions"]; std::set<std::string> here, later; for (auto& a : all) if (!a.value("auto", false) && a.value("op", "") == "deploy") later.insert(a.value("unit", ""));
   for (auto& a : all) if (a.value("auto", false) && !later.count(a.value("unit", ""))) common.push_back(a);
   for (auto& a : all) if (!a.value("auto", false)) { std::string s = a.dump(); if (a.value("op", "") == "deploy" && here.insert(a.value("unit", "")).second) for (auto& b : all) if (b.value("auto", false) && here.count(b.value("unit", ""))) s += b.dump(); out.push_back(std::move(s)); }
   return common;
 }
-static void take(const J& request) { // 收下一批（单局就是只有一个方案的一批）
+static void take(const J& request) { // Accept a batch (a single battle is a batch with one plan)
   J base = request; base.erase("plans"); base.erase("op"); struct Item { std::string load, key; J job; std::vector<std::string> steps; }; std::vector<Item> v; J one = J::array({J::object()});
   for (auto& p : request.contains("plans") ? request["plans"] : one) { Item x; x.job = base; x.job.update(p); if (!x.job.contains("seed") || !x.job["seed"].is_number()) x.job["seed"] = 1; x.load = loadKey(x.job); J rest = x.job; rest.erase("id"); rest["actions"] = steps(x.job, x.steps); x.key = rest.dump(); v.push_back(std::move(x)); }
   if (v.empty() || v.size() > std::size(Q->plan)) il2::fail("一批要有 1 到 %d 个方案", (int)std::size(Q->plan));
@@ -73,18 +73,18 @@ static void take(const J& request) { // 收下一批（单局就是只有一个�
   Q->plans = (int)v.size(); Q->cur = 0;
 }
 void loadedWith(int seed, bool drew) { Q->seed = seed; Q->drew = drew; if (drew) log("布置地图时抽过随机数，换种子要重新布置"); }
-static bool fits(const J& job) { return !Q->drew || (job.contains("seed") && job["seed"].is_number() && job["seed"].get<int>() == Q->seed); } // 场上这一局的布置，这个方案能不能接着用
+static bool fits(const J& job) { return !Q->drew || (job.contains("seed") && job["seed"].is_number() && job["seed"].get<int>() == Q->seed); } // Whether this plan can continue from the setup of the current battle
 bool wantFork(int steps) {
-  if (!serve || Q->cur < 0 || stateCount() >= 24 || getenv("ARK_NOFORK")) return false; for (int i = 0; i < stateCount(); i++) if (Q->forkStep[i] == steps) return false; bool want = steps < 0; // 开局总存一档：下一批多半还是这一关
-  int m = 1 << 30; for (int i = Q->cur; i + 1 < Q->plans && !want; i++) { m = std::min(m, Q->plan[i].same); if (m < steps) break; want = m == steps; } if (want) Q->forkStep[stateCount()] = steps; return want; // 后面各方案和当前方案的公共开头会依次变短，正好落在这一步的才值得存
+  if (!serve || Q->cur < 0 || stateCount() >= 24 || getenv("ARK_NOFORK")) return false; for (int i = 0; i < stateCount(); i++) if (Q->forkStep[i] == steps) return false; bool want = steps < 0; // Always keep a snapshot of the opening: the next batch is probably the same stage
+  int m = 1 << 30; for (int i = Q->cur; i + 1 < Q->plans && !want; i++) { m = std::min(m, Q->plan[i].same); if (m < steps) break; want = m == steps; } if (want) Q->forkStep[stateCount()] = steps; return want; // The shared opening with the current plan only gets shorter for later plans; a snapshot is worth it only when one ends exactly at this step
 }
 nlohmann::json forkNext(int steps) { J r = J::array(); int m = 1 << 30; for (int i = Q->cur; i < Q->plans; i++) { if (i > Q->cur) { m = std::min(m, Q->plan[i - 1].same); if (m < steps) break; } int k = 0; J p = planAt(i); for (auto& a : p["script"].value("actions", J::array())) if (!a.value("auto", false) && k++ == steps) { r.push_back(a); break; } } return r; }
 void unFork() { Q->forkStep[stateCount()] = -1; }
 J forkJob() { return now = planAt(Q->cur); }
 
-// ---------- 取下一局 ----------
+// ---------- fetching the next battle ----------
 static bool begin(const J& job, const std::string& name, const std::string& to) { troubles(); extra = prepareBattle(job); if (recording) sessionStart(name, to); else { static bool hooked; if (!hooked) playHooks(); hooked = true; playStart(job); } Q->loaded = std::hash<std::string>()(loadKey(job)); return true; }
-static bool receive() { // 收请求，直到收下要打的；查资料的当场回答
+static bool receive() { // Accept requests until there is something to play; queries are answered right away
   std::string l; while (readLine(l)) { if (l.empty()) continue; J q; try { q = J::parse(l); std::string op = q.value("op", "run"); if (op == "quit") return false; if (op == "run" || op == "batch") { take(q); return true; } J r = query(q); r["id"] = idOf(q); say(r); } catch (std::exception& e) { log("请求出错 %s", e.what()); say({{"id", idOf(q)}, {"error", e.what()}}); } }
   return false;
 }
@@ -96,6 +96,6 @@ void report(const std::string& error) {
   if (recording) return; J r = error.empty() ? playResult() : J{{"error", error}}; r["id"] = idOf(now); r.update(extra); J t = troubles(); if (!t.empty()) r["engine_errors"] = t; if (serve) r["mb"] = memoryMB(); say(r); if (!serve) return;
   int same = Q->cur + 1 < Q->plans ? Q->plan[Q->cur].same : -2; if (same >= -1 && !fits(planAt(Q->cur + 1))) same = -2; if (!error.empty() || !stateCount()) { stateDrop(); return; }
   for (int k = stateCount() - 1; k >= 0 && same >= -1; k--) if (Q->forkStep[k] <= same) { Q->cur++; stateLoad(k); Q->cur--; stateDrop(); return; }
-  if (Q->cur + 1 < Q->plans) { stateDrop(); return; } // 同一批里换了关卡或编队
-  if (!receive()) quit(0); Q->waiting = true; if (J first = planAt(0); std::hash<std::string>()(loadKey(first)) == Q->loaded && fits(first)) { Q->waiting = false; stateLoad(0); Q->waiting = true; } stateDrop(); // 这一批打完了，场面先留着：下一批还是这一关的话，直接回到开局
+  if (Q->cur + 1 < Q->plans) { stateDrop(); return; } // The stage or squad changed within the batch
+  if (!receive()) quit(0); Q->waiting = true; if (J first = planAt(0); std::hash<std::string>()(loadKey(first)) == Q->loaded && fits(first)) { Q->waiting = false; stateLoad(0); Q->waiting = true; } stateDrop(); // This batch is done, keep the field for now: if the next batch is the same stage, go straight back to the opening
 }

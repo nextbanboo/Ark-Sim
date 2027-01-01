@@ -14,5 +14,5 @@ public partial class MeleeModifierSplitter : ModifierSplitter
     [Rva(0x527f60)] public override void OnBeforeApply(KeyValuePair<Modifier, Torappu.Battle.Action.Nodes.ApplyModifier> pair) { }
     [Rva(0x527f60)] public override void OnAfterApply() { }
     [Rva(0x950690)] public override KeyValuePair<Modifier, Torappu.Battle.Action.Nodes.ApplyModifier> CreateModifierPair(ref Modifier modifier) { return new KeyValuePair<Modifier,Torappu.Battle.Action.Nodes.ApplyModifier>(modifier,m_sharedSplittedNode); }
-    protected MeleeModifierSplitter() { } // 占位：给子类和读快照用
+    protected MeleeModifierSplitter() { } // Placeholder: for subclasses and for loading snapshots
 }

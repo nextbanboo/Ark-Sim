@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.AVG;
 
 public partial class Command {
-} // 空壳：不翻译
+} // Empty shell: not translated

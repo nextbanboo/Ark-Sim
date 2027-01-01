@@ -41,7 +41,7 @@ public partial class Display
     [Rva(0x6e9c310)] [Visual] public static void GetSystemExtImpl(nint nativeDisplay, out int w, out int h) { w = default; h = default; }
     [Rva(0x6e9c2b0)] [Visual] public static void GetRenderingExtImpl(nint nativeDisplay, out int w, out int h) { w = default; h = default; }
     [Rva(0x6e9c560)] [Visual] public static int RelativeMouseAtImpl(int x, int y, out int rx, out int ry) { rx = default; ry = default; return default; }
-    static Display() { } // .cctor 0x6e9c690：静态数据从原版内存导入
+    static Display() { } // .cctor 0x6e9c690: static data is imported from original memory
 
     public delegate void DisplaysUpdatedDelegate();
 }

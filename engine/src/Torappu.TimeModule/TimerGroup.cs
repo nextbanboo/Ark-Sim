@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.TimeModule;
 
 public partial class TimerGroup {
-} // 空壳：不翻译
+} // Empty shell: not translated

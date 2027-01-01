@@ -36,5 +36,5 @@ public partial struct Undefinable<T> : IUndefinable
     public override string ToString() { throw new NoImpl(0x0); }
     public Undefinable(bool defined, T value) : this() { throw new NoImpl(0x0); }
     public static implicit operator Undefinable<T>(T value) { throw new NoImpl(0x0); }
-    static Undefinable() { } // .cctor 0x0：静态数据从原版内存导入
+    static Undefinable() { } // .cctor 0x0: static data is imported from original memory
 }

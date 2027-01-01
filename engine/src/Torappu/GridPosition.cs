@@ -64,5 +64,5 @@ public partial struct GridPosition : IComparable<GridPosition>, IEquatable<GridP
     [Rva(0x214e500)] public static bool IsAdjacent8Dirs(GridPosition lhs, GridPosition rhs) { throw new NoImpl(0x214e500); }
     [Rva(0x214e640)] public static GridPosition RotateVector(GridPosition pos, SharedConsts.Direction current, SharedConsts.Direction target) { switch (unchecked((int)target - (int)current + 4) % 4) { case 0: return pos; case 1: return new GridPosition(-pos.col, pos.row); case 2: return new GridPosition(-pos.row, -pos.col); case 3: return new GridPosition(pos.col, -pos.row); default: throw new NotImplementedException(); } }
     [Rva(0x10077e0)] public bool Equals(GridPosition other) { return row==other.row && col==other.col; }
-    static GridPosition() { } // .cctor 0x214e7b0：静态数据从原版内存导入
+    static GridPosition() { } // .cctor 0x214e7b0: static data is imported from original memory
 }

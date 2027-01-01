@@ -45,5 +45,5 @@ public partial class RuneManager
     public void _Register<T>(string key) where T : Rune { throw new NoImpl(0x0); }
     public void Register<T>(string key) where T : Rune { throw new NoImpl(0x0); }
     [Rva(0xdacb90)] public Rune _CreateInternal(RuneData data) { throw new NoImpl(0xdacb90); }
-    static RuneManager() { } // .cctor 0xdae0c0：静态数据从原版内存导入
+    static RuneManager() { } // .cctor 0xdae0c0: static data is imported from original memory
 }

@@ -54,6 +54,6 @@ public static partial class Nodes
     }
         [Rva(0x117bc50)] public void _DealDamage(Entity source, Entity target, FP damageScale, string effectKey) { var mod=BattleUtil.CalculateDamageBySource(source,target,_damageType,_sourceApplyWay,damageScale,_attackType);target.ApplyModifier(ref mod,false);if(_createEffect)BattleController.instance.CreateEffect(effectKey,target,source,1f); }
         [Rva(0x117bf00)] public SplashDamage() { throw new NoImpl(0x117bf00); }
-        static SplashDamage() { } // .cctor 0x117be70：静态数据从原版内存导入
+        static SplashDamage() { } // .cctor 0x117be70: static data is imported from original memory
     }
 }

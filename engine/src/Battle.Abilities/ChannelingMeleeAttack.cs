@@ -66,6 +66,6 @@ public partial class ChannelingMeleeAttack : MeleeAttack
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0xf86010)] public bool MoveNext() { if (__1__state == 0) { __1__state = -1; __2__current = AsyncUtil.WaitForFixedSeconds(__4__this.m_triggerDelta); __1__state = 1; return true; } if (__1__state == 1) __1__state = -1; return false; }
         [Rva(0xf86080)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForTriggerDelta_d__14() { } // 占位：给子类和读快照用
+        protected _OnWaitForTriggerDelta_d__14() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

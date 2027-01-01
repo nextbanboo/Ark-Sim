@@ -1,8 +1,8 @@
-// 逐函数核对。用法：
-//   Check 取证文件.bin[.gz]或目录… [--lane B] [--only 地址或名字片段,…] [--show 5] [--jobs 4] [--all] [--report 目录]
-// 每份样本：把原版引擎里这次调用之前的内存装进 C# 的类，跑翻好的函数，再和原版调用之后的内存逐字段比。
-// 调用是一层套一层的，互相套着的不能在同一遍里核对，所以一个文件要读几遍，每遍一个进程。
-// 同一个函数对过 6 份样本就不再看（--all 全看），所以越往后的文件越快。
+// Function by function check. Usage:
+//   Check sample.bin[.gz] or folder… [--lane B] [--only address or part of a name,…] [--show 5] [--jobs 4] [--all] [--report folder]
+// For each sample: load the memory before the call from the original engine into C# classes, run the translated function, then compare every field with the memory after the original call.
+// Calls are nested, and nested ones cannot be checked in the same pass, so a file is read several times, one process per pass.
+// Once a function matched 6 samples it is not checked again (--all checks everything), so later files go faster.
 using System.Collections.Concurrent; using System.Diagnostics; using System.Reflection; using System.Text; using System.Text.Json;
 using Check;
 Console.OutputEncoding = Encoding.UTF8; var files = new List<string>(); string only = null, lane = null, child = null, report = null, ids = null; int show = 3, jobs = Math.Clamp(Environment.ProcessorCount / 2, 1, 4); var skip = new HashSet<string>(); bool all = false;
@@ -15,7 +15,7 @@ for (int i = 0; i < args.Length; i++)
     }
 var root = new DirectoryInfo(AppContext.BaseDirectory); while (root != null && !File.Exists(Path.Combine(root.FullName, "need.tsv"))) root = root.Parent; var eng = root.FullName;
 var lanes = new Dictionary<uint, (string lane, string file, string fn)>(); foreach (var l in File.ReadLines(Path.Combine(eng, "need.tsv")).Skip(1)) { var a = l.Split('\t'); lanes.TryAdd(Convert.ToUInt32(a[4], 16), (a[0], a[2], a[3])); }
-var keep = Path.Combine(eng, "notes", "protected.tsv"); if (File.Exists(keep)) foreach (var l in File.ReadLines(keep).Skip(1)) skip.Add(l.Split('\t')[1]); // 碰到保护字段的函数：不核
+var keep = Path.Combine(eng, "notes", "protected.tsv"); if (File.Exists(keep)) foreach (var l in File.ReadLines(keep).Skip(1)) skip.Add(l.Split('\t')[1]); // Functions touching protected fields are not checked
 if (child != null) { int code = 0; var th = new Thread(() => code = new Runner(files[0], skip, lanes, child, File.ReadAllText(ids).Split(',').Select(uint.Parse).ToHashSet(), all).Go(), 512 << 20); th.Start(); th.Join(); return code; }
 
 var clock = Stopwatch.StartNew(); var res = new Dictionary<uint, Res>(); var todo = new ConcurrentQueue<string>(files); int samples = 0, passes = 0, took = 0; var dead = new ConcurrentDictionary<string, byte>(skip.Select(x => new KeyValuePair<string, byte>(x, 0)));
@@ -29,7 +29,7 @@ Parallel.For(0, jobs, _ =>
 {
     while (todo.TryDequeue(out var f))
     {
-        var scan = GrabFile.Scan(f); var name = Path.GetFileName(f).Split('.')[0]; var groups = new List<List<uint>>(); // 挑出还要看的样本，套着的分到不同的遍
+        var scan = GrabFile.Scan(f); var name = Path.GetFileName(f).Split('.')[0]; var groups = new List<List<uint>>(); // Pick the samples still needed and put nested ones into different passes
         lock (res) { samples += scan.Count / 2; var st = new Stack<bool>(); int d = 0; foreach (var (id, rva, enter) in scan) { if (enter) { bool w = Want(rva); st.Push(w); if (w) { if (groups.Count == d) groups.Add(new()); groups[d++].Add(id); took++; } } else if (st.Pop()) d--; } }
         foreach (var g in groups)
             for (int round = 0; round < 200; round++)
@@ -42,7 +42,7 @@ Parallel.For(0, jobs, _ =>
                 lock (res)
                 {
                     foreach (var (r, x) in part) if (res.TryGetValue(r, out var y)) y.Merge(x); else res[r] = x; if (done) break; if (last == 0) { int at = lastId == 0 ? -1 : g.IndexOf(lastId); Console.WriteLine($"  核对程序自己崩了（{name}），退出码 {p.ExitCode}" + (at < 0 ? "，这一遍跳过" : "，接着往后核") + (err.Length > 0 ? "\n" + err[^Math.Min(err.Length, 1500)..] : "")); if (at < 0 || at + 1 >= g.Count) break; g.RemoveRange(0, at + 1); continue; }
-                    var nm = part.TryGetValue(last, out var z) ? z.Name : lanes.TryGetValue(last, out var q) ? q.fn : "?"; dead[last.ToString("x")] = 0; if (!res.TryGetValue(last, out var y2)) res[last] = y2 = new Res { Name = nm }; g.RemoveRange(0, g.IndexOf(lastId) + 1); /* 前面核过的不重来 */ Console.WriteLine($"  崩：0x{last:x} {nm}（{name}），{clock.Elapsed.TotalSeconds:0} 秒");  y2.Add("崩", new[] { p.ExitCode == 77 ? "跑了 10 秒还没完：死循环" : "进程崩溃，多半是无限递归，退出码 " + p.ExitCode }, null, name);
+                    var nm = part.TryGetValue(last, out var z) ? z.Name : lanes.TryGetValue(last, out var q) ? q.fn : "?"; dead[last.ToString("x")] = 0; if (!res.TryGetValue(last, out var y2)) res[last] = y2 = new Res { Name = nm }; g.RemoveRange(0, g.IndexOf(lastId) + 1); /* skip what was already checked */ Console.WriteLine($"  崩：0x{last:x} {nm}（{name}），{clock.Elapsed.TotalSeconds:0} 秒");  y2.Add("崩", new[] { p.ExitCode == 77 ? "跑了 10 秒还没完：死循环" : "进程崩溃，多半是无限递归，退出码 " + p.ExitCode }, null, name);
                 }
             }
         lock (res) Console.WriteLine($"{name}　{groups.Count} 遍，累计 {clock.Elapsed.TotalSeconds:0} 秒：对 {res.Values.Count(x => x.State == "对")}，不对 {res.Values.Count(x => x.State is "不对" or "崩")}，等 {res.Values.Count(x => x.State == "等")}");

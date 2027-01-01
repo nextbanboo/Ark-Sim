@@ -33,11 +33,11 @@ public partial class AudioChannelEffect
     }
 
     public partial struct AudioEffectBaseValueParam {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial struct EffectInputParam {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class ParamDict {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

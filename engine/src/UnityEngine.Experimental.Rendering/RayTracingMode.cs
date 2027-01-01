@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.Experimental.Rendering;
 
 public enum RayTracingMode {
-} // 空壳：不翻译
+} // Empty shell: not translated

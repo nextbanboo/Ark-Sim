@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Scripts.UI.ConstructLand;
 
 public partial class SandboxV2ConstructDetailModel {
-} // 空壳：不翻译
+} // Empty shell: not translated

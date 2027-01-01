@@ -27,5 +27,5 @@ public abstract partial class ConstraintData
     }
     [Rva(0x643a670)] public ConstraintData(string name) { throw new NoImpl(0x643a670); }
     [Rva(0x52e660)] public override string ToString() { return name; }
-    protected ConstraintData() { } // 占位：给子类和读快照用
+    protected ConstraintData() { } // Placeholder: for subclasses and for loading snapshots
 }

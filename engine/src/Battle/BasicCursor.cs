@@ -75,7 +75,7 @@ public partial class BasicCursor
     }
     [Rva(0x8e6080)] public void IgnoreAllButMoveCp(bool value) { throw new NoImpl(0x8e6080); }
     [Rva(0x8e6670)] public void SkipCheckPoint() { throw new NoImpl(0x8e6670); }
-    protected BasicCursor() { } // 占位：给子类和读快照用
+    protected BasicCursor() { } // Placeholder: for subclasses and for loading snapshots
 
     public abstract partial class Checkpoint
     {
@@ -106,7 +106,7 @@ public partial class BasicCursor
         [Rva(0x527f60)] public virtual void OnBegin() { }
         [Rva(0x527f60)] public virtual void OnEnd() { }
         [Rva(0x8e7e30)] public virtual int NextCursor(int cur_cursor) { return cur_cursor + 1; }
-        protected Checkpoint() { } // 占位：给子类和读快照用
+        protected Checkpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public abstract partial class PosRelatedCheckpoint : Checkpoint
@@ -114,7 +114,7 @@ public partial class BasicCursor
         public abstract GridPosition targetGrid { get; }
         public abstract Vector2 targetPos { get; }
         [Rva(0x52eff0)] public PosRelatedCheckpoint(RouteData.CheckpointData data, BasicCursor cursor) : base(data, cursor) { }
-        protected PosRelatedCheckpoint() { } // 占位：给子类和读快照用
+        protected PosRelatedCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class MoveCheckpoint : PosRelatedCheckpoint
@@ -144,7 +144,7 @@ public partial class BasicCursor
         [Rva(0x8fc8f0)] public float GetEstimatedDistToFinal(Vector2 pos) { var g=GridPosition.FromVectorPosition(pos); if (Map.instance.CheckGridValid(g)) { var node=m_nextmap[g.row,g.col]; if (node.isValid) { var center=g.asLocalPosition; var d=node.GetSafeNextDirection(); return (center.y-pos.y)*d.y + (center.x-pos.x)*d.x + node.distToFinal; } } return (targetPos-pos).magnitude; }
         [Rva(0x8fced0)] public Vector2 WalkAlongPath(Vector2 pos, float predictDist, bool stopBeforeTarget, out float remainingDist, out bool reachedTarget) { throw new NoImpl(0x8fced0); }
         [Rva(0x8fce30)] public override void OnBegin() { m_offset = data.randomizeReachOffset ? cursor.random.RandomVector2(data.reachOffset) : data.reachOffset; }
-        protected MoveCheckpoint() { } // 占位：给子类和读快照用
+        protected MoveCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class WaitForSecondsCheckpoint : Checkpoint
@@ -163,6 +163,6 @@ public partial class BasicCursor
         [Rva(0x8ff870)] public override void OnBegin() { m_time = (FP)data.time; }
         [Rva(0x8ff8e0)] public override void OnTick(FP deltaTime) { m_time = TSMath.Max(FP.Zero, m_time - deltaTime); }
         [Rva(0x8ff990)] public void Skip() { throw new NoImpl(0x8ff990); }
-        protected WaitForSecondsCheckpoint() { } // 占位：给子类和读快照用
+        protected WaitForSecondsCheckpoint() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

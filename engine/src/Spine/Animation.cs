@@ -40,5 +40,5 @@ public partial class Animation
     [Rva(0x642cdd0)] public static int BinarySearch(float[] values, float target, int step) { int lo=0,hi=values.Length/step-2; if(hi==0) return step; while(true){int mid=(int)((uint)unchecked(lo+hi)>>1); if(target>=values[unchecked((mid+1)*step)]) lo=mid+1; else hi=mid; if(lo==hi) return unchecked((lo+1)*step);} }
     [Rva(0x642cd60)] public static int BinarySearch(float[] values, float target) { int lo=0,hi=values.Length-2; if(hi==0) return 1; while(true){int mid=(int)((uint)unchecked(lo+hi)>>1); if(target>=values[mid+1]) lo=mid+1; else hi=mid; if(lo==hi) return lo+1;} }
     [Rva(0x642cec0)] public static int LinearSearch(float[] values, float target, int step) { int end=values.Length-step; for(int i=0;i<=end;i+=step) if(values[i]>target) return i; return -1; }
-    protected Animation() { } // 占位：给子类和读快照用
+    protected Animation() { } // Placeholder: for subclasses and for loading snapshots
 }

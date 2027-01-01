@@ -8,11 +8,11 @@ namespace Torappu.Battle.AutoChess;
 public partial class AutoChessBattleEntityManager {
 
     public enum SwitchSelectType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public enum SwitchPutType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial struct SwitchOption {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

@@ -18,5 +18,5 @@ public static partial class SideTypes
     public static SideType[] SAME_SIDES;
     public static SideType[] OPPOSITE_SIDES;
 
-    static SideTypes() { } // .cctor 0xb809d0：静态数据从原版内存导入
+    static SideTypes() { } // .cctor 0xb809d0: static data is imported from original memory
 }

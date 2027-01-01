@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.Legion;
 
 public partial struct LegionModeOnCardFullParam {
-} // 空壳：不翻译
+} // Empty shell: not translated

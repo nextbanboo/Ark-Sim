@@ -58,7 +58,7 @@ public partial class MeshAnimator : UnitAnimator
     }
     public override Color color
     {
-        [Rva(0x630ba0)] [Visual] get { return m_defaultColor; } // 材质上的颜色不存；没有材质时原版也返回它
+        [Rva(0x630ba0)] [Visual] get { return m_defaultColor; } // The material colour is not stored; the original also returns this when there is no material
         [Rva(0x631580)] [Visual] set { }
     }
     public override Color emissionColor
@@ -111,7 +111,7 @@ public partial class MeshAnimator : UnitAnimator
     [Rva(0x62e4b0)] public override bool ContainsAnimationInternal(string animKey, bool allowEmpty) { var data = GetAnimationData(animKey, true); if (allowEmpty) return data != null; return data != null && data.valid && !string.IsNullOrEmpty(data.animName); }
     [Rva(0x62e9b0)] public override bool GetAnimationTimeInternal(string animKey, out float time) { var data = GetAnimationData(animKey, true); if (data == null) { time = 0f; return false; } time = data.time / data.speed; return true; }
     [Rva(0x62e8e0)] public override bool GetAnimationTimeInternal(string animKey, out float time, out float speed) { var data = GetAnimationData(animKey, true); if (data == null) { time = 0f; speed = 1f; return false; } time = data.time / data.speed; speed = data.speed; return true; }
-    [Rva(0x62f560)] [Visual] public override void OnTakeDamage(ref Modifier modifier) { } // 只有受击闪光；录制端也跳过它
+    [Rva(0x62f560)] [Visual] public override void OnTakeDamage(ref Modifier modifier) { } // Hit flash only; the recorder skips it too
     [Rva(0x62f4c0)] public override void OnFinish() { if (m_lastTween != null) { DG.Tweening.TweenExtensions.Kill(m_lastTween, false); m_lastTween = null; } base.OnFinish(); }
     [Rva(0x62eb10)] public override Transform GetMountPoint(Entity.MountPointType mountPointType)
     {
@@ -124,7 +124,7 @@ public partial class MeshAnimator : UnitAnimator
     }
     [Rva(0x62fcb0)] public override bool TryHookEffect(string originEffectKey, out string newEffectKey) { if (m_skinHooker != null && m_skinHooker.TryHookEffect(originEffectKey, out newEffectKey)) return true; newEffectKey = null; return false; }
     [Rva(0x62e420)] public override void Awake() { base.Awake(); m_skinHooker = GetComponent<CharacterSkinHooker>(); }
-    // 模型动作只管画面，这里只留下返回的时长
+    // The model animation is visual only; just the returned duration is kept here
     [Rva(0x62f960)] public float PlayAnimation(AnimationData data, bool forceFromStart, float speed)
     {
         if (data == null || !data.valid) return 0f;
@@ -135,10 +135,10 @@ public partial class MeshAnimator : UnitAnimator
     [Rva(0x62ed80)] public void InitAnimationDataIfNot() { if (m_initDataFlag) return; m_initDataFlag = true; foreach (var data in _animations) m_animationDict.Add(data.animKey, data); UpdateAnimationData(_checkMissing); }
     [Rva(0x62fe80)] public void UpdateAnimationData(bool checkMissing) { foreach(var p in m_animationDict){var d=p.Value;var clip=animation==null?null:animation.GetClip(d.animName);if(clip!=null){d.time=clip.length;d.clip=clip;d.valid=true;}else if(checkMissing)DLog.LogError("Missing animation: "+p.Key);else d.valid=false;} }
     [Rva(0x62e6d0)] public override void DoUpdateFaceSign(int faceSign) { }
-    [Rva(0x6301a0)] public void _InitRenderersIfNot() { m_renderers ??= GetComponentsInChildren<Renderer>(); } // 后面取材质颜色，只管画面
+    [Rva(0x6301a0)] public void _InitRenderersIfNot() { m_renderers ??= GetComponentsInChildren<Renderer>(); } // The rest reads the material colour; visual only
     [Rva(0x62f030)] public override void OnFaceChanged(Vector2 newDir, Vector2 oldDir, bool force, bool isIdle)
     {
-        if (!_enableRotate) return; // 转向部件 RotateHandlerAnimatorBehaviour 骨架里没有，走到它的局会少转它
+        if (!_enableRotate) return; // The turning part RotateHandlerAnimatorBehaviour is not in the skeleton; battles that reach it will miss its rotation
         if (_justRotateHandler) return;
         int k = (int)MapUtil.GetDeltaDirection((SharedConsts.Direction)0, CalculateDirection(newDir, oldDir));
         var t = _rotateMeshOnly && _meshTransform != null ? _meshTransform : graphicTransform;

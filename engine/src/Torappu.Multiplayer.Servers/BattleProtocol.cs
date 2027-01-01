@@ -8,5 +8,5 @@ namespace Torappu.Multiplayer.Servers;
 public partial class BattleProtocol {
 
     public partial struct GameSettleInfo {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

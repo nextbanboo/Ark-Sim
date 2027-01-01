@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.Racing;
 
 public partial class RacingOutput {
-} // 空壳：不翻译
+} // Empty shell: not translated

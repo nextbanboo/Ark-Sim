@@ -906,7 +906,7 @@ public partial class TileSelector : RangeSelector
     [Rva(0xaad4a0)] public void _SortTiles_DistDesFrontFirst(List<Tile> candidate) { CollectionExtensions.StableBubbleSort(candidate,__SortTiles_DistDesFrontFirst_b__118_0,-1); }
     [Rva(0xaae150)] public TileSelector() { throw new NoImpl(0xaae150); }
     [Rva(0xaa29a0)] public int __SortTiles_ManhattanOwnerDirCenterPerfered_b__111_0(Tile tileL, Tile tileR) {
-        // 先比离主人几格；一样远时朝向那一侧的在前，再一样就靠中间的在前
+        // Compare the distance in tiles from the owner first; on a tie the facing side wins, then the one nearer the centre
         if(tileL==null||tileR==null)return 0;
         var a=tileL.gridPosition-owner.gridPosition;var b=tileR.gridPosition-owner.gridPosition;int x=a.manhattan,y=b.manhattan;
         if(x<y)return -1;if(y<x)return 1;
@@ -1006,7 +1006,7 @@ public partial class TileSelector : RangeSelector
 
         [Rva(0xa9f0b0)] public bool Verify(Tile tile) { var build=buildableType & tile.buildableType;var pass=passableMask & tile.passableMask;var adv=advancedBuildableMask & tile.advancedBuildableMask;bool b=(allowNoneBuildableType && (int)tile.buildableType==0)||build==buildableType||(int)build>0;bool p=(allowNonePassableMask&&(int)tile.passableMask==0)||pass==passableMask||(int)pass>0;bool bp=checkBuildableOrPassable?(b|p):(b&p);bool advanced=allowAllAdvancedBuildableMask || (advancedBuildableMaskExcept ^ (adv==advancedBuildableMask || (int)adv>0));bool height=!checkHeightType || heightType==tile.heightType;bool mode=!checkTileMode || _CheckTileMode(tile);bool cost=!checkTileMoveCost || MathUtil.CompareFP((FP)tile.moveCost,(FP)moveCostThreshold,moveCostCompareType);bool allow=string.IsNullOrEmpty(allowedTileBlackboardKey) || (tile.blackboard!=null && tile.blackboard.Count>0 && tile.blackboard.ContainsKey(allowedTileBlackboardKey));bool exclude=string.IsNullOrEmpty(excludeTileBlackboardKey) || tile.blackboard==null || tile.blackboard.Count==0 || !tile.blackboard.ContainsKey(excludeTileBlackboardKey);bool type=!checkTileTypes || (exceptTileTypes ^ ((long)(tile.TileTypesMask & tileTypesMask)>0));bool extra=true;if(checkExtraBuildableCheckers)foreach(var c in tile.extraBuildableCheckers)extra &= c.IsTileBuildable(tile);bool hidden=!checkTileHidden || !tile.isHidden;return hidden & advanced & bp & height & type & extra & exclude & allow & cost & mode; }
         [Rva(0xa9f720)] public bool _CheckTileMode(Tile tile) { return tile is DynamicBuffTile t&&t!=null&&t.modeIndex==modeIndex; }
-        static Options() { } // .cctor 0xa9f840：静态数据从原版内存导入
+        static Options() { } // .cctor 0xa9f840: static data is imported from original memory
     }
 
     public enum TileSortType

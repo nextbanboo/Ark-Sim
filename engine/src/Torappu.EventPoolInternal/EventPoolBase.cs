@@ -17,8 +17,8 @@ public abstract partial class EventPoolBase
     [Rva(0x6a8f4a0)] public AddOrRemoveSafeCallbackSet EnsureEvents(Dictionary<int, AddOrRemoveSafeCallbackSet> events, int ev) { if(events.TryGetValue(ev,out var had))return had; {AddOrRemoveSafeCallbackSet c;if(s_unusedSet==null || s_unusedSet.Count==0)c=new AddOrRemoveSafeCallbackSet();else {c=s_unusedSet[s_unusedSet.Count-1];s_unusedSet.RemoveAt(s_unusedSet.Count-1);}events[ev]=c;return c;} }
     [Rva(0x6a8f6c0)] public void RecycleEvents(Dictionary<int, AddOrRemoveSafeCallbackSet> events, int ev) { if(events.ContainsKey(ev)){var c=events[ev];events.Remove(ev);c.Reset();s_unusedSet.Add(c);} }
     [Rva(0x6a8fd80)] public EventPoolBase() { eventsMap=new();onceEventsMap=new(); }
-    static EventPoolBase() { } // .cctor 0x6a8fcf0：静态数据从原版内存导入
+    static EventPoolBase() { } // .cctor 0x6a8fcf0: static data is imported from original memory
 
     public partial class AddOrRemoveSafeCallbackSet {
-    } // 内容在 EventPoolBase.more.cs
+    } // Contents are in EventPoolBase.more.cs
 }

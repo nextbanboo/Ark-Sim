@@ -1,6 +1,6 @@
 #include <windows.h>
-// 游戏的资源包用了改过的 LZ4（标记高低四位对调、偏移两字节对调），标准引擎不认。
-// 这里原地换回标准写法：不解压、长度不变，只改块标记和目录。
+// The game's asset bundles use a modified LZ4 (nibbles of the token swapped, the two offset bytes swapped) that the standard engine does not accept.
+// This converts it back to the standard form in place: nothing is decompressed and the length stays the same; only block flags and the directory change.
 #include "bundle.h"
 #include "state.h"
 #include <cstdint>
@@ -36,12 +36,12 @@ bool fixBundle(const std::string& src, const std::string& dst) {
   int ct = fl & 63; B info; if (ct == 4) fix(a.data() + ip, c); if (ct == 0) info.assign(a.data() + ip, a.data() + ip + c); else if (ct >= 2) info = unlz4(a.data() + ip, c, u); else throw std::runtime_error("目录是 LZMA: " + src);
   R q{info.data() + 16}; uint32_t cnt = q.be(4); size_t at = data;
   for (uint32_t i = 0; i < cnt; i++) { q.be(4); uint32_t cs = q.be(4); uint8_t* fp = (uint8_t*)q.p; uint32_t bf = q.be(2); if ((bf & 63) == 4) { fix(a.data() + at, cs); bf = (bf & ~63u) | 3; fp[0] = bf >> 8; fp[1] = bf; } at += cs; }
-  // 目录不压缩、放在前面
+  // The directory is uncompressed and placed at the front
   uint32_t nf = fl & ~(63u | 0x80u); B o = head; size_t hs = o.size() + 20; size_t ds = ver >= 7 ? (hs + 15) & ~15ull : hs; size_t dd = ds + info.size(); if (nf & 0x200) dd = (dd + 15) & ~15ull;
   put(o, dd + (at - data), 8); put(o, info.size(), 4); put(o, info.size(), 4); put(o, nf, 4); o.resize(ds, 0); o.insert(o.end(), info.begin(), info.end()); o.resize(dd, 0); o.insert(o.end(), a.data() + data, a.data() + at);
   std::string tmp = dst + "." + std::to_string(GetCurrentProcessId()) + ".tmp"; stateCloseNow(true); f = fopen(tmp.c_str(), "wb"); bool ok = f && fwrite(o.data(), 1, o.size(), f) == o.size(); if (f) ok &= !fclose(f);
   ok = ok && MoveFileExA(tmp.c_str(), dst.c_str(), MOVEFILE_REPLACE_EXISTING); DWORD why = GetLastError(); if (!ok) DeleteFileA(tmp.c_str()); stateCloseNow(false);
-  if (!ok && GetFileAttributesA(dst.c_str()) == INVALID_FILE_ATTRIBUTES) throw std::runtime_error("写不了 " + dst + "，错误 " + std::to_string(why)); return true; // 多开时别的进程可能已经放好
+  if (!ok && GetFileAttributesA(dst.c_str()) == INVALID_FILE_ATTRIBUTES) throw std::runtime_error("写不了 " + dst + "，错误 " + std::to_string(why)); return true; // With several processes running, another one may have put it there already
 }
 #ifdef TEST
 int main(int c, char** v) { puts(fixBundle(v[1], v[2]) ? "ok" : "missing"); }

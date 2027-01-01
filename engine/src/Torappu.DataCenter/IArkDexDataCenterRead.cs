@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.DataCenter;
 
 public partial interface IArkDexDataCenterRead {
-} // 空壳：不翻译
+} // Empty shell: not translated

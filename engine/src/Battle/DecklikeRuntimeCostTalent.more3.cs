@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class DecklikeRuntimeCostTalent
 {
@@ -34,7 +34,7 @@ partial class DecklikeRuntimeCostTalent
         [Rva(0x9fb4c0)] public DecklikeRuntimeCostModifier(Deck.Card sourceCard, int costDelta, FP costScale, FP multiplierMaxOffset, Options options) { throw new NoImpl(0x9fb4c0); }
         [Rva(0x9fb360)] public override void Preprocess(Deck deck) { throw new NoImpl(0x9fb360); }
         [Rva(0x9fb460)] public override bool TryGetCostDelta(Deck.Card card, out int costDelta) { throw new NoImpl(0x9fb460); }
-        protected DecklikeRuntimeCostModifier() { } // 占位：给子类和读快照用
+        protected DecklikeRuntimeCostModifier() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public partial class DeckMiscModifier : Deck.Card.MiscSettingModifier
@@ -44,6 +44,6 @@ partial class DecklikeRuntimeCostTalent
 
         [Rva(0x9f8650)] public override bool IsTriggered(Deck.Card card, out Deck.Card.CardBuff.LifeType lifeType) { throw new NoImpl(0x9f8650); }
         [Rva(0x9f8850)] public DeckMiscModifier(Deck.Card sourceCard) { throw new NoImpl(0x9f8850); }
-        protected DeckMiscModifier() { } // 占位：给子类和读快照用
+        protected DeckMiscModifier() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -13,7 +13,7 @@ public partial class CommonUICardPluginTalent : UIPluginTalent
     {
         [Rva(0x9f6f70)] get { return PluginType.ALL_UI_CARD; }
     }
-    [Rva(0x9f6db0)] [Visual] public override UnitTalentUIPlugin LoadPlugin(string pluginName) { return default; } // 部署栏卡片上的界面插件
+    [Rva(0x9f6db0)] [Visual] public override UnitTalentUIPlugin LoadPlugin(string pluginName) { return default; } // UI plugin on a deploy-bar card
     [Rva(0x9f6c40)] public override void DoAttach() {
         base.DoAttach();
         CreatePlugin();

@@ -19,5 +19,5 @@ public sealed partial class SpriteRenderer : Renderer
         [Rva(0x6ee0e50)] [Visual] set { }
     }
     [Rva(0x6ee0ce0)] [Visual] public void InvokeSpriteChanged() { }
-    protected SpriteRenderer() { } // 占位：给子类和读快照用
+    protected SpriteRenderer() { } // Placeholder: for subclasses and for loading snapshots
 }

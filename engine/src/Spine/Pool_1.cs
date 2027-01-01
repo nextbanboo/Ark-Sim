@@ -20,7 +20,7 @@ public partial class Pool<T> where T : class, new()
     public void Free(T obj) { if(obj==null)throw new ArgumentNullException("obj","obj cannot be null"); if(freeObjects.Count<max){ freeObjects.Push(obj); Peak=Math.Max(Peak,freeObjects.Count);} Reset(obj); }
     public void Clear() { throw new NoImpl(0x0); }
     public void Reset(T obj) { if(obj is IPoolable item)item.Reset(); }
-    protected Pool() { } // 占位：给子类和读快照用
+    protected Pool() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial interface IPoolable
     {

@@ -34,7 +34,7 @@ public partial class CampaignData
         public ItemBundle[] rewards;
 
         [Rva(0x52acc0)] public BreakRewardLadder() { }
-        static BreakRewardLadder() { } // .cctor 0x24647e0：静态数据从原版内存导入
+        static BreakRewardLadder() { } // .cctor 0x24647e0: static data is imported from original memory
     }
 
     public partial class DropLadder
@@ -44,7 +44,7 @@ public partial class CampaignData
         public CampaignDropInfo dropInfo;
 
         [Rva(0x52acc0)] public DropLadder() { }
-        static DropLadder() { } // .cctor 0x2469b70：静态数据从原版内存导入
+        static DropLadder() { } // .cctor 0x2469b70: static data is imported from original memory
     }
 
     public partial class GainLadder
@@ -58,7 +58,7 @@ public partial class CampaignData
         public int displayDiamondShdNum;
 
         [Rva(0x52acc0)] public GainLadder() { }
-        static GainLadder() { } // .cctor 0x246dac0：静态数据从原版内存导入
+        static GainLadder() { } // .cctor 0x246dac0: static data is imported from original memory
     }
 
     public partial class DropGainInfo

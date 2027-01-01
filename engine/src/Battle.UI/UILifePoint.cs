@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.UI;
 
 public partial class UILifePoint {
-} // 空壳：不翻译
+} // Empty shell: not translated

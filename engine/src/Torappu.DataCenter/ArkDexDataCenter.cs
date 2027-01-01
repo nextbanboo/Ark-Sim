@@ -8,5 +8,5 @@ namespace Torappu.DataCenter;
 public partial class ArkDexDataCenter {
 
     public partial class DataChecker {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

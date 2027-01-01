@@ -74,7 +74,7 @@ public partial class ActionExecutor : IReusableObject, Torappu.ObjectPool.IReusa
     [Rva(0xd57a90)] public void _InitLoggerIfNeeded() { throw new NoImpl(0xd57a90); }
     [Rva(0xd57ed0)] public void _RecycleLoggerIfNeeded() { throw new NoImpl(0xd57ed0); }
     [Rva(0xd58270)] public ActionExecutor() { throw new NoImpl(0xd58270); }
-    static ActionExecutor() { } // .cctor 0xd58150：静态数据从原版内存导入
+    static ActionExecutor() { } // .cctor 0xd58150: static data is imported from original memory
 
     public partial class LevelActionExecutorTracer : Torappu.ObjectPool.IReusable
     {

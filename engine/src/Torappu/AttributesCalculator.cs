@@ -27,7 +27,7 @@ public static partial class AttributesCalculator
     [Rva(0x1aca4f0)] public static long _LoadAttributeModifiers(FP[] m_attributeAdditions, FP[] m_attributeMultipliers, FP[] m_attributeFinalAdditions, FP[] m_attributeFinalScalers, IList<AttributeModifierData.AttributeModifier> modifiers) { throw new NoImpl(0x1aca4f0); }
     [Rva(0x1aca360)] public static List<ExternalBuff> _CollectExternalBuffs(CharacterData data, Input input) { throw new NoImpl(0x1aca360); }
     [Rva(0x1aca250)] public static FP _CalculateFinalAttribute(FP rawValue, FP addition, FP multiplier, FP finalAddition, FP finalScaler, FP equipAddValue, TSVector2 range) { throw new NoImpl(0x1aca250); }
-    static AttributesCalculator() { } // .cctor 0x1acaba0：静态数据从原版内存导入
+    static AttributesCalculator() { } // .cctor 0x1acaba0: static data is imported from original memory
 
     public partial struct Input
     {
@@ -54,6 +54,6 @@ public static partial class AttributesCalculator
             [Rva(0x1ac8bd0)] get { return m_delta[(int)attributeType]; }
         }
         [Rva(0x596fb0)] public AttributeRawDelta(FP[] delta) { m_delta = delta; }
-        protected AttributeRawDelta() { } // 占位：给子类和读快照用
+        protected AttributeRawDelta() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

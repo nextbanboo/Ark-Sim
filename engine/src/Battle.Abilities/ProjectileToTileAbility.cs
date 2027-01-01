@@ -172,6 +172,6 @@ public partial class ProjectileToTileAbility : CastOnTileAbility
         }
     }
         [Rva(0xfb5a80)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPostDelay_d__47() { } // 占位：给子类和读快照用
+        protected _OnWaitForPostDelay_d__47() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

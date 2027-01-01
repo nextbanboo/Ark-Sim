@@ -9,5 +9,5 @@ public static partial class ExtraBuildConditionUtil
 {
     public static Dictionary<int, List<ExtraBuildConditionNode>> s_dynamicConditionMap;
 
-    static ExtraBuildConditionUtil() { } // .cctor 0x613020：静态数据从原版内存导入
+    static ExtraBuildConditionUtil() { } // .cctor 0x613020: static data is imported from original memory
 }

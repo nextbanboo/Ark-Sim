@@ -105,6 +105,6 @@ public sealed partial class Animation : Behaviour, IEnumerable
         [Rva(0x5e5ce50)] [Visual] public Enumerator(Animation outer) { }
         [Rva(0x6e8d320)] [Visual] public bool MoveNext() { return default; }
         [Rva(0x49bdf30)] [Visual] public void Reset() { }
-        protected Enumerator() { } // 占位：给子类和读快照用
+        protected Enumerator() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -31,7 +31,7 @@ public partial class ObjectPool<T> where T : class, IReusable
     public void _RecycleInternal(T obj) { m_unusedObjs.Push(obj);_SendNotification(obj,NotificationEvent.ON_RECYCLE); }
     public void _SendNotification(T obj, NotificationEvent ev) { if(ev==NotificationEvent.ON_ALLOCATE)obj.OnAllocate();else if(ev==NotificationEvent.ON_RECYCLE)obj.OnRecycle(); }
     public T _CreateNew() { return m_constructor(); }
-    protected ObjectPool() { } // 占位：给子类和读快照用
+    protected ObjectPool() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct Options
     {

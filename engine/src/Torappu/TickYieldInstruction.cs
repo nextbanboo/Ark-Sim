@@ -15,7 +15,7 @@ public partial class TickYieldInstruction
     [Rva(0x6a4e7e0)] public TickYieldInstruction(Component host, Options options) { throw new NoImpl(0x6a4e7e0); }
     [Rva(0x5308d0)] public void TimeManagerOnly_SetTickFunc(TickFunction tickFunction) { throw new NoImpl(0x5308d0); }
     [Rva(0x6a4e720)] public void TimeManagerOnly_OnTick(float timeDelta) { throw new NoImpl(0x6a4e720); }
-    protected TickYieldInstruction() { } // 占位：给子类和读快照用
+    protected TickYieldInstruction() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct Options
     {

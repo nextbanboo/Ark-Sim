@@ -30,5 +30,5 @@ public partial class PointAttachment : Attachment
     [Rva(0x64407b0)] public void ComputeWorldPosition(Bone bone, out float ox, out float oy) { throw new NoImpl(0x64407b0); }
     [Rva(0x6440810)] public float ComputeWorldRotation(Bone bone) { throw new NoImpl(0x6440810); }
     [Rva(0x6440980)] public override Attachment Copy() { throw new NoImpl(0x6440980); }
-    protected PointAttachment() { } // 占位：给子类和读快照用
+    protected PointAttachment() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -24,7 +24,7 @@ public partial struct TSMatrix
     {
         [Rva(0x6a62c60)] get { throw new NoImpl(0x6a62c60); }
     }
-    static TSMatrix() { } // .cctor 0x6a62ac0：静态数据从原版内存导入
+    static TSMatrix() { } // .cctor 0x6a62ac0: static data is imported from original memory
     [Rva(0x6a5ef70)] public static TSMatrix CreateFromYawPitchRoll(FP yaw, FP pitch, FP roll) { throw new NoImpl(0x6a5ef70); }
     [Rva(0x6a5f050)] public static TSMatrix CreateRotationX(FP radians) { throw new NoImpl(0x6a5f050); }
     [Rva(0x6a5f170)] public static void CreateRotationX(FP radians, out TSMatrix result) { throw new NoImpl(0x6a5f170); }

@@ -83,5 +83,5 @@ public partial struct Quaternion : IEquatable<Quaternion>, IFormattable
     [Rva(0x6ec5220)] public Vector3 ToEulerAngles() { return Internal_ToEulerRad(this); }
     [Rva(0x6ec4cc0)] public void SetAxisAngle(Vector3 axis, float angle) { this=AngleAxis(angle*57.295780181884766f,axis); }
     [Rva(0x6ec3f50)] public static Quaternion AxisAngle(Vector3 axis, float angle) { return AngleAxis(angle*57.295780181884766f,axis); }
-    static Quaternion() { } // .cctor 0x6ec5520：静态数据从原版内存导入
+    static Quaternion() { } // .cctor 0x6ec5520: static data is imported from original memory
 }

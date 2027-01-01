@@ -22,6 +22,6 @@ partial class DeckTalentToAddCardCost
         }
         [Rva(0x9f8e20)] public DeckModifierToAddCardCost(Deck.Card sourceCard, DeckSelector selector, int cost, string overrideKey) { this.sourceCard=sourceCard;m_selector=selector;m_cost=cost;m_overrideKey=overrideKey; }
         [Rva(0x9f8dd0)] public override bool TryGetCardCostDelta(Deck.Card card, out int costDelta) { if(m_selector.Verify(card,sourceCard)){costDelta=m_cost;return true;}costDelta=0;return false; }
-        protected DeckModifierToAddCardCost() { } // 占位：给子类和读快照用
+        protected DeckModifierToAddCardCost() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

@@ -19,5 +19,5 @@ public partial class CatmullRomDecoder : ABSPathDecoder
     [Rva(0x450d090)] public void SetTimeToLengthTables(Path p, int subdivisions) { throw new NoImpl(0x450d090); }
     [Rva(0x450d3e0)] public void SetWaypointsLengths(Path p, int subdivisions) { throw new NoImpl(0x450d3e0); }
     [Rva(0x52acc0)] public CatmullRomDecoder() { }
-    static CatmullRomDecoder() { } // .cctor 0x450d8d0：静态数据从原版内存导入
+    static CatmullRomDecoder() { } // .cctor 0x450d8d0: static data is imported from original memory
 }

@@ -87,7 +87,7 @@ public partial class AutoChessMapAreaManager
     [Rva(0xc27160)] public AutoChessMapAreaManager() { throw new NoImpl(0xc27160); }
 
     public partial struct AreaOffset {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class MapSettings
     {

@@ -10,7 +10,7 @@ public partial class BattlePluginExternalHost : IBattleModule
     public BattleTutorialCommandPostChecker m_checker;
 
     [Rva(0x753980)] public void OnGameInit(LevelData.Options levelOptions) { throw new NoImpl(0x753980); }
-    [Rva(0x753b30)] public void OnGameOver(BattleController.GameResult result) { m_checker = null; /* 原版先去剧情控制器里注销它，模拟里没有剧情 */ }
+    [Rva(0x753b30)] public void OnGameOver(BattleController.GameResult result) { m_checker = null; /* the original first unregisters it from the story controller; the simulation has no story */ }
     [Rva(0x753c40)] public void OnGameReset(BattleController controller) { }
     [Rva(0x753be0)] public void OnGameReady() { }
     [Rva(0x753ca0)] public void OnGameStart() { }

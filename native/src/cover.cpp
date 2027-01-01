@@ -1,28 +1,28 @@
-// 一局里用到了原版的哪些函数（重写引擎时拿来定范围）。每个函数入口放一个断点，第一次走到就记下来并拆掉，所以几乎不拖慢。
+// Which original functions a battle used (to scope the rewrite). Every function entry gets a breakpoint that is recorded and removed on first hit, so it costs almost nothing.
 #include "il2.h"
 #include "host.h"
 #include <algorithm>
 #include <fstream>
 #include <vector>
 struct Spot { uint8_t* at; uint8_t was; bool set; }; static std::vector<Spot> spots; static std::vector<uint32_t> hits; static bool armed;
-static uint32_t stk[8]; static int nStk = -1; static std::vector<std::vector<void*>> stacks; // 调试 ARK_STK=地址,地址：这些函数第一次被叫时，是谁叫的
+static uint32_t stk[8]; static int nStk = -1; static std::vector<std::vector<void*>> stacks; // Debug ARK_STK=address,address: who called these functions the first time
 static void walk(CONTEXT c) { std::vector<void*> v; for (int i = 0; i < 40 && c.Rip; i++) { v.push_back((void*)c.Rip); DWORD64 base; auto* f = RtlLookupFunctionEntry(c.Rip, &base, nullptr); if (!f) { c.Rip = *(DWORD64*)c.Rsp; c.Rsp += 8; continue; } void* h; DWORD64 e; RtlVirtualUnwind(UNW_FLAG_NHANDLER, base, c.Rip, f, &c, &h, &e, nullptr); } stacks.push_back(v); }
 static LONG CALLBACK onBreak(EXCEPTION_POINTERS* e) {
   if (!armed || e->ExceptionRecord->ExceptionCode != EXCEPTION_BREAKPOINT) return EXCEPTION_CONTINUE_SEARCH; auto* p = (uint8_t*)e->ExceptionRecord->ExceptionAddress; auto it = std::lower_bound(spots.begin(), spots.end(), p, [](const Spot& s, uint8_t* v) { return s.at < v; });
   if (it == spots.end() || it->at != p) return EXCEPTION_CONTINUE_SEARCH; if (it->set) { it->set = false; *p = it->was; hits.push_back((uint32_t)(p - (uint8_t*)il2::GA)); for (int i = 0; i < nStk; i++) if (hits.back() == stk[i]) walk(*e->ContextRecord); } e->ContextRecord->Rip = (DWORD64)p; return EXCEPTION_CONTINUE_EXECUTION;
 }
-// 调试 ARK_USTK=地址：UnityPlayer 里这个函数每次被叫时，是谁叫的
+// Debug ARK_USTK=address: who calls this UnityPlayer function, every time
 static void* (*oUfn)(void*, void*, void*, void*); static void* myUfn(void* a, void* b, void* c, void* d) { if (armed) { CONTEXT x; RtlCaptureContext(&x); walk(x); } return oUfn(a, b, c, d); }
 void* hookAddr(void*, void*, const char*);
-// 调试 ARK_COLLOG=1：这一帧里碰撞体什么时候做、什么时候拆、刚体什么时候挪，按先后。编号就是实例号
+// Debug ARK_COLLOG=1: when colliders are built and torn down and bodies moved in this frame, in order. The number is the instance id
 static int idOf(void* o) { return o ? *(int*)((char*)o + 8) : 0; } static char (*oMake)(void*, void*); static void (*oDrop)(void*, int, bool); static void (*oSetX)(void*, float*, float);
 static char myMake(void* c, void* b) { char r = oMake(c, b); if (armed) il2::log("物 开 %d %d", idOf(c), (int)r); return r; }
 static void myDrop(void* c, int m, bool x) { if (armed) il2::log("物 撤 %d 式%d", idOf(c), m); oDrop(c, m, x); }
 static void mySetX(void* b, float* p, float a) { if (armed) il2::log("物 体 %d %.9g,%.9g", idOf(*(void**)((char*)b + 0xc0)), p[0], p[1]); oSetX(b, p, a); }
-// 调试 ARK_RND=1：这一帧里每次用 Unity 随机数是谁叫的
+// Debug ARK_RND=1: who used Unity's random numbers in this frame, every time
 static float (*oRf)(float, float, void*); static int (*oRi)(int, int, void*); static float (*oRv)(void*);
 static void rnd() { if (armed) { CONTEXT x; RtlCaptureContext(&x); walk(x); } } static float myRf(float a, float b, void* m) { rnd(); return oRf(a, b, m); } static int myRi(int a, int b, void* m) { rnd(); return oRi(a, b, m); } static float myRv(void* m) { rnd(); return oRv(m); }
-// 调试 ARK_QUEUE=1：每种原生类型克隆出来以后在第几队叫醒（0x640b40），和脚本的执行顺序（0x640c80）
+// Debug ARK_QUEUE=1: which queue each native type is awakened in after cloning (0x640b40), and the script execution order (0x640c80)
 static void queues() {
   static bool done = false; if (done || !getenv("ARK_QUEUE")) return; done = true; char* u = (char*)GetModuleHandleA("UnityPlayer.dll"); uint64_t n = *(uint64_t*)(u + 0x1aee790); char** t = (char**)(u + 0x1aee798); char* mgr = *(char**)(u + 0x1b41a10); int* q = *(int**)mgr;
   for (uint64_t i = 0; i < n && i < 2000; i++) if (t[i]) { int k = *(int*)(t[i] + 0x30); il2::log("队 %s %d %d 基 %d 个 %d", *(char**)(t[i] + 0x10), q[k * 2], q[k * 2 + 1], k, *(int*)(t[i] + 0x34)); }

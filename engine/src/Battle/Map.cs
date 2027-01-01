@@ -271,7 +271,7 @@ if(m_runtimeExtraRoutes!=null)foreach(var kv in (List<KeyValuePair<GridPosition,
     [Rva(0x8fa130)] public void _UpdateAnchorToCenter() { throw new NoImpl(0x8fa130); }
     [Rva(0x8f7d30)] public Tile _CreateTile(TileData tileData, BattleFactory factory) { throw new NoImpl(0x8f7d30); }
     [Rva(0x8fa650)] public Map() { throw new NoImpl(0x8fa650); }
-    static Map() { } // .cctor 0x8fa4b0：静态数据从原版内存导入
+    static Map() { } // .cctor 0x8fa4b0: static data is imported from original memory
 
     public partial class Tiles2D
     {
@@ -295,6 +295,6 @@ if(m_runtimeExtraRoutes!=null)foreach(var kv in (List<KeyValuePair<GridPosition,
         [Rva(0x8fdd00)] public Tiles2D(int width, int height) { throw new NoImpl(0x8fdd00); }
         [Rva(0x8fdc40)] public bool CheckValid(GridPosition pos) { throw new NoImpl(0x8fdc40); }
         [Rva(0x8fdc70)] public override string ToString() { throw new NoImpl(0x8fdc70); }
-        protected Tiles2D() { } // 占位：给子类和读快照用
+        protected Tiles2D() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

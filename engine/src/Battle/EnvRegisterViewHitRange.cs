@@ -44,6 +44,6 @@ public partial class EnvRegisterViewHitRange : GlobalEnvSystem.EnvEventExecutor
         [Rva(0x799190)] public void _GetGridsOnLine(TSVector2 start, TSVector2 end, ref List<GridPosition> grids) { throw new NoImpl(0x799190); }
         [Rva(0x798b80)] public void Dispose() { throw new NoImpl(0x798b80); }
         [Rva(0x799e20)] public ViewHitRangeProvider() { }
-        static ViewHitRangeProvider() { } // .cctor 0x799d90：静态数据从原版内存导入
+        static ViewHitRangeProvider() { } // .cctor 0x799d90: static data is imported from original memory
     }
 }

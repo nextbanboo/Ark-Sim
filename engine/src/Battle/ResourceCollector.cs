@@ -115,7 +115,7 @@ public partial class ResourceCollector : MonoBehaviour
         [Rva(0x985a00)] public static bool TryGetEquipSetting(CharacterData.UniqueEquipPair query, out BattleUniEquipSetting equipSetting) { throw new NoImpl(0x985a00); }
         [Rva(0x9881c0)] public void _StartPreloadTask(MonoBehaviour host) { throw new NoImpl(0x9881c0); }
         [Rva(0x988410)] public ResourceCollectHandler() { throw new NoImpl(0x988410); }
-        static ResourceCollectHandler() { } // .cctor 0x988310：静态数据从原版内存导入
+        static ResourceCollectHandler() { } // .cctor 0x988310: static data is imported from original memory
         [Rva(0x985c30)] public void _GatherInputAndLevelRunes_b__55_0(RuneData rune) { throw new NoImpl(0x985c30); }
         [Rva(0x985de0)] public void _GatherInputAndLevelRunes_b__55_1(RuneData rune) { throw new NoImpl(0x985de0); }
 

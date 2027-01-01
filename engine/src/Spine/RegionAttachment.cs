@@ -135,5 +135,5 @@ public partial class RegionAttachment : Attachment, IHasRendererObject
     [Rva(0x6441060)] public void SetUVs(float u, float v, float u2, float v2, bool rotate) { throw new NoImpl(0x6441060); }
     [Rva(0x6440c40)] public void ComputeWorldVertices(Bone bone, float[] worldVertices, int offset, int stride) { throw new NoImpl(0x6440c40); }
     [Rva(0x6440e90)] public override Attachment Copy() { throw new NoImpl(0x6440e90); }
-    protected RegionAttachment() { } // 占位：给子类和读快照用
+    protected RegionAttachment() { } // Placeholder: for subclasses and for loading snapshots
 }

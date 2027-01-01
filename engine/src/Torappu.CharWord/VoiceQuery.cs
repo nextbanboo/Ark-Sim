@@ -29,5 +29,5 @@ public partial struct VoiceQuery
     [Rva(0x3f6f2c0)] [Visual] public static VoiceQuery FromSkinId(string skinId, VoiceLangType voiceLangType) { return default; }
     [Rva(0x3f6f480)] [Visual] public static VoiceQuery FromSkin(CharSkinData skinData, VoiceLangType voiceLangType) { return default; }
     [Rva(0x3f6f210)] [Visual] public bool CheckIfUseVoiceId(CharWordShowType showType) { return default; }
-    static VoiceQuery() { } // .cctor 0x527f60：静态数据从原版内存导入
+    static VoiceQuery() { } // .cctor 0x527f60: static data is imported from original memory
 }

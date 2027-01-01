@@ -46,5 +46,5 @@ public static partial class GlobalConsts
     {
         [Rva(0x6a405b0)] get { throw new NoImpl(0x6a405b0); }
     }
-    static GlobalConsts() { } // .cctor 0x6a40240：静态数据从原版内存导入
+    static GlobalConsts() { } // .cctor 0x6a40240: static data is imported from original memory
 }

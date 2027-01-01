@@ -133,7 +133,7 @@ public partial class GameFlowController : SingletonMonoBehaviour<GameFlowControl
         public bool deletePersistentRes;
         public bool enableForceUnloading;
 
-        static Options() { } // .cctor 0x1bee220：静态数据从原版内存导入
+        static Options() { } // .cctor 0x1bee220: static data is imported from original memory
 
         public enum Mode
         {

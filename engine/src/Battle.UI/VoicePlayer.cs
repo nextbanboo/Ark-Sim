@@ -47,8 +47,8 @@ public partial class VoicePlayer : IBattleModule
     [Rva(0x13b98e0)] [Visual] public List<Torappu.CharWord.VoiceQuery> _LoadRandomVoiceList() { return default; }
     [Rva(0x13b9470)] [Visual] public void _AttachPlugin() { }
     [Rva(0x13bba90)] [Visual] public VoicePlayer() { }
-    static VoicePlayer() { } // .cctor 0x13bb990：静态数据从原版内存导入
+    static VoicePlayer() { } // .cctor 0x13bb990: static data is imported from original memory
 
     public partial class DefaultGamePlugin {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

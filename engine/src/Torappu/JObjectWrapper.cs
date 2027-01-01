@@ -26,5 +26,5 @@ public partial struct JObjectWrapper
     [Rva(0x6a84400)] public JArrayWrapper GetArray(string name) { throw new NoImpl(0x6a84400); }
     [Rva(0x6a84b50)] public override string ToString() { throw new NoImpl(0x6a84b50); }
     public T _GetValue<T>(string name, T defVal) { throw new NoImpl(0x0); }
-    static JObjectWrapper() { } // .cctor 0x527f60：静态数据从原版内存导入
+    static JObjectWrapper() { } // .cctor 0x527f60: static data is imported from original memory
 }

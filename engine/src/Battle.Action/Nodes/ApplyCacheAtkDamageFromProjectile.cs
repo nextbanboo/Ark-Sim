@@ -17,6 +17,6 @@ public static partial class Nodes
         }
         [Rva(0x1153eb0)] public ApplyCacheAtkDamageFromProjectile(DamageType damageType, SourceApplyWay applyWay, FP atkScale, Modifier.SourceAttackType attackType, bool useDynamicAttackType, bool transferSource) : base(damageType,applyWay,atkScale,attackType,useDynamicAttackType,string.Empty) { _transferSource=transferSource; }
         [Rva(0x1153c80)] public override Modifier CreateDamageModifier(Entity source, Entity target) { return BattleUtil.CalculateCachedAtkDamageFromProjectile(m_cachedAtk,source,target,_damageType,_applyWay,m_atkScale,_attackType,_transferSource); }
-        protected ApplyCacheAtkDamageFromProjectile() { } // 占位：给子类和读快照用
+        protected ApplyCacheAtkDamageFromProjectile() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

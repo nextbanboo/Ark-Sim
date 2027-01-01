@@ -133,5 +133,5 @@ public partial struct Vector3 : IEquatable<Vector3>, IFormattable
     [Rva(0x6ecaa70)] public string ToString(string format, IFormatProvider formatProvider) { if(string.IsNullOrEmpty(format)) format="F2"; formatProvider ??= System.Globalization.CultureInfo.InvariantCulture.NumberFormat; return string.Format("({0}, {1}, {2})",x.ToString(format,formatProvider),y.ToString(format,formatProvider),z.ToString(format,formatProvider)); }
     [Rva(0x6ec9330)] public static float AngleBetween(Vector3 from, Vector3 to) { throw new NoImpl(0x6ec9330); }
     [Rva(0x6ec98c0)] public static Vector3 Exclude(Vector3 excludeThis, Vector3 fromThat) { throw new NoImpl(0x6ec98c0); }
-    static Vector3() { } // .cctor 0x6ecac80：静态数据从原版内存导入
+    static Vector3() { } // .cctor 0x6ecac80: static data is imported from original memory
 }

@@ -88,5 +88,5 @@ public partial class UICardList : UnityEngine.EventSystems.UIBehaviour
     [Rva(0x1314470)] [Visual] public UICardList() { }
 
     public partial class CardListTweener {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

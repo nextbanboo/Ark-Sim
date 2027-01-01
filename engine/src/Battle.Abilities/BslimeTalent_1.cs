@@ -56,7 +56,7 @@ public partial class BslimeTalent_1 : AbilityStandard, IActionNodeSource, IBuffS
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x104b770)] public bool MoveNext() { if (__1__state == 0) { __1__state = -1; __2__current = Yields.sharedWaitForFixedUpdate; __1__state = 1; return true; } if (__1__state == 1) __1__state = -1; return false; }
         [Rva(0x104b800)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPreDelay_d__17() { } // 占位：给子类和读快照用
+        protected _OnWaitForPreDelay_d__17() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class _OnWaitForPostDelay_d__18 : IEnumerator<object>, IEnumerator, IDisposable
@@ -76,6 +76,6 @@ public partial class BslimeTalent_1 : AbilityStandard, IActionNodeSource, IBuffS
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x104b100)] public bool MoveNext() { if (__1__state == 0) { __1__state = -1; __2__current = Yields.sharedWaitForFixedUpdate; __1__state = 1; return true; } if (__1__state == 1) __1__state = -1; return false; }
         [Rva(0x104b190)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _OnWaitForPostDelay_d__18() { } // 占位：给子类和读快照用
+        protected _OnWaitForPostDelay_d__18() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

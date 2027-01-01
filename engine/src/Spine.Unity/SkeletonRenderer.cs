@@ -93,7 +93,7 @@ public partial class SkeletonRenderer : MonoBehaviour, ISkeletonComponent, IHasS
         if (!string.IsNullOrEmpty(initialSkinName) && !string.Equals(initialSkinName, "default", StringComparison.Ordinal)) skeleton.SetSkin(initialSkinName);
         LateUpdate(); OnRebuild?.Invoke(this);
     }
-    [Rva(0x6473180)] public virtual void LateUpdate() { /* 生成网格：画面 */ }
+    [Rva(0x6473180)] public virtual void LateUpdate() { /* mesh generation: visual */ }
     [Rva(0x6472190)] public bool BeginMeshUpdate(out MeshRendererBuffers.SmartMesh smartMesh, out bool updateTriangles) { throw new NoImpl(0x6472190); }
     [Rva(0x6472510)] public void BuildMeshBuffers(bool updateTriangles) { throw new NoImpl(0x6472510); }
     [Rva(0x6474120)] public void UploadMesh(MeshRendererBuffers.SmartMesh currentSmartMesh, bool updateTriangles) { throw new NoImpl(0x6474120); }
@@ -112,7 +112,7 @@ public partial class SkeletonRenderer : MonoBehaviour, ISkeletonComponent, IHasS
     [Rva(0x6472bd0)] public bool InitSpriteMaskMaterialsForMaskType(UnityEngine.Rendering.CompareFunction maskFunction, ref Material[] materialsToFill) { throw new NoImpl(0x6472bd0); }
     [Rva(0x6473ab0)] public void SetMaterialSettingsToFixDrawOrder() { throw new NoImpl(0x6473ab0); }
     [Rva(0x64744e0)] public SkeletonRenderer() { throw new NoImpl(0x64744e0); }
-    static SkeletonRenderer() { } // .cctor 0x6474460：静态数据从原版内存导入
+    static SkeletonRenderer() { } // .cctor 0x6474460: static data is imported from original memory
 
     public partial class SpriteMaskInteractionMaterials
     {

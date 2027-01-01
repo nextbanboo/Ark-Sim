@@ -23,5 +23,5 @@ public partial class ActionContext : ParamBlackboard
     public bool TryGetGetter<T>(int id, out PureGetter<T> getter) { throw new NoImpl(0x0); }
     [Rva(0xd53d50)] public void _DoParamBind(LevelScriptRuntime data) { throw new NoImpl(0xd53d50); }
     [Rva(0xd54380)] public ActionContext() { throw new NoImpl(0xd54380); }
-    static ActionContext() { } // .cctor 0xd542d0：静态数据从原版内存导入
+    static ActionContext() { } // .cctor 0xd542d0: static data is imported from original memory
 }

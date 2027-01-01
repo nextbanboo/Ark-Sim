@@ -11,7 +11,7 @@ public partial struct BattleStageMeta
     public BusinessType type;
 
     [Rva(0x6111a0)] public bool DontSaveBattleLog() { throw new NoImpl(0x6111a0); }
-    static BattleStageMeta() { } // .cctor 0x611200：静态数据从原版内存导入
+    static BattleStageMeta() { } // .cctor 0x611200: static data is imported from original memory
 
     public enum BusinessType
     {

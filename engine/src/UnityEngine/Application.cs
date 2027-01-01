@@ -106,7 +106,7 @@ public partial class Application
     [Rva(0x6e92900)] [Visual] public static void InvokeDeepLinkActivated(string url) { }
     [Rva(0x6e92f00)] [Visual] public static void RegisterLogCallback(LogCallback handler) { }
     [Rva(0x6e92ab0)] [Visual] public static void RegisterLogCallback(LogCallback handler, bool threaded) { }
-    protected Application() { } // 占位：给子类和读快照用
+    protected Application() { } // Placeholder: for subclasses and for loading snapshots
 
     public delegate void LowMemoryCallback();
 

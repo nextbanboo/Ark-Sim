@@ -25,5 +25,5 @@ public abstract partial class CurveTimeline : Timeline
     [Rva(0x64300d0)] public float GetCurveType(int frameIndex) { int i=unchecked(frameIndex*BEZIER_SIZE); if(i==curves.Length) return LINEAR; float v=curves[i]; return v==LINEAR ? LINEAR : v==STEPPED ? STEPPED : BEZIER; }
     [Rva(0x6430130)] public void SetCurve(int frameIndex, float cx1, float cy1, float cx2, float cy2) { float tx=((-cx1)+(-cx1)+cx2)*0.03f, ty=((-cy1)+(-cy1)+cy2)*0.03f; float dddfx=((cx1-cx2)*3f+1f)*0.006f, dddfy=((cy1-cy2)*3f+1f)*0.006f; float ddfx=(tx+tx)+dddfx, ddfy=(ty+ty)+dddfy; float dfx=(cx1*0.3f+tx)+dddfx*0.16666667f, dfy=(cy1*0.3f+ty)+dddfy*0.16666667f; int i=unchecked(frameIndex*BEZIER_SIZE); curves[i]=BEZIER; float x=dfx,y=dfy; for(int n=i+1,end=n+18;n<end;n+=2) {curves[n]=x; curves[n+1]=y; dfx+=ddfx; dfy+=ddfy; ddfx+=dddfx; ddfy+=dddfy; x+=dfx; y+=dfy;} }
     [Rva(0x642ff10)] public float GetCurvePercent(int frameIndex, float percent) { throw new NoImpl(0x642ff10); }
-    protected CurveTimeline() { } // 占位：给子类和读快照用
+    protected CurveTimeline() { } // Placeholder: for subclasses and for loading snapshots
 }

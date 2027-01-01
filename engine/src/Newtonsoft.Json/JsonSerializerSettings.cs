@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Newtonsoft.Json;
 
 public partial class JsonSerializerSettings {
-} // 空壳：不翻译
+} // Empty shell: not translated

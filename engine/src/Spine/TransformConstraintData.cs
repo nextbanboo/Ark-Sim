@@ -92,5 +92,5 @@ public partial class TransformConstraintData : ConstraintData
         [Rva(0x3031860)] set { throw new NoImpl(0x3031860); }
     }
     [Rva(0x645db80)] public TransformConstraintData(string name) { throw new NoImpl(0x645db80); }
-    protected TransformConstraintData() { } // 占位：给子类和读快照用
+    protected TransformConstraintData() { } // Placeholder: for subclasses and for loading snapshots
 }

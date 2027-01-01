@@ -1,4 +1,4 @@
-线	地址	文件	函数
+lane	address	file	function
 A	738910	Battle/Entity	Entity::Init
 A	748970	Battle/Entity	Entity::get_initHp
 A	74ab90	Battle/Entity	Entity::get_maxHp

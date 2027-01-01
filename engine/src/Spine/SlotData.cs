@@ -85,5 +85,5 @@ public partial class SlotData
     }
     [Rva(0x645d0c0)] public SlotData(int index, string name, BoneData boneData) { throw new NoImpl(0x645d0c0); }
     [Rva(0x523c50)] public override string ToString() { return name; }
-    protected SlotData() { } // 占位：给子类和读快照用
+    protected SlotData() { } // Placeholder: for subclasses and for loading snapshots
 }

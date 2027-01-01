@@ -12,5 +12,5 @@ public partial class PlayerHomeConditionProgress
     public static PlayerHomeConditionProgress DEFAULT;
 
     [Rva(0x52acc0)] public PlayerHomeConditionProgress() { }
-    static PlayerHomeConditionProgress() { } // .cctor 0x225b1b0：静态数据从原版内存导入
+    static PlayerHomeConditionProgress() { } // .cctor 0x225b1b0: static data is imported from original memory
 }

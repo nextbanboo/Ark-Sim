@@ -44,7 +44,7 @@ public static partial class RandomExtensions
     public static IList<T> SortByWeight<T>(System.Random random, IList<T> items) where T : IItemWithWeight { throw new NoImpl(0x0); }
     [Rva(0x1ada260)] public static bool DicePRD(System.Random random, IPRDRandomEntity entity, PRDRandomCategory category, float baseProb, int maxMultiplier) { throw new NoImpl(0x1ada260); }
     [Rva(0x1adb0f0)] public static void ResetPRDRandom() { throw new NoImpl(0x1adb0f0); }
-    static RandomExtensions() { } // .cctor 0x1adb1b0：静态数据从原版内存导入
+    static RandomExtensions() { } // .cctor 0x1adb1b0: static data is imported from original memory
 
     public enum PRDRandomCategory
     {

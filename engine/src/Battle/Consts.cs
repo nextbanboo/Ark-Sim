@@ -99,7 +99,7 @@ public static partial class Consts
     public const string HIDDEN_BY_LEVEL_SCRIPT_DEFAULT = "hidden_by_level_script_default";
     public const string HIDDEN_BY_LEVEL_SCRIPT_REASON = "hidden_by_level_script_reason_{0}";
 
-    static Consts() { } // .cctor 0x611f20：静态数据从原版内存导入
+    static Consts() { } // .cctor 0x611f20: static data is imported from original memory
 
     public enum BattlePauseKey
     {

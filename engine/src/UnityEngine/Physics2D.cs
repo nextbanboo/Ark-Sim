@@ -46,6 +46,6 @@ public partial class Physics2D
     [Rva(0x6f380d0)] public static int GetRayIntersectionNonAlloc(Ray ray, RaycastHit2D[] results, float distance, int layerMask) { throw new NoImpl(0x6f380d0); }
     [Rva(0x6f38580)] public static int OverlapCircleNonAlloc(Vector2 point, float radius, Collider2D[] results, int layerMask) { return _Query.Circle(point, radius, results, layerMask); }
     [Rva(0x6f38480)] public static int OverlapAreaNonAlloc(Vector2 pointA, Vector2 pointB, Collider2D[] results, int layerMask) { return _Query.Area(pointA, pointB, results, layerMask); }
-    static Physics2D() { } // .cctor 0x6f39230：静态数据从原版内存导入
-    protected Physics2D() { } // 占位：给子类和读快照用
+    static Physics2D() { } // .cctor 0x6f39230: static data is imported from original memory
+    protected Physics2D() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -6,4 +6,4 @@ using UnityEngine;
 namespace XLua;
 
 public partial class LuaTable {
-} // 空壳：不翻译
+} // Empty shell: not translated

@@ -28,7 +28,7 @@ void Battle::reset_seed(int seed, int map_seed) {
     // Controller owns the important/trivial streams and PRD. The map owns
     // a separate stream. Use the game's public setters before tick zero.
     rt.call(controller,"ResetSeed",{&seed});
-    if (map_seed) rt.call(map,"ResetSeed",{&map_seed});  // 0：用关卡自带的
+    if (map_seed) rt.call(map,"ResetSeed",{&map_seed});  // 0: use the one that comes with the stage
 }
 
 // The tick scheduler enumerates ObjectManager.m_objects, not allUnits and

@@ -1,8 +1,8 @@
-"""录一份样本给 tools/Check 用：用原版引擎打一局，把挑中的函数每次调用前后的内存记下来。先按 native/README.md 把原版引擎装好。
+"""Record a sample for tools/Check: play one battle in the original engine and capture memory before and after every call of the chosen functions. Set up the original engine first, see native/README.md.
 
-  python engine/tools/sample.py 方案.json 输出.bin [--lane A] [--batch 1] [--only 地址,地址] [--per 3] [--mb 400]
+  python engine/tools/sample.py plan.json output.bin [--lane A] [--batch 1] [--only address,address] [--per 3] [--mb 400]
 
---per 每个函数录几次；--mb 文件到这么大就不再录。录的时候比平时慢很多。反作弊保护的字段不录。
+--per is how many calls to record per function; recording stops once the file reaches --mb. Much slower than a normal run. Fields protected by the anti-cheat are not recorded.
 """
 import argparse, sys
 from pathlib import Path

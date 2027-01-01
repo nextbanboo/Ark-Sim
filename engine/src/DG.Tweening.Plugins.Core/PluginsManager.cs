@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DG.Tweening.Plugins.Core;
 
-/// <summary>作者照机器码 0x48324e0 写好。四种常用插件骨架里有；其余的真走到会抛 NoImpl，不拿别的顶替</summary>
+/// <summary>Written from machine code at 0x48324e0. The four common plugins are in the skeleton; any other throws NoImpl when reached rather than being replaced by something else</summary>
 public static partial class PluginsManager
 {
     public static ITweenPlugin _floatPlugin;

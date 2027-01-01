@@ -12,5 +12,5 @@ public partial class LegionModeBuffData
     [Rva(0x52acc0)] public LegionModeBuffData() { }
 
     public partial class LegionModeBuffDataPart {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

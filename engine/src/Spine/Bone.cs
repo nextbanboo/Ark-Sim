@@ -186,5 +186,5 @@ public partial class Bone : IUpdatable
     [Rva(0x6438780)] public float LocalToWorldRotation(float localRotation) { throw new NoImpl(0x6438780); }
     [Rva(0x6438940)] public void RotateWorld(float degrees) { throw new NoImpl(0x6438940); }
     [Rva(0x8e5e30)] public override string ToString() { throw new NoImpl(0x8e5e30); }
-    protected Bone() { } // 占位：给子类和读快照用
+    protected Bone() { } // Placeholder: for subclasses and for loading snapshots
 }

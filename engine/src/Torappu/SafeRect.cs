@@ -13,5 +13,5 @@ public partial struct SafeRect
     public int top;
     public int bottom;
 
-    static SafeRect() { } // .cctor 0x527f60：静态数据从原版内存导入
+    static SafeRect() { } // .cctor 0x527f60: static data is imported from original memory
 }

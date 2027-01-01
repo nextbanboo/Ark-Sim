@@ -24,7 +24,7 @@ public partial class AnimationStateData
     [Rva(0x6426df0)] public void SetMix(string fromName, string toName, float duration) { throw new NoImpl(0x6426df0); }
     [Rva(0x6427010)] public void SetMix(Animation from, Animation to, float duration) { throw new NoImpl(0x6427010); }
     [Rva(0x6426c40)] public float GetMix(Animation from, Animation to) { if (from == null) throw new ArgumentNullException("from", "from cannot be null."); if (to == null) throw new ArgumentNullException("to", "to cannot be null."); return animationToMixTime.TryGetValue(new AnimationPair(from,to), out float time) ? time : defaultMix; }
-    protected AnimationStateData() { } // 占位：给子类和读快照用
+    protected AnimationStateData() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial struct AnimationPair
     {
@@ -42,6 +42,6 @@ public partial class AnimationStateData
         [Rva(0x4c10740)] bool IEqualityComparer<AnimationPair>.Equals(AnimationPair x, AnimationPair y) { return x.a1 == y.a1 && x.a2 == y.a2; }
         [Rva(0x6426ad0)] int IEqualityComparer<AnimationPair>.GetHashCode(AnimationPair obj) { return unchecked(obj.a1.GetHashCode() * 33) ^ obj.a2.GetHashCode(); }
         [Rva(0x52acc0)] public AnimationPairComparer() { /* Base object constructor. */ }
-        static AnimationPairComparer() { } // .cctor 0x6426b60：静态数据从原版内存导入
+        static AnimationPairComparer() { } // .cctor 0x6426b60: static data is imported from original memory
     }
 }

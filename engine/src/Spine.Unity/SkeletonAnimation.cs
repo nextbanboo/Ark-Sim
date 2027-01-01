@@ -53,7 +53,7 @@ public partial class SkeletonAnimation : SkeletonRenderer, ISkeletonAnimation, I
     }
     [Rva(0x646a7f0)] public void UpdateAnimationStatus(float deltaTime) { deltaTime *= timeScale; skeleton.Update(deltaTime); state.Update(deltaTime); }
     [Rva(0x646a3e0)] public void ApplyAnimation() {
-        // 打仗不看骨头：只走时间、只发事件。原版引擎那边也是这么省的（native/src/loop.cpp 的 skipPose）
+        // Battles do not look at bones: only advance time and fire events. The original engine host saves work the same way (skipPose in native/src/loop.cpp)
         _BeforeApply?.Invoke(this); state.ApplyEventTimelinesOnly(skeleton); _UpdateLocal?.Invoke(this); if (_UpdateWorld != null) _UpdateWorld(this); _UpdateComplete?.Invoke(this);
     }
     [Rva(0x646a710)] public override void LateUpdate() { if (!wasUpdatedAfterInit) Update(0f); m_cacheFixedBoundsCenterOnce = false; }

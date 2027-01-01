@@ -19,5 +19,5 @@ public partial class NightMapController : MapController
     [Rva(0x77b110)] public void _UpdateBrightTiles(Tile tile) { throw new NoImpl(0x77b110); }
     [Rva(0x77ad10)] public override void Reset() { throw new NoImpl(0x77ad10); }
     [Rva(0x77b2f0)] public NightMapController() { throw new NoImpl(0x77b2f0); }
-    static NightMapController() { } // .cctor 0x77b280：静态数据从原版内存导入
+    static NightMapController() { } // .cctor 0x77b280: static data is imported from original memory
 }

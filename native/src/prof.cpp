@@ -1,6 +1,6 @@
 #include <map>
 #include <string>
-// 采样：每隔一小段时间看一眼主线程正在跑哪些函数，写进文件（只在设了 ARK_PROF 时用）
+// Profiling: look every so often at which functions the main thread is running and write them to a file (only when ARK_PROF is set)
 #include "il2.h"
 #include "host.h"
 #include <atomic>
@@ -8,7 +8,7 @@
 #include <thread>
 #include <vector>
 static std::atomic<bool> stopIt; static std::thread th; static DWORD tid; static void* jb[5];
-// 看栈时偶尔会碰到正在变化的栈帧，跳过这次采样就好
+// Walking the stack sometimes hits a frame that is changing; just skip that sample
 static void recover() { __builtin_longjmp(jb, 1); }
 static LONG WINAPI onBad(EXCEPTION_POINTERS* e) { if (!tid || GetCurrentThreadId() != tid) return EXCEPTION_CONTINUE_SEARCH; e->ContextRecord->Rip = (DWORD64)&recover; e->ContextRecord->Rsp &= ~15ull; e->ContextRecord->Rsp -= 8; return EXCEPTION_CONTINUE_EXECUTION; }
 void profStart(const char* path) {
@@ -21,7 +21,7 @@ void profStart(const char* path) {
     FILE* f = fopen(file.c_str(), "wb"); fwrite(out.data(), 4, out.size(), f); fclose(f); });
 }
 void profStop() { if (th.joinable()) { stopIt = true; th.join(); } }
-// 调试：ARK_RND=1 时，谁在用"不是当前两个随机源"的随机数，打印调用栈
+// Debug: with ARK_RND=1, print the call stack of anyone using a random source other than the two current ones
 #include "il2.h"
 static bool strange(O self) { using namespace il2; const char* bc = "Torappu.Battle.BattleController"; return self != sget<O>(bc, "s_randomImp") && self != sget<O>(bc, "s_randomTrivial"); }
 static void tellRnd(const char* what, O self) { static std::map<std::string, int> seen; void* f[24]; int n = CaptureStackBackTrace(2, 24, f, nullptr); std::string s; for (int i = 0; i < n && i < 9; i++) s += " < " + where(f[i]).substr(0, 90); bool odd = strange(self); if (seen[s]++ < 1) il2::log("随机 %p %p %p %s %s%s", self, il2::sget<O>("Torappu.Battle.BattleController", "s_randomImp"), il2::sget<O>("Torappu.Battle.BattleController", "s_randomTrivial"), what, odd ? "【别的随机源】" : "", s.c_str()); }

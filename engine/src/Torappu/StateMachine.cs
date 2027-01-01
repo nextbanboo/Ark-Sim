@@ -51,8 +51,8 @@ public partial class StateMachine
     [Rva(0x26a2470)] public virtual void OnTerminate(int lastStateId) { m_pendingQueue.Clear(); if (manageBlackboard) m_blackboard?.OnStop(); onTerminated?.Invoke(lastStateId); }
     [Rva(0x26a2b00)] public void _SwitchStateInternal(int newStateId, bool force) { if(newStateId==DEFAULT_STATE)newStateId=m_defaultStateId;if(m_switchLocked){m_pendingQueue.Enqueue(new KeyValuePair<int,bool>(newStateId,force));return;}m_switchLocked=true;try{if(newStateId==currentStateId||(!force&&!_CheckValidState(currentStateId)))return;if(currentState!=null){if(!force&&!currentState.CheckSwitchOut(newStateId))return;currentState.OnExit(newStateId);}int last=currentStateId;if(!_CheckValidState(newStateId)){currentStateId=TERMINAL_STATE;currentState=null;m_pendingQueue.Clear();if(manageBlackboard)m_blackboard?.OnStop();onTerminated?.Invoke(last);}else{currentStateId=newStateId;currentState=m_states[newStateId];currentState.OnEnter(last);OnStateChanged(newStateId,last);}}finally{_FinishSwitchState();} }
     [Rva(0x26a2a70)] public void _FinishSwitchState() { m_switchLocked = false; if (m_pendingQueue.Count > 0) { var next = m_pendingQueue.Dequeue(); _SwitchStateInternal(next.Key, next.Value); } }
-    [Rva(0x26a2a00)] public bool _CheckValidState(int state) { if (state <= 0) return false; if (state == _sure) return true; if (!m_states.ContainsKey(state)) return false; _sure = state; return true; } int _sure; /* 上次查到有的那个。状态只会登记，不会去掉 */
-    protected StateMachine() { } // 占位：给子类和读快照用
+    [Rva(0x26a2a00)] public bool _CheckValidState(int state) { if (state <= 0) return false; if (state == _sure) return true; if (!m_states.ContainsKey(state)) return false; _sure = state; return true; } int _sure; /* the one found last time. States are only ever registered, never removed */
+    protected StateMachine() { } // Placeholder: for subclasses and for loading snapshots
 
     public partial interface IBlackboard
     {

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle.Effects;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class Svash2FlyToPredefinedTokenCard
 {
@@ -23,7 +23,7 @@ partial class Svash2FlyToPredefinedTokenCard
         public static __c __9;
         public static DG.Tweening.Core.DOGetter<float> __9__9_0;
 
-        static __c() { } // .cctor 0x12d8420：静态数据从原版内存导入
+        static __c() { } // .cctor 0x12d8420: static data is imported from original memory
         [Rva(0x52acc0)] [Visual] public __c() { }
         [Rva(0x55cce0)] [Visual] public float __InitIfNot_b__9_0() { return default; }
     }

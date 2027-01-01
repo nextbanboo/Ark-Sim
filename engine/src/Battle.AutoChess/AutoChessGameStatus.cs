@@ -8,8 +8,8 @@ namespace Torappu.Battle.AutoChess;
 public partial class AutoChessGameStatus {
 
     public partial class GameStateChecker {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public partial class UIStateChecker {
-    } // 空壳：不翻译
-} // 空壳：不翻译
+    } // Empty shell: not translated
+} // Empty shell: not translated

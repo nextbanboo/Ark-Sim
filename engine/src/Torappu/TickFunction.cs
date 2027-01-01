@@ -54,6 +54,6 @@ public partial class TickFunction : AutoReleasableGroup.ICustom
     [Rva(0x6a4da60)] public void _OnTick(float deltaTime) { throw new NoImpl(0x6a4da60); }
     [Rva(0x6a4db40)] public void _OnTimeScaleChange(float newTimeScale) { throw new NoImpl(0x6a4db40); }
     [Rva(0x6a4dc80)] public void _ReCalculateTimeScale() { throw new NoImpl(0x6a4dc80); }
-    static TickFunction() { } // .cctor 0x6a4dd80：静态数据从原版内存导入
-    protected TickFunction() { } // 占位：给子类和读快照用
+    static TickFunction() { } // .cctor 0x6a4dd80: static data is imported from original memory
+    protected TickFunction() { } // Placeholder: for subclasses and for loading snapshots
 }

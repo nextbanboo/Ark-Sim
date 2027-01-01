@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Battle.ArkDex;
 
 public partial struct ArkDexCreatureSlot {
-} // 空壳：不翻译
+} // Empty shell: not translated

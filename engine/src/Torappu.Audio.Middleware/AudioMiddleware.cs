@@ -6,4 +6,4 @@ using UnityEngine;
 namespace Torappu.Audio.Middleware;
 
 public partial class AudioMiddleware {
-} // 空壳：不翻译
+} // Empty shell: not translated

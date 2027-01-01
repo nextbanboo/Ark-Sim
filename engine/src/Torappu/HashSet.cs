@@ -4,8 +4,8 @@ using System.Collections.Generic;
 
 namespace Torappu;
 
-/// <summary>照原版 System.Core 的算法写的集合。和 .NET 8 自带的只有一处不同：删到一个不剩时从头开始放，所以再加进来以后遍历先后不一样。
-/// 放在 Torappu 命名空间里，Torappu.* 的代码写 HashSet 用到的就是它。</summary>
+/// <summary>A set written after the original System.Core algorithm. It differs from the .NET 8 one in a single way: once emptied it starts placing from the beginning again, so the iteration order differs after adding more.
+/// It lives in the Torappu namespace, so HashSet in Torappu.* code refers to this one.</summary>
 public class HashSet<T> : ISet<T>, IReadOnlyCollection<T>
 {
     public struct Slot { public int hashCode, next; public T value; }

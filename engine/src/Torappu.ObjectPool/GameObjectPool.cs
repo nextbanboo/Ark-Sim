@@ -160,7 +160,7 @@ public partial class GameObjectPool
     [Rva(0x2ab5a50)] public void EmptyPool(Action<GameObject> preProcess) { throw new NoImpl(0x2ab5a50); }
     [Rva(0x2ab5db0)] public GameObjectPoolStats GetStats() { throw new NoImpl(0x2ab5db0); }
     [Rva(0x2ab66b0)] public int ReleaseUnused(int countToRelease) { throw new NoImpl(0x2ab66b0); }
-    protected GameObjectPool() { } // 占位：给子类和读快照用
+    protected GameObjectPool() { } // Placeholder: for subclasses and for loading snapshots
 
     public enum NotificationType
     {
@@ -180,6 +180,6 @@ public partial class GameObjectPool
         public IPoolReleasePolicy releasePolicy;
 
         [Rva(0x2abc620)] public void Prepare() { if (maxCapacity <= 0) maxCapacity = int.MaxValue; }
-        static Options() { } // .cctor 0x527f60：静态数据从原版内存导入
+        static Options() { } // .cctor 0x527f60: static data is imported from original memory
     }
 }

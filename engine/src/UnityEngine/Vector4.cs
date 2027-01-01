@@ -87,5 +87,5 @@ public partial struct Vector4 : IEquatable<Vector4>, IFormattable
     [Rva(0x6ecbb80)] public string ToString(string format, IFormatProvider formatProvider) { if(string.IsNullOrEmpty(format))format="F2"; formatProvider??=System.Globalization.CultureInfo.InvariantCulture.NumberFormat; return string.Format("({0}, {1}, {2}, {3})",x.ToString(format,formatProvider),y.ToString(format,formatProvider),z.ToString(format,formatProvider),w.ToString(format,formatProvider)); }
     [Rva(0x6ecbb30)] public static float SqrMagnitude(Vector4 a) { return ((a.y*a.y+a.x*a.x)+a.z*a.z)+a.w*a.w; }
     [Rva(0x6ecbb30)] public float SqrMagnitude() { return ((y*y+x*x)+z*z)+w*w; }
-    static Vector4() { } // .cctor 0x6ecbe10：静态数据从原版内存导入
+    static Vector4() { } // .cctor 0x6ecbe10: static data is imported from original memory
 }

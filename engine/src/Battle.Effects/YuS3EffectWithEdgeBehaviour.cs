@@ -62,7 +62,7 @@ public partial class YuS3EffectWithEdgeBehaviour : Effect.Behaviour, IEffectSour
         [Rva(0x12c7ce0)] [Visual] public HorizontalEffectPlayer(GridPosition posToCheck, string effectKey, ObjectPtr<Entity> owner, Vector2 offset, GridPosition edgeOffset) { }
         [Rva(0x12c7a80)] [Visual] public override bool EffectNeedPlay() { return default; }
         [Rva(0x12c7c10)] [Visual] public override void OnEffectPlayed(ObjectPtr<Effect> eff) { }
-        protected HorizontalEffectPlayer() { } // 占位：给子类和读快照用
+        protected HorizontalEffectPlayer() { } // Placeholder: for subclasses and for loading snapshots
     }
 
     public sealed partial class VerticalEffectPlayer : EffectPlayer
@@ -76,6 +76,6 @@ public partial class YuS3EffectWithEdgeBehaviour : Effect.Behaviour, IEffectSour
         [Rva(0x12d86c0)] [Visual] public override bool EffectNeedPlay() { return default; }
         [Rva(0x12d88f0)] [Visual] public bool IsWorldRight() { return default; }
         [Rva(0x12d8990)] [Visual] public override void OnEffectPlayed(ObjectPtr<Effect> eff) { }
-        protected VerticalEffectPlayer() { } // 占位：给子类和读快照用
+        protected VerticalEffectPlayer() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

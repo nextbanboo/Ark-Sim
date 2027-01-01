@@ -6,4 +6,4 @@ using UnityEngine;
 namespace UnityEngine.SceneManagement;
 
 public enum LoadSceneMode {
-} // 空壳：不翻译
+} // Empty shell: not translated

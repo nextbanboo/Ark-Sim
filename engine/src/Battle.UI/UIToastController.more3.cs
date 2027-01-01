@@ -4,13 +4,13 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.Battle.UI;
 
-// 骨架第二版补的嵌套类
+// Nested class added in the second skeleton revision
 
 partial class UIToastController
 {
     public enum ToastType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 
     public enum SeType {
-    } // 空壳：不翻译
+    } // Empty shell: not translated
 }

@@ -48,6 +48,6 @@ public partial class MountPoint : ILocatable
         [Rva(0x956b20)] get { return Map.instance.transform.InverseTransformDirection(m_transform.up); }
     }
     [Rva(0x956a50)] public MountPoint(Entity entity, Transform transform) { m_transform = transform; m_entity = ObjectPtr.Wrap(entity); }
-    static MountPoint() { } // .cctor 0x956980：静态数据从原版内存导入
-    protected MountPoint() { } // 占位：给子类和读快照用
+    static MountPoint() { } // .cctor 0x956980: static data is imported from original memory
+    protected MountPoint() { } // Placeholder: for subclasses and for loading snapshots
 }

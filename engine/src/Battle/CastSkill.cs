@@ -110,5 +110,5 @@ public partial class CastSkill : BasicSkill
     [Rva(0x9d2820)] public void ForceHideRangeToShow(bool hide) { m_hideRangeToShow = hide; }
     [Rva(0x9d3220)] public void SetManualTriggerOnly(bool manual) { m_manualTriggerOnly = manual; }
     [Rva(0x9d3dd0)] public CastSkill() { throw new NoImpl(0x9d3dd0); }
-    static CastSkill() { } // .cctor 0x9d3d90：静态数据从原版内存导入
+    static CastSkill() { } // .cctor 0x9d3d90: static data is imported from original memory
 }

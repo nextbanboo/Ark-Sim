@@ -1,4 +1,4 @@
-// il2cpp 运行时的薄封装：按名字找类、方法、字段，调用并把托管异常变成 C++ 异常。
+// Thin wrapper over the il2cpp runtime: find classes, methods and fields by name, call them, and turn managed exceptions into C++ exceptions.
 #pragma once
 #ifndef NOMINMAX
 #define NOMINMAX
@@ -38,10 +38,10 @@ void log(const char* f, ...);
 K cls(const char* full);                                     // "Ns.Outer+Inner"
 K tryCls(const char* full);
 std::string cname(K k);
-M tryMth(K k, const char* name, int argc = -1, const char* sig = nullptr); // sig：各参数类型名的片段，逗号隔开，可以只写前几个
+M tryMth(K k, const char* name, int argc = -1, const char* sig = nullptr); // sig: fragments of the parameter type names, comma separated; the first few are enough
 M mth(K k, const char* name, int argc = -1, const char* sig = nullptr);
 O inv(M m, void* self, std::initializer_list<void*> a = {});
-O call(O obj, const char* name, std::initializer_list<void*> a = {}, const char* sig = nullptr); // 虚调用
+O call(O obj, const char* name, std::initializer_list<void*> a = {}, const char* sig = nullptr); // Virtual call
 O scall(const char* klass, const char* name, std::initializer_list<void*> a = {}, const char* sig = nullptr);
 O str(const std::string& s);
 std::string text(O s);
@@ -49,11 +49,11 @@ std::string show(O o);                                       // ToString()
 F fld(K k, const char* name);
 template <class V> V& at(O o, const char* name) { return *(V*)((char*)o + field_get_offset(fld(o->klass ? object_get_class(o) : nullptr, name))); }
 template <class V> V sget(const char* klass, const char* name) { V v{}; K k = cls(klass); runtime_class_init(k); field_static_get_value(fld(k, name), &v); return v; }
-void sset(const char* klass, const char* name, void* value); // 引用类型传对象本身，值类型传地址
+void sset(const char* klass, const char* name, void* value); // Pass the object itself for reference types and the address for value types
 template <class V> V unbox(O o) { if (!o) fail("拆箱遇到空值"); return *(V*)object_unbox(o); }
 O make(const char* klass, bool ctor = true);
 O typeOf(const char* klass);
 O singleton(const char* klass);                              // Singleton<T>.instance
-O keep(O o);                                                 // 固定住，不让垃圾回收
+O keep(O o);                                                 // Pin it so it is not collected
 void* addr(M m);
 }

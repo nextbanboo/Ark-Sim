@@ -62,6 +62,6 @@ public partial class ThreePartOneshotAnimation : AbilityStandard.Behaviour
         [Rva(0x527f60)] void IDisposable.Dispose() { }
         [Rva(0x107a1d0)] public bool MoveNext() { var b=__4__this;int state=__1__state;if(state==0){__1__state=-1;if(b.m_hasBeginAnim){__2__current=AsyncUtil.WaitForFixedSeconds(b.owner.PlayAnimation(bundle.beginAnim,true,b.m_animSpeed,false));__1__state=1;return true;}}else if(state==1)__1__state=-1;else if(state==2)__1__state=-1;else{if(state==3)__1__state=-1;return false;}if(state!=2&&!string.IsNullOrEmpty(bundle.oneshotAnim)){__2__current=AsyncUtil.WaitForFixedSeconds(b.owner.PlayAnimation(bundle.oneshotAnim,true,b.m_animSpeed,false));__1__state=2;return true;}if(!b.m_hasEndAnim)return false;__2__current=AsyncUtil.WaitForFixedSeconds(b.owner.PlayAnimation(bundle.endAnim,false,b.m_animSpeed,false));__1__state=3;return true; }
         [Rva(0x107a3a0)] void IEnumerator.Reset() { throw new System.NotSupportedException(); }
-        protected _DoPlayAnimation_d__21() { } // 占位：给子类和读快照用
+        protected _DoPlayAnimation_d__21() { } // Placeholder: for subclasses and for loading snapshots
     }
 }

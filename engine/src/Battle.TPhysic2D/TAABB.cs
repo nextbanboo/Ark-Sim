@@ -20,5 +20,5 @@ public partial struct TAABB
     [Rva(0xbc0a40)] public void Combine(ref TAABB aabb1, ref TAABB aabT) { lowerBound = MathUtil.Min(aabb1.lowerBound, aabT.lowerBound); upperBound = MathUtil.Max(aabb1.upperBound, aabT.upperBound); }
     [Rva(0xbc0d50)] public void SetPosition(Vector2 position) { throw new NoImpl(0xbc0d50); }
     [Rva(0xbc0c70)] public bool Contains(ref TAABB aabb) { return lowerBound.x <= aabb.lowerBound.x && lowerBound.y <= aabb.lowerBound.y && aabb.upperBound.x <= upperBound.x && aabb.upperBound.y <= upperBound.y; }
-    static TAABB() { } // .cctor 0xbc0d90：静态数据从原版内存导入
+    static TAABB() { } // .cctor 0xbc0d90: static data is imported from original memory
 }

@@ -8,4 +8,4 @@ namespace Torappu.Audio;
 public partial class ChannelPropertyVariables {
 
     public delegate void Callback(float factor);
-} // 空壳：不翻译
+} // Empty shell: not translated

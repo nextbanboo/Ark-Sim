@@ -237,7 +237,7 @@ public partial class Sbell2AttachListenerToTileAbility : AttachListenerToTileAbi
         public static __c __9;
         public static Comparison<S2SnowTileStruct> __9__29_0;
 
-        static __c() { } // .cctor 0xfb5ec0：静态数据从原版内存导入
+        static __c() { } // .cctor 0xfb5ec0: static data is imported from original memory
         [Rva(0x52acc0)] public __c() { }
         [Rva(0xfb5d80)] public int __S2GetCachedSnowTileList_b__29_0(S2SnowTileStruct x, S2SnowTileStruct y) {
         if (x.distance != y.distance) return x.distance.CompareTo(y.distance);

@@ -13,5 +13,5 @@ public partial class DOTweenWrapper : ITweenHandler
     [Rva(0x19c6c70)] public bool IsActive() { return DG.Tweening.TweenExtensions.IsActive(m_internalTween); }
     [Rva(0x19c6c80)] public void Kill(bool complete) { DG.Tweening.TweenExtensions.Kill(m_internalTween,complete); }
     [Rva(0x19c6c90)] public static ITweenHandler Wrap(DG.Tweening.Tween tween) { return new DOTweenWrapper(tween); }
-    protected DOTweenWrapper() { } // 占位：给子类和读快照用
+    protected DOTweenWrapper() { } // Placeholder: for subclasses and for loading snapshots
 }

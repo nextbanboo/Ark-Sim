@@ -8,4 +8,4 @@ namespace Torappu.Battle.Dialog;
 public partial class BattleStoryTree {
 
     public delegate bool Executor(Torappu.AVG.Command command);
-} // 空壳：不翻译
+} // Empty shell: not translated

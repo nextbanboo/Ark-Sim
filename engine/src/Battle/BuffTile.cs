@@ -40,5 +40,5 @@ public partial class BuffTile : Tile, IBuffSource
     [Rva(0x901b70)] public virtual void OnEnemyInvalid(Enemy enemy) { ClearBuffs(enemy,EnsureEnemyBuffList(enemy,m_enemyBuffUids)); }
     [Rva(0x901110)] public bool CheckTargetInBlackList(Entity target) { return target is Token t&&t!=null&&t.tokenCanBeOverlapDontAddTileBuff; }
     [Rva(0x902280)] public BuffTile() { _sourceSide=SideType.ALLY;_buffs=new BuffData[0];_clearBuffsWhenLeft=true;m_charBuffUids=new List<uint>(); }
-    static BuffTile() { } // .cctor 0x9021f0：静态数据从原版内存导入
+    static BuffTile() { } // .cctor 0x9021f0: static data is imported from original memory
 }

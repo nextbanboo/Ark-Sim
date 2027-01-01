@@ -33,5 +33,5 @@ public static partial class LitePhysicsUtil
     [Rva(0xa23310)] public static bool CheckPositionInArc(Vector2 targetPos, Vector2 center, Vector2 right, Vector2 degreeRange) { var d=targetPos-center;float a=Vector2.SignedAngle(right.normalized,d.normalized);if(a<0f)a=a+360f;return MathUtil.GE(a,degreeRange.x)&&a<=degreeRange.y+1E-05f; }
     [Rva(0xa23880)] public static Tile FindNearestPassableTile(Vector3 worldPos, MotionMask passableMask, bool trySummonOutsideWhenInObstacle) { throw new NoImpl(0xa23880); }
     [Rva(0xa23480)] public static Tile FindNearestPassableTileInRange(string rangeId, GridPosition centerPos, MotionMask passableMask, bool trySummonOutsideWhenInObstacle) { throw new NoImpl(0xa23480); }
-    static LitePhysicsUtil() { } // .cctor 0xa25800：静态数据从原版内存导入
+    static LitePhysicsUtil() { } // .cctor 0xa25800: static data is imported from original memory
 }

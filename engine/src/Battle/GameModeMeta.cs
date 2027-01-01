@@ -14,7 +14,7 @@ public partial struct GameModeMeta
     public PlayerSide playerSide;
     public object extraData;
 
-    static GameModeMeta() { } // .cctor 0x6133a0：静态数据从原版内存导入
+    static GameModeMeta() { } // .cctor 0x6133a0: static data is imported from original memory
 
     public enum GameModeType : byte
     {

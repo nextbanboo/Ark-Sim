@@ -29,5 +29,5 @@ public partial class Atlas : IEnumerable<AtlasRegion>, IEnumerable
     [Rva(0x642e110)] public void FlipV() { throw new NoImpl(0x642e110); }
     [Rva(0x642e050)] public AtlasRegion FindRegion(string name) { throw new NoImpl(0x642e050); }
     [Rva(0x642deb0)] public void Dispose() { throw new NoImpl(0x642deb0); }
-    protected Atlas() { } // 占位：给子类和读快照用
+    protected Atlas() { } // Placeholder: for subclasses and for loading snapshots
 }

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 namespace Torappu.EventPoolInternal;
 
-// 骨架第二版补的
+// Added in the second skeleton revision
 
 abstract partial class EventPoolBase
 {
