@@ -47,6 +47,7 @@ python native\arksim.py run native\examples\0-8.json
 
 - 只读客户端文件，不碰游戏进程，不加载 SDK 和反作弊，引擎不联网（只有 `native/levels.py`、`native/tables.py` 会下载公开数据）。不要和游戏同时开。
 - 不要把游戏文件或 `native/run/` 传到任何地方。
+-~~显然你做了我也没有任何办法，哈哈~~
 
 ## 许可证
 
