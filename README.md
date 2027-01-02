@@ -47,6 +47,7 @@ python native\arksim.py run native\examples\0-8.json
 
 - Client files are only read. The game process is never touched, the SDK and anti-cheat are not loaded, and the engine does not use the network (only `native/levels.py` and `native/tables.py` download public data). Do not run it while the game is open.
 - Do not upload game files or `native/run/` anywhere.
+-~~Can't stop you if you did anyway lol~~
 
 ## License
 
